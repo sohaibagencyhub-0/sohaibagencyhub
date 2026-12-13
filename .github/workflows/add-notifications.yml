@@ -1,0 +1,58 @@
+name: Add notifications
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write notification files and patch existing
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path('src/lib/push.ts'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text("import * as webpush from 'web-push';\nimport { supabaseAdmin } from './supabaseAdmin';\n\nconst PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';\nconst PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';\nif (PUBLIC_KEY && PRIVATE_KEY) {\n  webpush.setVapidDetails('mailto:info@sohaibagencyhub-official.com', PUBLIC_KEY, PRIVATE_KEY);\n}\n\nexport async function sendPushToRole(role: string, title: string, body: string, url = '/') {\n  if (!PUBLIC_KEY || !PRIVATE_KEY) return { sent: 0, error: 'push keys missing' };\n  const { data, error } = await supabaseAdmin.from('push_subscriptions').select('*').eq('role', role);\n  if (error || !data) return { sent: 0, error: error?.message || 'no subscriptions' };\n  let sent = 0;\n  for (const row of data as any[]) {\n    try {\n      await webpush.sendNotification(\n        { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },\n        JSON.stringify({ title, body, url })\n      );\n      sent++;\n    } catch (e: any) {\n      if (e?.statusCode === 404 || e?.statusCode === 410) {\n        await supabaseAdmin.from('push_subscriptions').delete().eq('endpoint', row.endpoint);\n      }\n    }\n  }\n  return { sent };\n}\n")
+          p = pathlib.Path('app/api/push/subscribe/route.ts'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text("import { NextResponse } from 'next/server';\nimport { supabaseAdmin } from '@/src/lib/supabaseAdmin';\nimport { verifyAdminRequest } from '@/src/lib/serverSecurity';\n\nexport async function POST(req: Request) {\n  try {\n    const body = await req.json().catch(() => ({}));\n    const sub = body.subscription;\n    if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) {\n      return NextResponse.json({ success: false, error: 'subscription required' }, { status: 400 });\n    }\n    let role = 'customer';\n    if (body.role === 'admin' && verifyAdminRequest(req).authorized) role = 'admin';\n    const { error } = await supabaseAdmin.from('push_subscriptions').upsert(\n      { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, role },\n      { onConflict: 'endpoint' }\n    );\n    if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });\n    return NextResponse.json({ success: true, role });\n  } catch (err: any) {\n    return NextResponse.json({ success: false, error: err.message }, { status: 500 });\n  }\n}\n")
+          p = pathlib.Path('app/api/push/send/route.ts'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text("import { NextResponse } from 'next/server';\nimport { verifyAdminRequest } from '@/src/lib/serverSecurity';\nimport { sendPushToRole } from '@/src/lib/push';\n\nexport async function POST(req: Request) {\n  const auth = verifyAdminRequest(req);\n  if (!auth.authorized) return NextResponse.json({ success: false, error: 'Admin only' }, { status: 401 });\n  const body = await req.json().catch(() => ({}));\n  const title = String(body.title || 'Sohaib Agency Hub Shop').slice(0, 100);\n  const text = String(body.body || '').slice(0, 300);\n  if (!text) return NextResponse.json({ success: false, error: 'body required' }, { status: 400 });\n  const result = await sendPushToRole('customer', title, text, String(body.url || '/'));\n  return NextResponse.json({ success: true, ...result });\n}\n")
+          p = pathlib.Path('src/components/NotificationBell.tsx'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text('\'use client\';\nimport React, { useEffect, useState } from \'react\';\nimport { usePathname } from \'next/navigation\';\n\nconst VAPID_PUBLIC = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || \'\';\n\nfunction urlBase64ToUint8Array(base64String: string) {\n  const padding = \'=\'.repeat((4 - (base64String.length % 4)) % 4);\n  const base64 = (base64String + padding).replace(/-/g, \'+\').replace(/_/g, \'/\');\n  const raw = atob(base64);\n  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));\n}\n\nexport default function NotificationBell() {\n  const pathname = usePathname();\n  const isAdmin = pathname?.includes(\'sohaibadmin\');\n  const [state, setState] = useState<\'idle\' | \'on\' | \'busy\' | \'denied\'>(\'idle\');\n  const [open, setOpen] = useState(false);\n  const [title, setTitle] = useState(\'Sohaib Agency Hub Shop\');\n  const [text, setText] = useState(\'\');\n  const [msg, setMsg] = useState(\'\');\n\n  useEffect(() => {\n    if (\'Notification\' in window && Notification.permission === \'granted\') setState(\'on\');\n    if (\'Notification\' in window && Notification.permission === \'denied\') setState(\'denied\');\n  }, []);\n\n  async function enable() {\n    try {\n      setState(\'busy\');\n      const perm = await Notification.requestPermission();\n      if (perm !== \'granted\') { setState(\'denied\'); return; }\n      const reg = await navigator.serviceWorker.register(\'/sw.js\');\n      const sub = await reg.pushManager.subscribe({\n        userVisibleOnly: true,\n        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC),\n      });\n      await fetch(\'/api/push/subscribe\', {\n        method: \'POST\',\n        headers: { \'Content-Type\': \'application/json\' },\n        body: JSON.stringify({ subscription: sub.toJSON(), role: isAdmin ? \'admin\' : \'customer\' }),\n      });\n      setState(\'on\');\n      setMsg(isAdmin ? \'Order notifications ON\' : \'Notifications ON\');\n    } catch {\n      setState(\'idle\');\n      setMsg(\'Notification on nahi ho saki\');\n    }\n  }\n\n  async function sendOffer() {\n    if (!text.trim()) return;\n    setMsg(\'Bhej raha hai...\');\n    const res = await fetch(\'/api/push/send\', {\n      method: \'POST\',\n      headers: { \'Content-Type\': \'application/json\' },\n      body: JSON.stringify({ title, body: text, url: \'/\' }),\n    });\n    const data = await res.json().catch(() => ({}));\n    setMsg(data.success ? `Bhej diya: ${data.sent} logo ko` : \'Nahi gaya, dobara try karo\');\n    if (data.success) setText(\'\');\n  }\n\n  return (\n    <div className="fixed bottom-44 right-4 z-[990] flex flex-col items-end gap-2">\n      {open && (\n        <div className="w-72 rounded-2xl bg-slate-900/95 border border-white/20 p-4 text-white shadow-2xl backdrop-blur-md">\n          <div className="font-bold text-sm mb-1">🔔 Notifications</div>\n          <p className="text-xs text-gray-300 mb-3">\n            {isAdmin ? \'Naya order aaye to is mobile par notification aayegi.\' : \'Offer aur nayi service ki khabar sab se pehle milegi.\'}\n          </p>\n          {state !== \'on\' ? (\n            <button onClick={enable} disabled={state === \'busy\'} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-pink-500 font-bold text-sm">\n              {state === \'busy\' ? \'Wait...\' : state === \'denied\' ? \'Browser settings se Allow karo\' : \'Notification ON karo\'}\n            </button>\n          ) : (\n            <div className="text-xs text-emerald-300 font-bold">✅ Notification ON hai</div>\n          )}\n          {isAdmin && (\n            <div className="mt-4 border-t border-white/10 pt-3">\n              <div className="font-bold text-xs mb-2">📣 Sab customers ko offer bhejo</div>\n              <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full mb-2 rounded-lg bg-white/10 px-3 py-2 text-xs outline-none" placeholder="Title" />\n              <textarea value={text} onChange={(e) => setText(e.target.value)} className="w-full mb-2 rounded-lg bg-white/10 px-3 py-2 text-xs outline-none" rows={3} placeholder="Offer likho, maslan: CapCut Pro sirf Rs 350 mein!" />\n              <button onClick={sendOffer} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-pink-600 font-bold text-sm">Send Notification</button>\n            </div>\n          )}\n          {msg && <div className="mt-2 text-xs text-cyan-200">{msg}</div>}\n        </div>\n      )}\n      <button onClick={() => setOpen(!open)} aria-label="Notifications" className="w-12 h-12 rounded-full bg-gradient-to-r from-amber-500 to-pink-600 text-white shadow-xl border border-white/30 text-lg">\n        🔔\n      </button>\n    </div>\n  );\n}\n')
+          # service worker push handlers
+          p = pathlib.Path('public/sw.js'); s = p.read_text()
+          if "addEventListener('push'" not in s:
+              s += """
+          self.addEventListener('push', (event) => {
+            let data = { title: 'Sohaib Agency Hub Shop', body: '', url: '/' };
+            try { data = { ...data, ...event.data.json() }; } catch (e) {}
+            event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: data.url || '/' } }));
+          });
+          self.addEventListener('notificationclick', (event) => {
+            event.notification.close();
+            const url = (event.notification.data && event.notification.data.url) || '/';
+            event.waitUntil(clients.openWindow(url));
+          });
+          """
+              s = s.replace('sohaib-agency-pwa-v2', 'sohaib-agency-pwa-v3')
+              p.write_text(s)
+          # layout bell
+          p = pathlib.Path('app/layout.tsx'); s = p.read_text()
+          if 'NotificationBell' not in s:
+              s = s.replace("import { PwaInstallPrompt } from '@/src/components/PwaInstallPrompt';", "import { PwaInstallPrompt } from '@/src/components/PwaInstallPrompt';\nimport NotificationBell from '@/src/components/NotificationBell';")
+              s = s.replace('<PwaInstallPrompt />', '<PwaInstallPrompt />\n        <NotificationBell />')
+              p.write_text(s)
+          # orders hook
+          p = pathlib.Path('app/api/orders/route.ts'); s = p.read_text()
+          if 'sendPushToRole' not in s:
+              s = s.replace("import { sanitizeString } from '@/src/lib/securitySanitizer';", "import { sanitizeString } from '@/src/lib/securitySanitizer';\nimport { sendPushToRole } from '@/src/lib/push';")
+              s = s.replace('    return NextResponse.json({ success: true, order: data });', "    try { await sendPushToRole('admin', 'Naya Order!', serviceTitle + ' - ' + packageTier + ' - Rs ' + price, '/sohaibadmin'); } catch {}\n    return NextResponse.json({ success: true, order: data });")
+              p.write_text(s)
+          print('done')
+          PYEOF
+          npm install web-push
+          npm install -D @types/web-push
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add -A
+          git commit -m "Notifications: offer broadcast + new order alerts, admin panel option"
+          git push
