@@ -2498,10 +2498,6 @@ export default function App({
       switchTab('siminfo');
       return;
     }
-    if (tool.openMode === 'embed_modal') {
-      setActiveEmbeddedTool(tool);
-      return;
-    }
     // Open external tool URL safely via anchor click
     const link = document.createElement('a');
     link.href = tool.toolUrl;
@@ -4046,7 +4042,7 @@ export default function App({
                                     type="button"
                                     onClick={() => {
                                       playPopSound(640);
-                                      setActiveEmbeddedTool(tool);
+                                      launchWebTool(tool);
                                     }}
                                     title="Preview Tool Inside Website"
                                     className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/95 hover:bg-white text-indigo-700 border border-white shadow-xs flex items-center justify-center transition cursor-pointer flex-shrink-0"
@@ -4196,7 +4192,7 @@ export default function App({
                               type="button"
                               onClick={() => {
                                 playPopSound(640);
-                                setActiveEmbeddedTool(tool);
+                                launchWebTool(tool);
                               }}
                               title="Preview Tool Inside Website"
                               className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-pink-50 hover:bg-pink-100 text-purple-700 border border-pink-200 shadow-xs flex items-center justify-center transition cursor-pointer flex-shrink-0"
