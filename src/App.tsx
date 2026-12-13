@@ -845,7 +845,7 @@ export default function App({
         const path = window.location.pathname.toLowerCase();
         const hash = window.location.hash.toLowerCase();
         const search = window.location.search.toLowerCase();
-        if (path.includes('saqibadmb') || hash.includes('saqibadmb') || search.includes('saqibadmb') || path.includes('saqibadmin')) {
+        if (path.includes('saqibadmb') || hash.includes('saqibadmb') || search.includes('saqibadmb') || path.includes('sohaibadmin')) {
           setActiveTab('saqibadmb');
         } else if (path.includes('contact')) {
           setActiveTab('contact');
@@ -1236,7 +1236,7 @@ export default function App({
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
-      if (path.includes('saqibadmb') || hash.includes('saqibadmb') || path.includes('saqibadmin')) {
+      if (path.includes('saqibadmb') || hash.includes('saqibadmb') || path.includes('sohaibadmin')) {
         setActiveTab('saqibadmb');
       } else if (path.includes('contact')) {
         setActiveTab('contact');
@@ -1266,7 +1266,7 @@ export default function App({
       if (tab === 'store') {
         window.history.pushState({}, '', '/');
       } else if (tab === 'saqibadmb') {
-        window.history.pushState({}, '', '/saqibadmin');
+        window.history.pushState({}, '', '/sohaibadmin');
       } else {
         window.history.pushState({}, '', '/' + tab);
       }
@@ -5998,7 +5998,7 @@ export default function App({
             fallback={
               <div className="acrylic-frame rounded-3xl p-12 text-center text-slate-800 font-extrabold flex flex-col items-center justify-center gap-3">
                 <i className="fa-solid fa-circle-notch fa-spin text-3xl text-pink-500"></i>
-                <span className="text-sm">Loading Muhammad Saqib Admin Command Center...</span>
+                <span className="text-sm">Loading SOHAIB AGENCY HUB Admin Command Center...</span>
               </div>
             }
           >

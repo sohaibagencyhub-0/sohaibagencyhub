@@ -20,6 +20,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/saqibadmin',
+        destination: '/sohaibadmin',
+        permanent: true,
+      },
+      {
         source: '/conatact',
         destination: '/contact',
         permanent: true,

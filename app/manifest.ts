@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Muhammad Saqib — Saqib Visuals Hub',
-    short_name: 'Saqib Visuals',
+    name: '𝙎𝙊𝙃𝘼𝙄𝘽 𝘼𝙂𝙀𝙉𝘾𝙔 𝙃𝙐𝘽',
+    short_name: 'SOHAIB AGENCY HUB',
     description: 'Instant CapCut Pro, Lovable Pro, AI Accounts, SMM Services & SIM Info Hub by Muhammad Saqib.',
     start_url: '/?source=pwa',
     scope: '/',

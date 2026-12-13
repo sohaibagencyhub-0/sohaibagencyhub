@@ -146,7 +146,7 @@ export function PwaInstallPrompt() {
   return (
     <>
       {/* ==================== 1. FLOATING QUICK INSTALL BUTTON (WITH DISMISS ✕) ==================== */}
-      {!showModal && showFloatingPill && !pillDismissed && !pathname?.includes('saqibadmin') && (
+      {!showModal && showFloatingPill && !pillDismissed && !pathname?.includes('sohaibadmin') && (
         <div className="fixed bottom-6 left-6 z-[990] animate-bounce-subtle flex items-center gap-1.5">
           <button
             onClick={() => setShowModal(true)}

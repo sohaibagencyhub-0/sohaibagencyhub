@@ -198,7 +198,7 @@ export async function POST(req: Request) {
     // 3. Invalidate SSR cache on Next.js so refreshing the page immediately shows the new config
     try {
       revalidatePath('/');
-      revalidatePath('/saqibadmin');
+      revalidatePath('/sohaibadmin');
     } catch {}
 
     // Return success: either Supabase or Local Disk (or both!)
