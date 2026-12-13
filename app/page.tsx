@@ -58,8 +58,39 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const { services, webTools, siteConfig, reviews } = await getServerStoreData();
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': 'https://sohaibagencyhub.site/#organization',
+        name: 'Sohaib Agency Hub Shop',
+        url: 'https://sohaibagencyhub.site',
+        logo: 'https://syypdpsntuxxrisbxgvi.supabase.co/storage/v1/object/public/site-assets/sohaib-dp.png',
+        contactPoint: { '@type': 'ContactPoint', telephone: '+92-306-9120355', contactType: 'customer support', availableLanguage: ['Urdu', 'English'] },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://sohaibagencyhub.site/#website',
+        name: 'Sohaib Agency Hub Shop',
+        url: 'https://sohaibagencyhub.site',
+        publisher: { '@id': 'https://sohaibagencyhub.site/#organization' },
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Digital & AI Services',
+        itemListElement: services.slice(0, 32).map((sv: any, i: number) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: { '@type': 'Product', name: sv.title, description: sv.desc, brand: { '@type': 'Brand', name: 'Sohaib Agency Hub Shop' } },
+        })),
+      },
+    ],
+  };
   return (
     <main className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ClientStoreApp
         initialServices={services}
         initialTools={webTools}
