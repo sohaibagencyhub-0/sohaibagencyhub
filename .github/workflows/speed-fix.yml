@@ -1,0 +1,28 @@
+name: Speed fix homepage cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache homepage for 60 seconds
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = 'app/page.tsx'
+          s = pathlib.Path(p).read_text()
+          assert "export const dynamic = 'force-dynamic';" in s
+          s = s.replace("export const dynamic = 'force-dynamic';\nexport const revalidate = 0;", "export const revalidate = 60;")
+          pathlib.Path(p).write_text(s)
+          print('patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add app/page.tsx
+          git commit -m "Speed: cache homepage 60s instead of force-dynamic"
+          git push
