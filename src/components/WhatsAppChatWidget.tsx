@@ -27,12 +27,12 @@ export function WhatsAppChatWidget({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Dynamic values with clean fallbacks
-  const rawNumber = siteConfig?.contact?.whatsappNumberClean || '923478936242';
+  const rawNumber = siteConfig?.contact?.whatsappNumberClean || '923069120355';
   const phoneNumber = rawNumber.replace(/[^0-9]/g, '');
   const widgetName =
     siteConfig?.contact?.whatsappWidgetName ||
     siteConfig?.banner?.mainTitle ||
-    'Muhammad Saqib';
+    'Sohaib Agency Hub';
 
   const widgetAvatar =
     siteConfig?.contact?.whatsappWidgetAvatar ||
@@ -45,7 +45,7 @@ export function WhatsAppChatWidget({
       ? 'آن لائن • فوری جواب ~2 منٹ ⚡'
       : 'Online • Typically replies in ~2 mins ⚡');
 
-  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || 'Muhammad Saqib';
+  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || 'Sohaib Agency Hub';
   const fullBrand = `${brandOwner} ${siteConfig?.banner?.highlightTitle?.trim() || ''}`.trim();
 
   const rawGreeting =
@@ -58,7 +58,7 @@ export function WhatsAppChatWidget({
   const defaultGreeting = rawGreeting
     .replace(/Saqib Visuals Hub/gi, fullBrand)
     .replace(/ثاقب ویژولز ہب/g, fullBrand)
-    .replace(/Muhammad Saqib/gi, brandOwner);
+    .replace(/Sohaib Agency Hub/gi, brandOwner);
 
   useEffect(() => {
     try {

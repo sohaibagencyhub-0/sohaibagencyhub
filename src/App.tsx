@@ -122,7 +122,7 @@ const CATALOG_STORAGE_KEY = 'saqib_visuals_catalog_v2';
 const TOOLS_STORAGE_KEY = 'saqib_visuals_tools_v1';
 const WALLET_BALANCE_STORAGE_KEY = 'saqib_visuals_wallet_balance_v1';
 const PAYMENT_PROOFS_STORAGE_KEY = 'saqib_visuals_payment_proofs_v1';
-const PRIMARY_WA_NUMBER = '923478936242';
+const PRIMARY_WA_NUMBER = '923069120355';
 
 const PLUSH_OPTIONS = [
   { value: 'plush-capcut', label: 'CapCut Indigo Plush', orb: 'from-slate-800 via-indigo-900 to-black' },
@@ -379,7 +379,7 @@ export default function App({
   const brandAccentName = siteConfig.banner?.highlightTitle?.trim().replace(/^[—\-\s]+/, '') || 'Saqib Visuals';
   const fullBrandTitle = `${brandOwnerName} ${siteConfig.banner?.highlightTitle?.trim() || ''}`.trim();
 
-  // Check if owner name or accent was customized from default "Muhammad Saqib"
+  // Check if owner name or accent was customized from default "Sohaib Agency Hub"
   const isCustomOwner = React.useMemo(() => {
     return Boolean(brandOwnerName && !/^(Muhammad\s+Saqib|Saqib)$/i.test(brandOwnerName));
   }, [brandOwnerName]);
@@ -453,7 +453,7 @@ export default function App({
 
     setMetaTag('description', seo.metaDescription || '');
     setMetaTag('keywords', seo.keywords || '');
-    setMetaTag('author', seo.author || 'Muhammad Saqib');
+    setMetaTag('author', seo.author || 'Sohaib Agency Hub');
     setMetaTag(
       'robots',
       `${seo.robotsIndex !== false ? 'index' : 'noindex'}, ${seo.robotsFollow !== false ? 'follow' : 'nofollow'}`
@@ -515,7 +515,7 @@ export default function App({
   const activeWaNumberClean =
     siteConfig.contact.whatsappNumberClean.replace(/[^0-9]/g, '') || PRIMARY_WA_NUMBER;
   const activeWaNumberDisplay =
-    siteConfig.contact.whatsappNumberDisplay || '+92 347 8936242';
+    siteConfig.contact.whatsappNumberDisplay || '+92 306 9120355';
 
   const [activeTab, setActiveTab] = useState<TabId>(initialTab || 'store');
   const [currentCategory, setCurrentCategory] = useState<CategoryId>('all');
@@ -1451,7 +1451,7 @@ export default function App({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        userId: vipUser?.identifier || '+92 347 8936242',
+        userId: vipUser?.identifier || '+92 306 9120355',
         serviceId: activeOrderService.id,
         serviceTitle: activeOrderService.title,
         packageTier: modalTierValue,
@@ -1609,7 +1609,7 @@ export default function App({
       text += `📡 Network: ${item.network || item.Network || 'N/A'}\n`;
       text += `📍 Address: ${item.address || item.Address || 'N/A'}\n`;
     });
-    text += `\n=================================\nEngineered by Muhammad Saqib (+92 347 8936242)`;
+    text += `\n=================================\nEngineered by Sohaib Agency Hub (+92 306 9120355)`;
     copyText(text, 'All SIM records copied!');
   };
 
@@ -2092,14 +2092,14 @@ export default function App({
 
     const rawName = authName.trim();
     const displayName = rawName || id.split('@')[0] || 'VIP Member';
-    setVipUser({ name: displayName, identifier: id || '+92 347 8936242' });
+    setVipUser({ name: displayName, identifier: id || '+92 306 9120355' });
     setVipDashSubTab('overview');
     showToast(`Welcome to VIP Portal, ${displayName}!`);
   };
 
   const triggerDemoVipLogin = () => {
     playPopSound(880);
-    setVipUser({ name: 'VIP Reseller Member', identifier: '+92 347 8936242' });
+    setVipUser({ name: 'VIP Reseller Member', identifier: '+92 306 9120355' });
     setVipDashSubTab('overview');
     showToast('Logged into VIP Member Wallet!');
   };
@@ -2530,7 +2530,7 @@ export default function App({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         proof: entry,
-        userId: vipUser?.identifier || '+92 347 8936242',
+        userId: vipUser?.identifier || '+92 306 9120355',
       }),
     })
       .then((res) => res.json())
@@ -2571,7 +2571,7 @@ export default function App({
       body: JSON.stringify({
         proofId: id,
         status: 'approved',
-        userId: target.senderAccountNumber || vipUser?.identifier || '+92 347 8936242',
+        userId: target.senderAccountNumber || vipUser?.identifier || '+92 306 9120355',
       }),
     }).catch((err) => console.error('Cloud approve failed:', err));
 
@@ -2598,7 +2598,7 @@ export default function App({
       body: JSON.stringify({
         proofId: id,
         status: 'rejected',
-        userId: target.senderAccountNumber || vipUser?.identifier || '+92 347 8936242',
+        userId: target.senderAccountNumber || vipUser?.identifier || '+92 306 9120355',
       }),
     }).catch((err) => console.error('Cloud reject failed:', err));
 
@@ -2629,7 +2629,7 @@ export default function App({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        userId: vipUser?.identifier || '+92 347 8936242',
+        userId: vipUser?.identifier || '+92 306 9120355',
         balance: finalBal,
       }),
     }).catch((err) => console.error('Cloud balance set failed:', err));
@@ -4579,7 +4579,7 @@ export default function App({
                           Send Instant Support Ticket
                         </h3>
                         <p className="text-[10px] font-bold text-pink-600 uppercase">
-                          Direct Dispatch to +92 347 8936242
+                          Direct Dispatch to +92 306 9120355
                         </p>
                       </div>
                     </div>
@@ -5023,7 +5023,7 @@ export default function App({
                               type="button"
                               onClick={() => {
                                 playPopSound(740);
-                                setAuthIdentifier('03478936242');
+                                setAuthIdentifier('03069120355');
                                 setAuthPassword('vip2026');
                                 if (authMode === 'signup') setAuthName(`${brandOwnerName} VIP`);
                                 showToast('✨ Auto-filled Demo Credentials! Click Sign In below.');

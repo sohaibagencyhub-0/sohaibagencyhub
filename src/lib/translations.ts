@@ -151,7 +151,7 @@ export const TRANSLATIONS: Record<SupportedLang, TranslationDictionary> = {
     mobileMenuClose: 'Close',
     langToggleLabel: 'Language / زبان:',
 
-    footerTagline: 'Muhammad Saqib — Saqib Visuals Hub • Pakistan’s Trusted Digital Store',
+    footerTagline: 'Sohaib Agency Hub — Saqib Visuals Hub • Pakistan’s Trusted Digital Store',
     footerRights: 'All Rights Reserved • Fast 24/7 WhatsApp Activation',
     badgeInstant: '⚡ Instant Delivery',
     badgeVerified: '✓ Verified Official',

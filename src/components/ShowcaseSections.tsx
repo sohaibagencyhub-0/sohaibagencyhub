@@ -58,7 +58,7 @@ export const DEFAULT_SHOWCASE_BANNERS: ShowcaseBannerItem[] = [
     themeStyle: 'capcut',
     badgeCategory: 'FEATURED ARTICLE',
     badgeCategoryColor: 'bg-indigo-100 text-indigo-800',
-    subtitleInfo: 'AI & Creator Guide · 3 Min Read · By Muhammad Saqib',
+    subtitleInfo: 'AI & Creator Guide · 3 Min Read · By Sohaib Agency Hub',
     title:
       'How Pakistani Creators & Freelancers Save 85% on Official ChatGPT Plus, Gemini 18M Pro & CapCut Pro',
     paragraph1:
@@ -192,7 +192,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
   onToggleVerified,
   currentUserName = ''
 }) => {
-  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || 'Muhammad Saqib';
+  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || 'Sohaib Agency Hub';
   const brandAccent = siteConfig?.banner?.highlightTitle?.trim().replace(/^[—\-\s]+/, '') || 'Sohaib Agency';
   const fullBrand = `${brandOwner} ${siteConfig?.banner?.highlightTitle?.trim() || ''}`.trim();
 
@@ -603,7 +603,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
                         } else if (btn.actionType === 'category') {
                           onQuickFilter(btn.targetValue, '');
                         } else if (btn.actionType === 'whatsapp') {
-                          const wa = (primaryWaNumber || '923478936242').replace(/[^0-9]/g, '');
+                          const wa = (primaryWaNumber || '923069120355').replace(/[^0-9]/g, '');
                           const msg = encodeURIComponent(
                             btn.targetValue || 'Assalam-o-Alaikum! Mujhe details chahiye.'
                           );
@@ -716,7 +716,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
                   2. Pay via EasyPaisa / JazzCash
                 </h3>
                 <p className="text-xs font-medium text-slate-700 leading-relaxed">
-                  Your order opens directly in <strong>{brandOwner}&apos;s WhatsApp ({primaryWaNumber || '+92 347 8936242'})</strong>. Send payment via EasyPaisa, JazzCash, SadaPay, Bank, or USDT.
+                  Your order opens directly in <strong>{brandOwner}&apos;s WhatsApp ({primaryWaNumber || '+92 306 9120355'})</strong>. Send payment via EasyPaisa, JazzCash, SadaPay, Bank, or USDT.
                 </p>
               </div>
               <div className="pt-2 border-t border-blue-900/10 flex items-center gap-1.5 text-[11px] font-extrabold text-blue-700">

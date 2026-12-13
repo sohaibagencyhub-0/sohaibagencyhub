@@ -17,11 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo.metaTitle || 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
     description:
       seo.metaDescription ||
-      'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Muhammad Saqib.',
+      'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Sohaib Agency Hub.',
     keywords:
       seo.keywords ||
-      'Muhammad Saqib, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus, SIM Database Live, NADRA Verification, TikTok Agency Accounts',
-    authors: [{ name: seo.author || 'Muhammad Saqib' }],
+      'Sohaib Agency Hub, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus, SIM Database Live, NADRA Verification, TikTok Agency Accounts',
+    authors: [{ name: seo.author || 'Sohaib Agency Hub' }],
     alternates: {
       canonical: effectiveCanonical,
     },
