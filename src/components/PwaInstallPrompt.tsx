@@ -106,7 +106,7 @@ export function PwaInstallPrompt() {
 
   const handleInstallClick = async () => {
     if (!isIos) {
-      window.location.href = 'https://github.com/sohaibagencyhub-0/sohaibagencyhub/releases/download/shop-app-v1/Sohaib-Agency-Hub-Shop.apk';
+      window.location.href = '/Sohaib-Agency-Hub-Shop.apk';
       setShowModal(false);
       return;
     }
@@ -223,7 +223,7 @@ export function PwaInstallPrompt() {
                 Install Sohaib Agency App
               </h3>
               <p className="text-xs sm:text-sm text-gray-300 mt-1.5 max-w-xs leading-relaxed">
-                Direct mobile &amp; desktop installation with 1-click access, instant loading, and zero app store required.
+                Download ke baad file kholo. Agar mobile roke to Settings mein "Allow install from this browser" ON karo, phir Install dabao. Play Protect aaye to "Install anyway" dabao.
               </p>
             </div>
 
