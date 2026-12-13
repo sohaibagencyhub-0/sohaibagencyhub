@@ -7,9 +7,10 @@ import { VisitorTelemetryTracker } from '@/src/components/VisitorTelemetryTracke
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://sohaibagencyhub.site'),
-  title: 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
+  title: 'Sohaib Agency Hub Shop — Digital & AI Services, SMM Store & Web Tools',
   description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Agency Hub.',
   manifest: '/manifest.json',
+  verification: { google: '_ACpwCEbY4J2Cd5F0D6yqG5cK73f8KqemslNgIQsu8s' },
   icons: {
     icon: '/favicon-32x32.png',
     shortcut: '/favicon-16x16.png',
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     title: 'Sohaib Agency',
   },
   openGraph: {
-    title: 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
+    title: 'Sohaib Agency Hub Shop — Digital & AI Services, SMM Store & Web Tools',
     description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Agency Hub.',
     type: 'website',
   },
