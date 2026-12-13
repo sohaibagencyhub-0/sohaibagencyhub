@@ -1,0 +1,64 @@
+name: Add SEO structured data
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add JSON-LD to homepage
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = 'app/page.tsx'
+          s = pathlib.Path(p).read_text()
+          if 'application/ld+json' not in s:
+              old = """  return (
+              <main className="min-h-screen">"""
+              new = """  const jsonLd = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': 'https://sohaibagencyhub.site/#organization',
+                  name: 'Sohaib Agency Hub Shop',
+                  url: 'https://sohaibagencyhub.site',
+                  logo: 'https://syypdpsntuxxrisbxgvi.supabase.co/storage/v1/object/public/site-assets/sohaib-dp.png',
+                  contactPoint: { '@type': 'ContactPoint', telephone: '+92-306-9120355', contactType: 'customer support', availableLanguage: ['Urdu', 'English'] },
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': 'https://sohaibagencyhub.site/#website',
+                  name: 'Sohaib Agency Hub Shop',
+                  url: 'https://sohaibagencyhub.site',
+                  publisher: { '@id': 'https://sohaibagencyhub.site/#organization' },
+                  inLanguage: 'en',
+                },
+                {
+                  '@type': 'ItemList',
+                  name: 'Digital & AI Services',
+                  itemListElement: services.slice(0, 32).map((sv: any, i: number) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    item: { '@type': 'Product', name: sv.title, description: sv.desc, brand: { '@type': 'Brand', name: 'Sohaib Agency Hub Shop' } },
+                  })),
+                },
+              ],
+            };
+            return (
+              <main className="min-h-screen">
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />"""
+              assert old in s
+              s = s.replace(old, new)
+              pathlib.Path(p).write_text(s)
+          print('patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add app/page.tsx
+          git commit -m "SEO: add Organization/WebSite/Product structured data"
+          git push
