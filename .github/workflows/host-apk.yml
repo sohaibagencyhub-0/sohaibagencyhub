@@ -1,0 +1,33 @@
+name: Host APK on own domain
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download APK into public folder and add install guide
+        run: |
+          curl -L -o public/Sohaib-Agency-Hub-Shop.apk https://github.com/sohaibagencyhub-0/sohaibagencyhub/releases/download/shop-app-v1/Sohaib-Agency-Hub-Shop.apk
+          ls -lh public/Sohaib-Agency-Hub-Shop.apk
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('src/components/PwaInstallPrompt.tsx')
+          s = p.read_text()
+          s = s.replace('https://github.com/sohaibagencyhub-0/sohaibagencyhub/releases/download/shop-app-v1/Sohaib-Agency-Hub-Shop.apk', '/Sohaib-Agency-Hub-Shop.apk')
+          old = 'Direct mobile &amp; desktop installation with 1-click access, instant loading, and zero app store required.'
+          new = 'Download ke baad file kholo. Agar mobile roke to Settings mein "Allow install from this browser" ON karo, phir Install dabao. Play Protect aaye to "Install anyway" dabao.'
+          if old in s:
+              s = s.replace(old, new)
+          p.write_text(s)
+          print('patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add public/Sohaib-Agency-Hub-Shop.apk src/components/PwaInstallPrompt.tsx
+          git commit -m "Host APK on own domain + install guide for blocked phones"
+          git push
