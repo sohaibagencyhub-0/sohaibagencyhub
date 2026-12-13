@@ -1,0 +1,29 @@
+name: Fix broadcast to all
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send broadcast to customers and admin
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('app/api/push/send/route.ts')
+          s = p.read_text()
+          old = "  const result = await sendPushToRole('customer', title, text, String(body.url || '/'));"
+          new = "  const a = await sendPushToRole('customer', title, text, String(body.url || '/')); const b = await sendPushToRole('admin', title, text, String(body.url || '/')); const result = { sent: a.sent + b.sent };"
+          assert old in s
+          p.write_text(s.replace(old, new))
+          print('patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add app/api/push/send/route.ts
+          git commit -m "Broadcast notifications to customers and admin"
+          git push
