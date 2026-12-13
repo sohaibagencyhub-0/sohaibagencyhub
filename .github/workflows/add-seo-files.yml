@@ -1,0 +1,43 @@
+name: Add robots and sitemap
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write robots and sitemap
+        run: |
+          cat > app/robots.ts <<'EOF'
+          import type { MetadataRoute } from 'next';
+
+          export default function robots(): MetadataRoute.Robots {
+            return {
+              rules: { userAgent: '*', allow: '/', disallow: ['/sohaibadmin', '/api/'] },
+              sitemap: 'https://sohaibagencyhub.site/sitemap.xml',
+            };
+          }
+          EOF
+          cat > app/sitemap.ts <<'EOF'
+          import type { MetadataRoute } from 'next';
+
+          export default function sitemap(): MetadataRoute.Sitemap {
+            const base = 'https://sohaibagencyhub.site';
+            const paths = ['', '/about', '/contact', '/faqs', '/siminfo', '/login'];
+            return paths.map((p) => ({
+              url: base + (p || '/'),
+              lastModified: new Date(),
+              changeFrequency: 'weekly' as const,
+              priority: p === '' ? 1 : 0.7,
+            }));
+          }
+          EOF
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add app/robots.ts app/sitemap.ts
+          git commit -m "Add robots.txt and sitemap for sohaibagencyhub.site"
+          git push
