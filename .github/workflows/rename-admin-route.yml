@@ -1,0 +1,40 @@
+name: Rename admin route
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename saqibadmin route to sohaibadmin and update brand defaults
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          os.rename('app/saqibadmin', 'app/sohaibadmin')
+          repls = {
+           'app/api/site-config/route.ts': [("revalidatePath('/saqibadmin')", "revalidatePath('/sohaibadmin')")],
+           'src/App.tsx': [("path.includes('saqibadmin')", "path.includes('sohaibadmin')"), ("window.history.pushState({}, '', '/saqibadmin')", "window.history.pushState({}, '', '/sohaibadmin')"), ("Loading Muhammad Saqib Admin Command Center...", "Loading SOHAIB AGENCY HUB Admin Command Center...")],
+           'src/components/AdminAnalyticsDashboard.tsx': [(">/saqibadmin<", ">/sohaibadmin<")],
+           'src/components/AntiScrapeProtectionShield.tsx': [("/saqibadmin", "/sohaibadmin"), ("includes('saqibadmin')", "includes('sohaibadmin')")],
+           'src/components/PwaInstallPrompt.tsx': [("includes('saqibadmin')", "includes('sohaibadmin')")],
+           'app/sohaibadmin/AdminPortalClient.tsx': [("Muhammad Saqib Visuals Hub • Command Center", "𝙎𝙊𝙃𝘼𝙄𝘽 𝘼𝙂𝙀𝙉𝘾𝙔 𝙃𝙐𝘽 • Command Center"), ("© 2026 Muhammad Saqib • All Rights Reserved", "© 2026 SOHAIB AGENCY HUB • All Rights Reserved")],
+           'app/manifest.ts': [("name: 'Muhammad Saqib — Saqib Visuals Hub'", "name: '𝙎𝙊𝙃𝘼𝙄𝘽 𝘼𝙂𝙀𝙉𝘾𝙔 𝙃𝙐𝘽'"), ("short_name: 'Saqib Visuals'", "short_name: 'SOHAIB AGENCY HUB'")],
+           'next.config.mjs': [("source: '/conatact',", "source: '/saqibadmin',\n        destination: '/sohaibadmin',\n        permanent: true,\n      },\n      {\n        source: '/conatact',")],
+          }
+          for p, pairs in repls.items():
+              s = pathlib.Path(p).read_text()
+              for a, b in pairs:
+                  assert a in s, (p, a)
+                  s = s.replace(a, b)
+              pathlib.Path(p).write_text(s)
+          print('patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add -A
+          git commit -m "Rename admin route to /sohaibadmin and set brand name SOHAIB AGENCY HUB"
+          git push
