@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
 import { verifyAdminRequest } from '@/src/lib/serverSecurity';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
+import { sendPushToRole } from '@/src/lib/push';
 
 export async function GET(req: Request) {
   try {
@@ -116,6 +117,7 @@ export async function POST(req: Request) {
       console.warn('Failed to insert order admin notification:', notifErr);
     }
 
+    try { await sendPushToRole('admin', 'Naya Order!', serviceTitle + ' - ' + packageTier + ' - Rs ' + price, '/sohaibadmin'); } catch {}
     return NextResponse.json({ success: true, order: data });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Internal Server Error';
