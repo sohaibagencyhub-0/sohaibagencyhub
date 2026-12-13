@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.sohaibagencyhub.shop'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.sohaibagencyhub.shop'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs { release { storeFile file('../release.keystore'); storePassword 'sohaibshop'; keyAlias 'shop'; keyPassword 'sohaibshop' } }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
