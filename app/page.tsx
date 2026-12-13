@@ -3,8 +3,7 @@ import { getServerStoreData } from '@/src/lib/serverDataLoader';
 import { DEFAULT_SITE_SEO } from '@/src/types/siteConfig';
 import ClientStoreApp from './ClientStoreApp';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 // Dynamic Server-Side Generated SEO Metadata
 export async function generateMetadata(): Promise<Metadata> {
