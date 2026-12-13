@@ -1,0 +1,32 @@
+name: Fix old name in WhatsApp text
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace old builder name in customer-facing text
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          files = ['src/App.tsx','src/components/WhatsAppChatWidget.tsx','src/components/ShowcaseSections.tsx','src/components/PromoAnnouncementModal.tsx','src/components/MobileStepByStepDrawer.tsx','src/lib/translations.ts','app/page.tsx']
+          for f in files:
+              p = pathlib.Path(f)
+              if not p.exists():
+                  continue
+              s = p.read_text()
+              s2 = s.replace('Muhammad Saqib', 'Sohaib Agency Hub').replace('0347-8936242', '0306-9120355').replace('03478936242', '03069120355').replace('+92 347 8936242', '+92 306 9120355').replace('923478936242', '923069120355')
+              if s2 != s:
+                  p.write_text(s2)
+                  print('patched', f)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "sohaibagencyhub-0"
+          git config user.email "sohaibagencyhub@gmail.com"
+          git add -A
+          git commit -m "Replace old builder name/number in customer-facing text" || echo "nothing to commit"
+          git push
