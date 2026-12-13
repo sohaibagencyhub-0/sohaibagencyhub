@@ -9,6 +9,6 @@ export async function POST(req: Request) {
   const title = String(body.title || 'Sohaib Agency Hub Shop').slice(0, 100);
   const text = String(body.body || '').slice(0, 300);
   if (!text) return NextResponse.json({ success: false, error: 'body required' }, { status: 400 });
-  const result = await sendPushToRole('customer', title, text, String(body.url || '/'));
+  const a = await sendPushToRole('customer', title, text, String(body.url || '/')); const b = await sendPushToRole('admin', title, text, String(body.url || '/')); const result = { sent: a.sent + b.sent };
   return NextResponse.json({ success: true, ...result });
 }
