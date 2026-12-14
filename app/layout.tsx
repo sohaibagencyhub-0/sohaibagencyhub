@@ -8,8 +8,8 @@ import { VisitorTelemetryTracker } from '@/src/components/VisitorTelemetryTracke
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://sohaibagencyhub.site'),
-  title: 'Sohaib Agency Hub Shop — Digital & AI Services, SMM Store & Web Tools',
-  description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Agency Hub.',
+  title: 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
+  description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Digital Store.',
   manifest: '/manifest.json',
   verification: { google: '_ACpwCEbY4J2Cd5F0D6yqG5cK73f8KqemslNgIQsu8s' },
   icons: {
@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Sohaib Agency',
+    title: 'Sohaib Store',
   },
   openGraph: {
-    title: 'Sohaib Agency Hub Shop — Digital & AI Services, SMM Store & Web Tools',
-    description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Agency Hub.',
+    title: 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
+    description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Digital Store.',
     type: 'website',
   },
   twitter: {
@@ -84,7 +84,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="application-name" content="Sohaib Agency Hub" />
+        <meta name="application-name" content="Sohaib Digital Store" />
 
         {/* Sonic-speed preconnect & dns-prefetch to zero out network latency */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -14,14 +14,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const portrait = siteConfig.banner?.portraitUrl || 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png';
 
   return {
-    title: seo.metaTitle || 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
+    title: seo.metaTitle || 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
     description:
       seo.metaDescription ||
-      'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Sohaib Agency Hub.',
+      'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Sohaib Digital Store.',
     keywords:
       seo.keywords ||
-      'Sohaib Agency Hub, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus, SIM Database Live, NADRA Verification, TikTok Agency Accounts',
-    authors: [{ name: seo.author || 'Sohaib Agency Hub' }],
+      'Sohaib Digital Store, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus, SIM Database Live, NADRA Verification, TikTok Agency Accounts',
+    authors: [{ name: seo.author || 'Sohaib Digital Store' }],
     alternates: {
       canonical: effectiveCanonical,
     },
@@ -30,16 +30,16 @@ export async function generateMetadata(): Promise<Metadata> {
       follow: seo.robotsFollow !== false,
     },
     openGraph: {
-      title: seo.ogTitle || seo.metaTitle || 'Sohaib Agency Hub',
+      title: seo.ogTitle || seo.metaTitle || 'Sohaib Digital Store',
       description: seo.ogDescription || seo.metaDescription,
       url: effectiveCanonical,
-      siteName: siteConfig.footer?.brandName || 'Sohaib Agency Hub',
+      siteName: siteConfig.footer?.brandName || 'Sohaib Digital Store',
       images: [
         {
           url: seo.ogImageUrl || portrait,
           width: 1200,
           height: 630,
-          alt: seo.ogTitle || 'Sohaib Agency Hub',
+          alt: seo.ogTitle || 'Sohaib Digital Store',
         },
       ],
       type: 'website',
@@ -64,7 +64,7 @@ export default async function HomePage() {
       {
         '@type': 'Organization',
         '@id': 'https://sohaibagencyhub.site/#organization',
-        name: 'Sohaib Agency Hub Shop',
+        name: 'Sohaib Digital Store',
         url: 'https://sohaibagencyhub.site',
         logo: 'https://syypdpsntuxxrisbxgvi.supabase.co/storage/v1/object/public/site-assets/sohaib-dp.png',
         contactPoint: { '@type': 'ContactPoint', telephone: '+92-306-9120355', contactType: 'customer support', availableLanguage: ['Urdu', 'English'] },
@@ -72,7 +72,7 @@ export default async function HomePage() {
       {
         '@type': 'WebSite',
         '@id': 'https://sohaibagencyhub.site/#website',
-        name: 'Sohaib Agency Hub Shop',
+        name: 'Sohaib Digital Store',
         url: 'https://sohaibagencyhub.site',
         publisher: { '@id': 'https://sohaibagencyhub.site/#organization' },
         inLanguage: 'en',
@@ -94,7 +94,7 @@ export default async function HomePage() {
               '@type': 'Product',
               name: sv.title,
               description: sv.desc,
-              brand: { '@type': 'Brand', name: 'Sohaib Agency Hub Shop' },
+              brand: { '@type': 'Brand', name: 'Sohaib Digital Store' },
               offers: {
                 '@type': 'Offer',
                 url: 'https://sohaibagencyhub.site',
