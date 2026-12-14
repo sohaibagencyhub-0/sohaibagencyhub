@@ -80,11 +80,30 @@ export default async function HomePage() {
       {
         '@type': 'ItemList',
         name: 'Digital & AI Services',
-        itemListElement: services.slice(0, 32).map((sv: any, i: number) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          item: { '@type': 'Product', name: sv.title, description: sv.desc, brand: { '@type': 'Brand', name: 'Sohaib Agency Hub Shop' } },
-        })),
+        itemListElement: services.slice(0, 32).map((sv: any, i: number) => {
+          const prices = (sv.tiers || [])
+            .map((t: string) => {
+              const m = String(t).match(/Rs\.?\s*([\d,]+)/i);
+              return m ? parseInt(m[1].replace(/,/g, ''), 10) : NaN;
+            })
+            .filter((n: number) => Number.isFinite(n) && n > 0);
+          const item: any = {
+            '@type': 'Product',
+            name: sv.title,
+            description: sv.desc,
+            brand: { '@type': 'Brand', name: 'Sohaib Agency Hub Shop' },
+          };
+          if (prices.length) {
+            item.offers = {
+              '@type': 'Offer',
+              url: 'https://sohaibagencyhub.site',
+              priceCurrency: 'PKR',
+              price: Math.min(...prices),
+              availability: 'https://schema.org/InStock',
+            };
+          }
+          return { '@type': 'ListItem', position: i + 1, item };
+        }),
       },
     ],
   };
