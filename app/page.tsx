@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: seo.ogTitle || seo.metaTitle || 'Sohaib Digital Store',
       description: seo.ogDescription || seo.metaDescription,
       url: effectiveCanonical,
-      siteName: siteConfig.footer?.brandName || 'Sohaib Digital Store',
+      siteName: 'Sohaib Digital Store',
       images: [
         {
           url: seo.ogImageUrl || portrait,
