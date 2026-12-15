@@ -479,7 +479,7 @@ export default function App({
     setMetaTag('og:type', seo.ogType || 'website', true);
     setMetaTag('og:url', effectiveCanonical, true);
     setMetaTag('og:image', seo.ogImageUrl || siteConfig.banner.portraitUrl || '', true);
-    setMetaTag('og:site_name', siteConfig.footer.brandName || 'Sohaib Agency Hub', true);
+    setMetaTag('og:site_name', 'Sohaib Digital Store', true);
 
     // Twitter / X Tags
     setMetaTag('twitter:card', seo.twitterCard || 'summary_large_image');
