@@ -526,6 +526,7 @@ export default function App({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Order Modal State
+  const [detailsService, setDetailsService] = useState<StoreService | null>(null);
   const [activeOrderService, setActiveOrderService] = useState<StoreService | null>(null);
   const [modalTierValue, setModalTierValue] = useState<string>('');
   const [modalTargetInput, setModalTargetInput] = useState<string>('');
@@ -3918,6 +3919,18 @@ export default function App({
                             </select>
                           </div>
 
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playPopSound(660);
+                              setDetailsService(srv);
+                            }}
+                            className="w-full min-w-0 py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-white/95 hover:bg-white text-indigo-700 border border-indigo-200/90 font-extrabold text-[10px] sm:text-xs shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer overflow-hidden"
+                          >
+                            <FaEye className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                            <span className="truncate">{siteLang === "ur" ? "تفصیل دیکھیں" : "Details Now"}</span>
+                          </button>
+
                           <div className="flex items-center gap-1 sm:gap-2 w-full min-w-0">
                             <button
                               onClick={() => openOrderModal(srv)}
@@ -6295,6 +6308,125 @@ export default function App({
                   </button>
                 );
               })}
+          </div>
+        </div>
+      )}
+
+      {/* ==================== SERVICE DETAILS MODAL ==================== */}
+      {detailsService && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-slate-900/45 backdrop-blur-md"
+          onClick={() => setDetailsService(null)}
+        >
+          <div
+            className="acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-3 w-full max-w-md max-h-[90dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${detailsService.title} details`}
+          >
+            <div className={`plush-pillow ${detailsService.plush} rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 relative space-y-4`}>
+              <button
+                type="button"
+                onClick={() => setDetailsService(null)}
+                aria-label="Close details"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-slate-800 shadow cursor-pointer"
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+
+              <div className="flex items-center gap-3 pr-8">
+                <div
+                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${detailsService.orbGrad} text-white flex items-center justify-center text-xl shadow-md border-2 border-white flex-shrink-0 overflow-hidden`}
+                >
+                  {renderOrbVisual(
+                    detailsService.iconType,
+                    detailsService.customIconUrl,
+                    `${detailsService.id} ${detailsService.title}`
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-pink-700">
+                    {detailsService.badge}
+                  </span>
+                  <h3 className="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+                    {detailsService.title}
+                  </h3>
+                  <p className="text-[11px] font-bold text-slate-600">
+                    {CATEGORY_META.find((cat) => cat.id === detailsService.category)?.label || detailsService.category}
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-white/75 rounded-2xl p-3.5 border border-white">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                  {siteLang === 'ur' ? 'تفصیل' : 'Details'}
+                </h4>
+                <p className="mt-1.5 text-xs sm:text-sm font-medium text-slate-800 leading-relaxed whitespace-pre-line">
+                  {detailsService.desc}
+                </p>
+              </div>
+
+              <div className="bg-white/75 rounded-2xl p-3 border border-white space-y-2">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                  {siteLang === 'ur' ? 'پیکج منتخب کریں' : 'Select Package'}
+                </h4>
+                <div className="space-y-1.5">
+                  {(detailsService.tiers || []).map((tier, tierIdx) => {
+                    const tierText = formatTierToString(tier);
+                    const isSelected = (selectedTiers[detailsService.id] ?? 0) === tierIdx;
+                    return (
+                      <button
+                        key={`${detailsService.id}-tier-${tierIdx}`}
+                        type="button"
+                        onClick={() =>
+                          setSelectedTiers((prev) => ({
+                            ...prev,
+                            [detailsService.id]: tierIdx
+                          }))
+                        }
+                        className={`w-full px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white border-white shadow-md'
+                            : 'bg-white/90 text-slate-800 border-pink-100 hover:bg-white'
+                        }`}
+                      >
+                        {tierText}
+                      </button>
+                    );
+                  })}
+                </div>
+                {detailsService.inputLabel && (
+                  <p className="text-[11px] font-semibold text-slate-600">
+                    {detailsService.inputLabel}
+                    {detailsService.placeholder ? `: ${detailsService.placeholder}` : ''}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const serviceToOrder = detailsService;
+                    setDetailsService(null);
+                    openOrderModal(serviceToOrder);
+                  }}
+                  className="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <SiWhatsapp className="w-4 h-4 flex-shrink-0" />
+                  <span>{siteLang === 'ur' ? 'ابھی خریدیں' : 'Buy Now'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => quickAddToCart(detailsService)}
+                  className="py-3 px-4 rounded-full bg-white/90 hover:bg-white text-pink-600 font-extrabold text-xs border border-pink-200 shadow-sm transition cursor-pointer"
+                >
+                  <i className="fa-solid fa-cart-plus mr-1"></i>
+                  {siteLang === 'ur' ? 'ٹوکری میں شامل کریں' : 'Add to Bag'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

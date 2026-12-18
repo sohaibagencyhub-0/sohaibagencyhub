@@ -3,7 +3,6 @@ import '../src/index.css';
 import { AntiScrapeProtectionShield } from '@/src/components/AntiScrapeProtectionShield';
 import { AntiCloneSecurityKillswitch } from '@/src/components/AntiCloneSecurityKillswitch';
 import { PwaInstallPrompt } from '@/src/components/PwaInstallPrompt';
-import NotificationBell from '@/src/components/NotificationBell';
 import { VisitorTelemetryTracker } from '@/src/components/VisitorTelemetryTracker';
 
 export const metadata: Metadata = {
@@ -128,7 +127,6 @@ export default function RootLayout({
         />
         <AntiScrapeProtectionShield />
         <PwaInstallPrompt />
-        <NotificationBell />
         <VisitorTelemetryTracker />
         {children}
       </body>
