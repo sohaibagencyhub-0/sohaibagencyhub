@@ -3893,7 +3893,7 @@ export default function App({
                         {/* Package Selector & Order Buttons */}
                         <div className="min-w-0 w-full space-y-1.5 sm:space-y-2.5 pt-1.5 sm:pt-2 border-t border-slate-900/10">
                           <div className="min-w-0">
-                            <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1 min-w-0">
                               <label className="text-[8.5px] sm:text-[10px] font-extrabold uppercase text-slate-700 truncate">
                                 {siteLang === "ur" ? "پیکج منتخب کریں:" : "Package:"}
                               </label>
@@ -3901,22 +3901,6 @@ export default function App({
                                 {quickPriceLabel}
                               </span>
                             </div>
-                            <select
-                              value={activeTierIdx}
-                              onChange={(e) =>
-                                setSelectedTiers((prev) => ({
-                                  ...prev,
-                                  [srv.id]: Number(e.target.value)
-                                }))
-                              }
-                              className="w-full min-w-0 px-1.5 py-1.5 sm:px-2.5 sm:py-2 rounded-lg sm:rounded-xl bg-white/95 border border-white text-[9.5px] sm:text-xs font-extrabold text-slate-900 shadow-xs focus:outline-none focus:ring-2 focus:ring-pink-400 cursor-pointer truncate"
-                            >
-                              {(srv.tiers || []).map((t, i) => (
-                                <option key={i} value={i}>
-                                  {formatTierToString(t)}
-                                </option>
-                              ))}
-                            </select>
                           </div>
 
                           <button
