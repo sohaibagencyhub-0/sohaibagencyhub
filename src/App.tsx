@@ -3265,65 +3265,6 @@ export default function App({
           </div>
         </nav>
 
-        {/* ==================== MOBILE UPPER QUICK-BUTTON BAR (CATEGORIES + TOOLS + GRID) ==================== */}
-        {siteVisibility.showMobileQuickBar && (
-          <div className="md:hidden acrylic-frame rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none pr-8 overscroll-x-contain">
-            <button
-              type="button"
-              onClick={() => {
-                playPopSound(640);
-                setMobileMenuOpen((prev) => !prev);
-              }}
-              className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 cursor-pointer flex-shrink-0 border ${
-                mobileMenuOpen
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-white/80 shadow-xs'
-              }`}
-            >
-              <i className="fa-solid fa-bars text-[10px]"></i>
-              <span>All Menu</span>
-            </button>
-
-            {visibleStoreCategories.map((cat) => {
-              const isActive = activeTab === 'store' && currentCategory === cat.id;
-              return (
-                <button
-                  key={`mob-top-${cat.id}`}
-                  type="button"
-                  onClick={() => filterStore(cat.id)}
-                  className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 transition cursor-pointer flex-shrink-0 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs'
-                      : 'bg-white/90 text-slate-800 border border-slate-200/80'
-                  }`}
-                >
-                  {renderCategoryIcon(
-                    cat.id,
-                    `w-3 h-3 ${isActive ? 'text-white' : cat.iconColor}`,
-                    cat
-                  )}
-                  <span>{cat.shortLabel}</span>
-                </button>
-              );
-            })}
-
-            {siteVisibility.showToolsTab && (
-              <button
-                type="button"
-                onClick={() => switchTab('siminfo')}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 transition cursor-pointer flex-shrink-0 ${
-                  activeTab === 'siminfo'
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-xs'
-                    : 'bg-white/90 text-emerald-700 border border-emerald-200'
-                }`}
-              >
-                <i className="fa-solid fa-screwdriver-wrench text-[9px]"></i>
-                <span>Web Tools ({visibleWebToolsCatalog.length})</span>
-              </button>
-            )}
-          </div>
-        )}
-
       </header>
 
       {/* ==================== CLEAN STEP-BY-STEP MOBILE VERTICAL SLIDE-OVER DRAWER ==================== */}
@@ -3361,22 +3302,27 @@ export default function App({
       <main className="relative z-10 w-full max-w-6xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-5 pb-28 sm:pb-16 flex-grow">
         {/* Get Started + Login (top of home, fully visible) */}
         {activeTab === 'store' && (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+          <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
             <button
               type="button"
               onClick={() => {
-                playPopSound(680);
-                document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setAuthMode('signup');
+                setAuthView('form');
+                switchTab('login');
               }}
-              className="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="py-2 px-4 sm:px-5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <span>{siteLang === 'ur' ? 'شروع کریں' : 'Get Started'}</span>
               <i className="fa-solid fa-arrow-right text-xs"></i>
             </button>
             <button
               type="button"
-              onClick={() => switchTab('login')}
-              className="py-3.5 px-4 rounded-2xl bg-white/95 hover:bg-white text-slate-900 border-2 border-pink-200 font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              onClick={() => {
+                setAuthMode('signin');
+                setAuthView('form');
+                switchTab('login');
+              }}
+              className="py-2 px-4 sm:px-5 rounded-full bg-white/95 hover:bg-white text-slate-900 border-2 border-pink-200 font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <i className="fa-solid fa-right-to-bracket text-pink-500"></i>
               <span>{vipUser ? (siteLang === 'ur' ? 'پروفائل' : 'Profile') : (siteLang === 'ur' ? 'لاگ ان' : 'Login')}</span>
