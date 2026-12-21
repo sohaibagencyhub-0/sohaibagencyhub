@@ -88,6 +88,15 @@ interface CartItem {
   target: string;
 }
 
+interface CustomerOrder {
+  id: string;
+  service_title: string;
+  package_tier: string;
+  price: number;
+  status: string;
+  created_at: string;
+}
+
 interface SimRecord {
   mobile?: string;
   Mobile?: string;
@@ -695,6 +704,32 @@ export default function App({
 
   // Live User Wallet Balance & Submitted Payment Proofs State (persisted in localStorage)
   const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
+  const [customerProofs, setCustomerProofs] = useState<PaymentProofRequest[]>([]);
+  const [isDashboardLoading, setIsDashboardLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!vipUser?.identifier || activeTab !== 'profile') return;
+    let cancelled = false;
+    setIsDashboardLoading(true);
+    const userId = encodeURIComponent(vipUser.identifier);
+    Promise.all([
+      fetch(`/api/orders?userId=${userId}`).then((r) => r.json()).catch(() => null),
+      fetch(`/api/payments?userId=${userId}`).then((r) => r.json()).catch(() => null),
+    ]).then(([ordersData, proofsData]) => {
+      if (cancelled) return;
+      if (ordersData?.success && Array.isArray(ordersData.orders)) {
+        setCustomerOrders(ordersData.orders);
+      }
+      if (proofsData?.success && Array.isArray(proofsData.proofs)) {
+        setCustomerProofs(proofsData.proofs);
+      }
+      setIsDashboardLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [vipUser?.identifier, activeTab]);
   const [paymentProofs, setPaymentProofs] = useState<PaymentProofRequest[]>([]);
 
   const [addFundsModalOpen, setAddFundsModalOpen] = useState<boolean>(false);
@@ -1484,7 +1519,9 @@ export default function App({
         serviceId: activeOrderService.id,
         serviceTitle: activeOrderService.title,
         packageTier: modalTierValue,
-        price: appliedOrderCoupon ? appliedOrderCoupon.finalAmount : 0,
+        price: appliedOrderCoupon
+          ? appliedOrderCoupon.finalAmount
+          : Number((modalTierValue.match(/Rs\.?\s*([\d,]+)/i)?.[1] || '0').replace(/,/g, '')),
         userInput: targetLink,
         couponCode: appliedOrderCoupon ? appliedOrderCoupon.code : null,
       })
@@ -2665,6 +2702,13 @@ export default function App({
   };
 
   const pendingProofsCount = paymentProofs.filter((p) => p.status === 'pending').length;
+  const customerTotalSpent = customerOrders
+    .filter((o) => o.status !== 'cancelled')
+    .reduce((sum, o) => sum + Number(o.price || 0), 0);
+  const customerCompletedOrders = customerOrders.filter((o) => o.status === 'completed');
+  const customerPendingOrders = customerOrders.filter(
+    (o) => o.status === 'pending' || o.status === 'processing'
+  );
 
   // Visible Store Services & Web Tools (Filtered by Admin Hide/Show Switches)
   const visibleServicesCatalog = servicesCatalog.filter(
@@ -4827,10 +4871,38 @@ export default function App({
                         </div>
                         <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
                           <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                            {siteLang === 'ur' ? 'آرڈر' : 'Orders'}
+                            {siteLang === 'ur' ? 'کل آرڈر' : 'Total Orders'}
                           </div>
-                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">—</div>
+                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">0</div>
                         </div>
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
+                            {siteLang === 'ur' ? 'کل خرچ' : 'Total Spent'}
+                          </div>
+                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">Rs. 0</div>
+                        </div>
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
+                            {siteLang === 'ur' ? 'مکمل آرڈر' : 'Completed'}
+                          </div>
+                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">0</div>
+                        </div>
+                      </div>
+                      <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-1">
+                        <div className="text-sm font-extrabold text-slate-900">
+                          {siteLang === 'ur' ? 'میرے آرڈر' : 'My Orders'}
+                        </div>
+                        <p className="text-xs font-semibold text-slate-500">
+                          {siteLang === 'ur' ? 'ابھی کوئی آرڈر نہیں ہے۔' : 'No orders yet.'}
+                        </p>
+                      </div>
+                      <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-1">
+                        <div className="text-sm font-extrabold text-slate-900">
+                          {siteLang === 'ur' ? 'بیلنس ہسٹری' : 'Balance History'}
+                        </div>
+                        <p className="text-xs font-semibold text-slate-500">
+                          {siteLang === 'ur' ? 'ابھی کوئی ریکارڈ نہیں ہے۔' : 'No balance history yet.'}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -5477,31 +5549,148 @@ export default function App({
                           </div>
                         </div>
 
-                        {/* 3 VIP Wallet & Status Cards */}
-                        <div className="grid grid-cols-1 gap-3">
-                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm flex items-center justify-between">
-                            <div>
-                              <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                                Wallet Balance
-                              </div>
-                              <div className="font-display font-bold text-2xl text-emerald-600 mt-0.5" suppressHydrationWarning>
-                                Rs. {walletBalance.toLocaleString()}
-                              </div>
-                              <div className="text-[10px] font-bold text-slate-600 mt-0.5">
-                                Ready for instant orders
-                              </div>
+                        {/* Customer Dashboard Summary (real data only) */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-500">Wallet Balance</div>
+                            <div className="font-display font-bold text-2xl text-emerald-600 mt-0.5" suppressHydrationWarning>
+                              Rs. {walletBalance.toLocaleString()}
                             </div>
                             <button
                               type="button"
                               onClick={() => setLoginPortalSection('wallet')}
-                              className="w-11 h-11 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-600 flex items-center justify-center text-lg cursor-pointer"
-                              title="Add Funds to Wallet"
+                              className="mt-2 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow cursor-pointer"
                             >
-                              <i className="fa-solid fa-plus"></i>
+                              <i className="fa-solid fa-circle-plus mr-1"></i>Add Balance
                             </button>
                           </div>
-
+                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-500">Total Spent</div>
+                            <div className="font-display font-bold text-2xl text-slate-900 mt-0.5">
+                              Rs. {customerTotalSpent.toLocaleString()}
+                            </div>
+                            <div className="text-[10px] font-bold text-slate-600 mt-1">
+                              {customerOrders.length} total order{customerOrders.length === 1 ? '' : 's'}
+                            </div>
+                          </div>
+                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-500">Pending Orders</div>
+                            <div className="font-display font-bold text-2xl text-amber-600 mt-0.5">
+                              {customerPendingOrders.length}
+                            </div>
+                          </div>
+                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-500">Completed Orders</div>
+                            <div className="font-display font-bold text-2xl text-emerald-600 mt-0.5">
+                              {customerCompletedOrders.length}
+                            </div>
+                          </div>
                         </div>
+
+                        {/* My Orders / Purchased Products */}
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-sm font-extrabold text-slate-900">
+                              <i className="fa-solid fa-bag-shopping text-pink-500 mr-1.5"></i>My Orders
+                            </h4>
+                            {isDashboardLoading && (
+                              <span className="text-[11px] font-bold text-slate-500">
+                                <i className="fa-solid fa-spinner fa-spin mr-1"></i>Loading...
+                              </span>
+                            )}
+                          </div>
+                          {customerOrders.length === 0 ? (
+                            <p className="text-xs font-semibold text-slate-500">
+                              {isDashboardLoading ? 'Loading your orders...' : 'No orders yet. Your purchased products will show here.'}
+                            </p>
+                          ) : (
+                            <div className="space-y-2">
+                              {customerOrders.slice(0, 10).map((order) => (
+                                <div key={order.id} className="flex items-start justify-between gap-3 p-3 rounded-xl bg-white border border-pink-100">
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">{order.service_title}</div>
+                                    <div className="text-[11px] font-semibold text-slate-500 truncate">{order.package_tier}</div>
+                                    <div className="text-[10px] font-bold text-slate-400">
+                                      #{order.id}
+                                      {order.created_at ? ` • ${new Date(order.created_at).toLocaleDateString('en-PK')}` : ''}
+                                    </div>
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <div className="text-xs sm:text-sm font-extrabold text-slate-900">
+                                      Rs. {Number(order.price || 0).toLocaleString()}
+                                    </div>
+                                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                      order.status === 'completed'
+                                        ? 'bg-emerald-100 text-emerald-700'
+                                        : order.status === 'cancelled'
+                                        ? 'bg-rose-100 text-rose-700'
+                                        : 'bg-amber-100 text-amber-700'
+                                    }`}>
+                                      {order.status}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {customerCompletedOrders.length > 0 && (
+                            <div className="pt-1">
+                              <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Purchased Products</div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {customerCompletedOrders.slice(0, 8).map((order) => (
+                                  <span key={`bought-${order.id}`} className="px-2.5 py-1 rounded-full bg-pink-50 border border-pink-200 text-pink-700 text-[11px] font-bold">
+                                    {order.service_title}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Balance History (own payment proofs) */}
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-3">
+                          <h4 className="text-sm font-extrabold text-slate-900">
+                            <i className="fa-solid fa-wallet text-emerald-600 mr-1.5"></i>Balance History
+                          </h4>
+                          {customerProofs.length === 0 ? (
+                            <p className="text-xs font-semibold text-slate-500">No balance history yet.</p>
+                          ) : (
+                            <div className="space-y-2">
+                              {customerProofs.slice(0, 8).map((proof) => (
+                                <div key={proof.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-emerald-100">
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                                      {proof.method} • Rs. {Number(proof.amount || 0).toLocaleString()}
+                                    </div>
+                                    <div className="text-[10px] font-bold text-slate-400 truncate">
+                                      #{proof.id}{proof.trxId ? ` • Trx: ${proof.trxId}` : ''}
+                                    </div>
+                                  </div>
+                                  <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                    proof.status === 'approved'
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : proof.status === 'rejected'
+                                      ? 'bg-rose-100 text-rose-700'
+                                      : 'bg-amber-100 text-amber-700'
+                                  }`}>
+                                    {proof.status}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Support */}
+                        <a
+                          href={`https://wa.me/${activeWaNumberClean}?text=${encodeURIComponent('Assalam-o-Alaikum! I need help with my account / order.')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.01] active:scale-[0.99]"
+                        >
+                          <i className="fa-brands fa-whatsapp text-base"></i>
+                          <span>WhatsApp Support</span>
+                        </a>
                       </div>
                     </div>
                   </div>
