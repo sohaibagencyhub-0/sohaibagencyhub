@@ -4862,10 +4862,10 @@ export default function App({
                   </div>
                 ) : !vipUser ? (
                   /* CUSTOMER AUTHENTICATION CONTAINER — LOGIN FORM ONLY */
-                  <div className="mx-auto w-full max-w-xl space-y-3">
+                  <div className="mx-auto w-full max-w-md space-y-3">
                     {/* FIRST COLUMN (7 Cols, Order 1 on Mobile & Desktop): 3D Glass Login / Sign Up Form */}
-                    <div className="hero-rgb-card acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 flex flex-col justify-between auth-portal-enter">
-                      <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 space-y-4 h-full flex flex-col justify-between">
+                    <div className="hero-rgb-card acrylic-frame rounded-[24px] sm:rounded-[28px] p-2 sm:p-3 flex flex-col justify-between auth-portal-enter">
+                      <div className="plush-pillow plush-login rounded-[20px] sm:rounded-[22px] p-3 sm:p-4 space-y-3 h-full flex flex-col justify-between">
                         {/* Animated Mode Switcher: Sign In vs Create VIP Account */}
                         <div className="flex items-center justify-between gap-2 bg-white/80 p-1.5 rounded-2xl border border-white shadow-inner">
                           <button
@@ -4874,7 +4874,7 @@ export default function App({
                               playPopSound(640);
                               setAuthMode('signin');
                             }}
-                            className={`flex-1 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
+                            className={`flex-1 py-2 rounded-xl text-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
                               authMode === 'signin'
                                 ? 'font-extrabold bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white shadow-md scale-[1.01]'
                                 : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-white/60'
@@ -4889,7 +4889,7 @@ export default function App({
                               playPopSound(640);
                               setAuthMode('signup');
                             }}
-                            className={`flex-1 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
+                            className={`flex-1 py-2 rounded-xl text-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
                               authMode === 'signup'
                                 ? 'font-extrabold bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white shadow-md scale-[1.01]'
                                 : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-white/60'
@@ -4904,9 +4904,9 @@ export default function App({
                         {/* VIEW 1: REGULAR LOGIN / SIGNUP WITH GOOGLE & EMAIL                        */}
                         {/* ========================================================================= */}
                         {authView === 'form' && (
-                          <div className="space-y-3.5">
+                          <div className="space-y-2.5">
                             <div className="text-center">
-                              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+                              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
                                 {authMode === 'signup' ? 'Create Account' : 'Sign In'}
                               </h3>
                             </div>
@@ -4917,7 +4917,7 @@ export default function App({
                                 type="button"
                                 onClick={handleGoogleSignIn}
                                 disabled={isGoogleAuthLoading}
-                                className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200/90 hover:border-pink-300 text-slate-800 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer active:scale-[0.99] disabled:opacity-60"
+                                className="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200/90 hover:border-pink-300 text-slate-800 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer active:scale-[0.99] disabled:opacity-60"
                               >
                                 {isGoogleAuthLoading ? (
                                   <i className="fa-solid fa-spinner fa-spin text-pink-600 text-base"></i>
@@ -4932,23 +4932,23 @@ export default function App({
                                 <span>Continue with Google</span>
                               </button>
 
-                              <div className="relative flex items-center justify-center my-3">
-                                <div className="border-t border-slate-200/90 w-full"></div>
-                                <span className="bg-white/95 px-3 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">
+                              <div className="relative flex items-center justify-center my-2.5">
+                                <div className="border-t border-slate-200/90 flex-1"></div>
+                                <span className="bg-white/95 px-2.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase whitespace-nowrap shrink-0">
                                   or with {authMode === 'signup' ? 'email & OTP' : 'email / password'}
                                 </span>
-                                <div className="border-t border-slate-200/90 w-full"></div>
+                                <div className="border-t border-slate-200/90 flex-1"></div>
                               </div>
                             </div>
 
                             {/* Interactive Animated Auth Form */}
-                            <form key={authMode} onSubmit={handleAuthSubmit} className="space-y-3">
+                            <form key={authMode} onSubmit={handleAuthSubmit} className="space-y-2.5">
                               {authMode === 'signup' && (
                                 <div className="auth-field-stagger-1">
                                   <label className="block text-[11px] font-extrabold text-slate-800 mb-1">
                                     Your Full Name *
                                   </label>
-                                  <div className="sim-input-box auth-input-interactive !py-2.5 !px-3.5 !rounded-2xl">
+                                  <div className="sim-input-box auth-input-interactive !py-2 !px-3.5 !rounded-2xl">
                                     <i className="fa-solid fa-user auth-input-icon text-pink-500 text-sm mr-2.5"></i>
                                     <input
                                       type="text"
@@ -4976,7 +4976,7 @@ export default function App({
                                     {authMode === 'signup' ? 'Your Email Address (For OTP Verification) *' : 'WhatsApp Number or Email Address *'}
                                   </label>
                                 </div>
-                                <div className="sim-input-box auth-input-interactive !py-2.5 !px-3.5 !rounded-2xl">
+                                <div className="sim-input-box auth-input-interactive !py-2 !px-3.5 !rounded-2xl">
                                   <i className="fa-solid fa-envelope auth-input-icon text-pink-500 text-sm mr-2.5"></i>
                                   <input
                                     type={authMode === 'signup' ? 'email' : 'text'}
@@ -5019,7 +5019,7 @@ export default function App({
                                     </button>
                                   )}
                                 </div>
-                                <div className="sim-input-box auth-input-interactive !py-2.5 !px-3.5 !rounded-2xl">
+                                <div className="sim-input-box auth-input-interactive !py-2 !px-3.5 !rounded-2xl">
                                   <i className="fa-solid fa-lock auth-input-icon text-pink-500 text-sm mr-2.5"></i>
                                   <input
                                     type={showPassword ? 'text' : 'password'}
@@ -5054,7 +5054,7 @@ export default function App({
                                 <button
                                   type="submit"
                                   disabled={isOtpSending}
-                                  className="sim-btn-glow w-full py-3.5 px-4 font-display font-bold text-sm sm:text-base tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-transform disabled:opacity-60"
+                                  className="sim-btn-glow w-full py-3 px-4 font-display font-bold text-sm sm:text-base tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-transform disabled:opacity-60"
                                 >
                                   {authMode === 'signup' ? (
                                     isOtpSending ? (
@@ -5084,7 +5084,7 @@ export default function App({
                                       type="button"
                                       onClick={handleSendSigninOtp}
                                       disabled={isOtpSending}
-                                      className="w-full py-2.5 px-3 rounded-2xl bg-white/95 hover:bg-pink-50/80 border border-pink-200 text-pink-700 font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow cursor-pointer disabled:opacity-60 active:scale-[0.99]"
+                                      className="w-full py-2 px-3 rounded-2xl bg-white/95 hover:bg-pink-50/80 border border-pink-200 text-pink-700 font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow cursor-pointer disabled:opacity-60 active:scale-[0.99]"
                                     >
                                       {isOtpSending ? (
                                         <>
