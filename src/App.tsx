@@ -25,7 +25,7 @@ import { WhatsAppChatWidget } from './components/WhatsAppChatWidget';
 import { PromoAnnouncementModal } from './components/PromoAnnouncementModal';
 import { MobileStepByStepDrawer } from './components/MobileStepByStepDrawer';
 import { getActiveSocialPlatforms } from './types/siteConfig';
-import { MarqueeAndPulseBanner, PanelToolsSection } from './components/PanelToolsSection';
+import { PanelToolsSection } from './components/PanelToolsSection';
 import {
   SupportedLang,
   TRANSLATIONS,
@@ -3608,23 +3608,6 @@ export default function App({
         {/* ==================== VIEW 1: DIGITAL SERVICES STORE (ALL 31+ SERVICES + LIVE SEARCH) ==================== */}
         {activeTab === 'store' && (
           <div className="space-y-5 transition-all duration-300">
-            {/* Infinite 3D Brand Marquee & Live Server Pulse Strip */}
-            {siteVisibility.showMarqueeBanner && (
-              <MarqueeAndPulseBanner
-                siteLang={siteLang}
-                onQuickFilter={(cat, kw) => filterStore(cat, kw)}
-                onPlayPop={playPopSound}
-                onSelectServiceById={(id) => {
-                  const found = visibleServicesCatalog.find((s) => s.id === id);
-                  if (found) {
-                    openOrderModal(found);
-                  } else {
-                    filterStore('all', '');
-                  }
-                }}
-              />
-            )}
-
             {/* ==================== STOREFRONT LIVE WALLET BALANCE & INSTANT ADD PAYMENT BAR ==================== */}
             {(siteConfig.storeBars?.showWalletBar ?? siteVisibility.showStoreWalletBar) && (
               <div data-scroll="up" className="acrylic-frame rounded-[28px] p-2.5 sm:p-3.5">
@@ -3692,146 +3675,6 @@ export default function App({
                   .filter((b) => b.position === 'above_services' || b.position === 'both')
                   .map((b) => renderPromoBanner(b))}
               </>
-            )}
-
-            {/* Live Search Bar + Quick Service Tags in 3D Pink Glass */}
-            {siteVisibility.showSearchAndCategoryBar && (
-              <div data-scroll="up" className="acrylic-frame rounded-[30px] p-3 sm:p-4 space-y-3">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <div className="sim-input-box flex-grow !py-2 !px-3.5 !rounded-2xl">
-                    <i className="fa-solid fa-magnifying-glass text-pink-500 mr-2.5 text-sm"></i>
-                    <input
-                      type="text"
-                      value={storeSearchQuery}
-                      onChange={(e) => {
-                        setStoreSearchQuery(e.target.value);
-                      }}
-                      placeholder={t.searchPlaceholder}
-                      className="w-full bg-transparent border-none outline-none font-bold text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 placeholder:font-medium"
-                    />
-                    {storeSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playPopSound(440);
-                          setStoreSearchQuery('');
-                        }}
-                        className="text-slate-400 hover:text-pink-600 px-1.5 cursor-pointer"
-                      >
-                        <i className="fa-solid fa-circle-xmark"></i>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-end gap-2 flex-shrink-0">
-                    <span className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-white/85 border border-pink-200 text-[10px] sm:text-[11px] font-extrabold text-pink-700 shadow-sm whitespace-nowrap">
-                      <i className="fa-solid fa-sparkles mr-1 text-amber-500"></i>
-                      {siteLang === "ur" ? `${visibleServicesCatalog.length} میں سے ${filteredServices.length} سروسز دستیاب ہیں` : `Showing ${filteredServices.length} of ${visibleServicesCatalog.length} Services`}
-                    </span>
-
-                    {/* Mobile 2-Grid / 1-Grid Instant Switcher */}
-                    <div className="flex sm:hidden items-center bg-white/90 rounded-xl p-0.5 border border-pink-200 shadow-sm">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playPopSound(600);
-                          setMobileGridCols(2);
-                        }}
-                        className={`px-2 py-1 rounded-lg text-[10px] font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                          mobileGridCols === 2
-                            ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        <i className="fa-solid fa-border-all text-[10px]"></i> 2-Grid
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playPopSound(540);
-                          setMobileGridCols(1);
-                        }}
-                        className={`px-2 py-1 rounded-lg text-[10px] font-extrabold flex items-center gap-1 transition cursor-pointer ${
-                          mobileGridCols === 1
-                            ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        <i className="fa-solid fa-list text-[10px]"></i> 1-Grid
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Quick Filter Tags */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px] font-bold">
-                  <span className="text-[10px] font-extrabold text-slate-500 uppercase pr-1 flex-shrink-0">
-                    Hot Searches:
-                  </span>
-                  {[
-                    { label: 'CapCut Pro', q: 'CapCut' },
-                    { label: 'Lovable Pro', q: 'Lovable' },
-                    { label: 'Gemini 18M', q: 'Gemini' },
-                    { label: 'Muse AI 1B', q: 'Muse' },
-                    { label: 'ElevenLabs 300k', q: 'ElevenLabs' },
-                    { label: 'TikTok UK/USA', q: 'UK / USA' },
-                    { label: 'Ad Agency', q: 'Agency' },
-                    { label: 'Call CDR', q: 'CDR' },
-                    { label: 'NADRA FRC', q: 'FRC' },
-                    { label: 'Hostinger 12M', q: 'Hostinger' },
-                    { label: 'BTC / USDT', q: 'USDT' }
-                  ].map((chip) => (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      onClick={() => {
-                        playPopSound(580);
-                        setCurrentCategory('all');
-                        setStoreSearchQuery(storeSearchQuery === chip.q ? '' : chip.q);
-                      }}
-                      className={`px-2.5 py-1 rounded-full border transition whitespace-nowrap cursor-pointer ${
-                        storeSearchQuery.toLowerCase() === chip.q.toLowerCase()
-                          ? 'bg-pink-500 text-white border-pink-500 shadow-sm'
-                          : 'bg-white/80 hover:bg-white text-slate-700 border-pink-200'
-                      }`}
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Category Filter Tabs (Dynamic from Admin Categories & Icons Studio) */}
-                <div className="flex items-center justify-between gap-1.5 overflow-x-auto pt-1 border-t border-white/70 scrollbar-none">
-                  {visibleStoreCategories.map((cat) => {
-                    const isActive = currentCategory === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => filterStore(cat.id)}
-                        className={`cat-pill px-3.5 py-2 rounded-2xl text-xs transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                          isActive
-                            ? 'font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md'
-                            : 'font-bold bg-white/95 hover:bg-white text-slate-900 border border-slate-200/80 shadow-xs'
-                        }`}
-                      >
-                        {renderCategoryIcon(
-                          cat.id,
-                          `w-3.5 h-3.5 ${isActive ? 'text-white' : cat.iconColor}`,
-                          cat
-                        )}
-                        <span>{cat.shortLabel}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                            isActive ? 'bg-black/25 text-white' : 'bg-slate-200 text-slate-800'
-                          }`}
-                        >
-                          {getCategoryCount(cat.id)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             )}
 
             {/* Storefront Grid */}
