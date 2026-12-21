@@ -530,6 +530,16 @@ export default function App({
 
   // Order Modal State
   const [detailsService, setDetailsService] = useState<StoreService | null>(null);
+
+  // Close the service details modal with the Escape key
+  useEffect(() => {
+    if (!detailsService) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDetailsService(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [detailsService]);
   const [activeOrderService, setActiveOrderService] = useState<StoreService | null>(null);
   const [modalTierValue, setModalTierValue] = useState<string>('');
   const [modalTargetInput, setModalTargetInput] = useState<string>('');
@@ -6333,17 +6343,8 @@ export default function App({
             aria-label={`${detailsService.title} details`}
           >
             <div className={`plush-pillow ${detailsService.plush} rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 relative space-y-4`}>
-              <button
-                type="button"
-                onClick={() => setDetailsService(null)}
-                aria-label="Close details"
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-slate-800 shadow cursor-pointer"
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-
               {resolveProductImageUrl(detailsService) && (
-                <div className="w-full aspect-[16/9] rounded-[18px] bg-white border border-white shadow-xs overflow-hidden flex items-center justify-center">
+                <div className="relative z-0 w-full aspect-[16/9] rounded-[18px] bg-white border border-white shadow-xs overflow-hidden flex items-center justify-center pointer-events-none">
                   <img
                     src={resolveProductImageUrl(detailsService)}
                     alt={detailsService.title}
@@ -6353,6 +6354,15 @@ export default function App({
                   />
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => setDetailsService(null)}
+                aria-label="Close details"
+                className="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-slate-800 shadow-md cursor-pointer"
+              >
+                <i className="fa-solid fa-xmark pointer-events-none"></i>
+              </button>
 
               <div className="flex items-center gap-3 pr-8">
                 <div
