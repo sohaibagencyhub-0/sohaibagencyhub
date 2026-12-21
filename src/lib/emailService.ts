@@ -63,7 +63,7 @@ function getEmailCredentials() {
   const otpTemplateId =
     process.env.EMAILJS_OTP_TEMPLATE_ID ||
     process.env.NEXT_PUBLIC_EMAILJS_OTP_TEMPLATE_ID ||
-    templateId;
+    'template_36pw4lf';
   const adminEmail =
     process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
     process.env.ADMIN_EMAIL ||
