@@ -4802,28 +4802,36 @@ export default function App({
               <>
                 {activeTab === 'profile' && !vipUser ? (
                   <div className="mx-auto w-full max-w-xl acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 auth-portal-enter">
-                    <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-6 sm:p-8 text-center space-y-4">
-                      <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-md border-2 border-white">
-                        <i className="fa-solid fa-circle-user"></i>
+                    <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-5 sm:p-7 space-y-5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-md border-2 border-white">
+                          <i className="fa-solid fa-circle-user"></i>
+                        </div>
+                        <div>
+                          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+                            {siteLang === 'ur' ? 'پروفائل' : 'Profile'}
+                          </h2>
+                          <p className="text-xs font-bold text-slate-500">
+                            {siteLang === 'ur' ? 'آپ کا ڈیش بورڈ' : 'Your Dashboard'}
+                          </p>
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                          {siteLang === 'ur' ? 'پروفائل' : 'Profile'}
-                        </h2>
-                        <p className="text-xs sm:text-sm font-semibold text-slate-600">
-                          {siteLang === 'ur'
-                            ? 'لاگ ان کے بعد آپ کا کسٹمر ڈیش بورڈ یہاں نظر آئے گا۔'
-                            : 'After login, your customer dashboard will show here.'}
-                        </p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
+                            {siteLang === 'ur' ? 'بیلنس' : 'Wallet Balance'}
+                          </div>
+                          <div className="font-display font-bold text-2xl text-emerald-600 mt-1" suppressHydrationWarning>
+                            Rs. {walletBalance.toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
+                            {siteLang === 'ur' ? 'آرڈر' : 'Orders'}
+                          </div>
+                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">—</div>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => switchTab('login')}
-                        className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                      >
-                        <i className="fa-solid fa-right-to-bracket"></i>
-                        <span>{siteLang === 'ur' ? 'لاگ ان' : 'Login'}</span>
-                      </button>
                     </div>
                   </div>
                 ) : !vipUser ? (
