@@ -1712,39 +1712,64 @@ export default function App({
   // Auth Handlers (Real Supabase Auth & Cloud Profiles)
   
   // OTP Input & Navigation Handlers
-  const handleOtpDigitChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
-    const newDigits = [...otpDigits];
-    newDigits[index] = digit;
+  // Fill OTP boxes from a pasted / autofilled code (spaces & dashes stripped).
+  // A full 6-digit code fills from the first box no matter where it is pasted.
+  const fillOtpFromText = (startIndex: number, text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, 6);
+    if (!digits) return false;
+    const from = digits.length >= 6 ? 0 : startIndex;
+    const newDigits = digits.length >= 6 ? ['', '', '', '', '', ''] : [...otpDigits];
+    for (let i = 0; i < digits.length && from + i < 6; i++) {
+      newDigits[from + i] = digits[i];
+    }
     setOtpDigits(newDigits);
+    const targetIdx = Math.min(from + digits.length, 5);
+    document.getElementById(`otp-input-${targetIdx}`)?.focus();
+    return true;
+  };
 
-    if (digit && index < 5) {
-      const nextInput = document.getElementById(`otp-input-${index + 1}`);
-      nextInput?.focus();
+  const handleOtpDigitChange = (index: number, value: string) => {
+    const digits = value.replace(/\D/g, '');
+    // Paste / Android autofill / keyboard suggestion inserts the whole code
+    // at once through onChange — distribute it across all boxes.
+    if (digits.length > 1) {
+      fillOtpFromText(index, digits);
+      return;
+    }
+    const newDigits = [...otpDigits];
+    newDigits[index] = digits;
+    setOtpDigits(newDigits);
+    if (digits && index < 5) {
+      document.getElementById(`otp-input-${index + 1}`)?.focus();
     }
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace') {
-      if (!otpDigits[index] && index > 0) {
-        const prevInput = document.getElementById(`otp-input-${index - 1}`);
-        prevInput?.focus();
-      }
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      e.preventDefault();
+      const newDigits = [...otpDigits];
+      newDigits[index - 1] = '';
+      setOtpDigits(newDigits);
+      document.getElementById(`otp-input-${index - 1}`)?.focus();
     }
   };
 
-  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  const handleOtpPaste = (index: number) => (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (!pasted) return;
-    const newDigits = [...otpDigits];
-    for (let i = 0; i < 6; i++) {
-      newDigits[i] = pasted[i] || '';
+    fillOtpFromText(index, e.clipboardData.getData('text'));
+  };
+
+  // One-tap "Paste Code" button (reads clipboard where the browser allows it)
+  const handlePasteOtpButton = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!fillOtpFromText(0, text)) {
+        showToast('Clipboard mein code nahi mila. Code copy karke phir Paste dabayein.');
+      }
+    } catch {
+      showToast('Pehle box par long-press karke Paste karein, code khud bhar jayega.');
+      document.getElementById('otp-input-0')?.focus();
     }
-    setOtpDigits(newDigits);
-    const targetIdx = Math.min(pasted.length, 5);
-    const el = document.getElementById(`otp-input-${targetIdx}`);
-    el?.focus();
   };
 
 
@@ -5138,11 +5163,12 @@ export default function App({
                                     type="text"
                                     inputMode="numeric"
                                     pattern="[0-9]*"
-                                    maxLength={1}
+                                    autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                                    name={idx === 0 ? 'one-time-code' : undefined}
                                     value={digit}
                                     onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
                                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                                    onPaste={idx === 0 ? handleOtpPaste : undefined}
+                                    onPaste={handleOtpPaste(idx)}
                                     className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black font-mono rounded-2xl border-2 transition-all duration-200 outline-none shadow-sm ${
                                       digit
                                         ? 'bg-white border-pink-500 text-pink-600 shadow-pink-100 ring-2 ring-pink-500/20'
@@ -5151,6 +5177,15 @@ export default function App({
                                     autoFocus={idx === 0}
                                   />
                                 ))}
+                              </div>
+                              <div className="text-center pt-1">
+                                <button
+                                  type="button"
+                                  onClick={handlePasteOtpButton}
+                                  className="text-[11px] font-extrabold text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 border border-pink-200 px-3 py-1.5 rounded-full cursor-pointer transition"
+                                >
+                                  📋 Paste Code
+                                </button>
                               </div>
                             </div>
 
@@ -5327,11 +5362,12 @@ export default function App({
                                     type="text"
                                     inputMode="numeric"
                                     pattern="[0-9]*"
-                                    maxLength={1}
+                                    autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                                    name={idx === 0 ? 'one-time-code' : undefined}
                                     value={digit}
                                     onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
                                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                                    onPaste={idx === 0 ? handleOtpPaste : undefined}
+                                    onPaste={handleOtpPaste(idx)}
                                     className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black font-mono rounded-2xl border-2 transition-all duration-200 outline-none shadow-sm ${
                                       digit
                                         ? 'bg-white border-pink-500 text-pink-600 shadow-pink-100 ring-2 ring-pink-500/20'
@@ -5340,6 +5376,15 @@ export default function App({
                                     autoFocus={idx === 0}
                                   />
                                 ))}
+                              </div>
+                              <div className="text-center pt-1">
+                                <button
+                                  type="button"
+                                  onClick={handlePasteOtpButton}
+                                  className="text-[11px] font-extrabold text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 border border-pink-200 px-3 py-1.5 rounded-full cursor-pointer transition"
+                                >
+                                  📋 Paste Code
+                                </button>
                               </div>
                             </div>
 
