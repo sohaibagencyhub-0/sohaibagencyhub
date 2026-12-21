@@ -636,17 +636,18 @@ export default function App({
   const [newPassword, setNewPassword] = useState<string>('');
   const [confirmNewPassword, setConfirmNewPassword] = useState<string>('');
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
-  const [devOtpCode, setDevOtpCode] = useState<string>('');
+  const [otpNow, setOtpNow] = useState<number>(Date.now());
 
   // OTP Resend Countdown Timer
   useEffect(() => {
-    if ((authView === 'otp_verify_signup' || authView === 'otp_verify_signin' || authView === 'forgot_verify') && otpCountdown > 0) {
+    if (authView === 'otp_verify_signup' || authView === 'otp_verify_signin' || authView === 'forgot_verify') {
       const timer = setInterval(() => {
         setOtpCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+        setOtpNow(Date.now());
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [authView, otpCountdown]);
+  }, [authView]);
 
   // Supabase Auth listener (Google OAuth & Active Session)
   useEffect(() => {
@@ -1709,50 +1710,6 @@ export default function App({
     el?.focus();
   };
 
-  // Dual Dispatch: Client Browser EmailJS SDK backup
-  const dispatchBrowserEmailJs = async (email: string, otp: string, purpose: 'signup' | 'forgot_password' | 'signin' | 'login') => {
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_g4ph26t';
-    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_2cnajy8';
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'fVs-r1QBy4OrgmRtF';
-    if (!serviceId || !templateId || !publicKey) return;
-
-    try {
-      const emailjs = (await import('@emailjs/browser')).default;
-      const isForgot = purpose === 'forgot_password';
-      const isLogin = purpose === 'signin' || purpose === 'login';
-      const subject = isForgot
-        ? `Sohaib Agency Hub - Reset password code: ${otp}`
-        : isLogin
-        ? `Sohaib Agency Hub - VIP Login Verification Code: ${otp}`
-        : `Sohaib Agency Hub - Verification code: ${otp}`;
-
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          to_email: email,
-          email: email,
-          user_email: email,
-          to_name: email.split('@')[0],
-          from_name: 'Sohaib Agency Hub',
-          from_email: 'sohaibagencyhubofficial@gmail.com',
-          reply_to: 'sohaibagencyhubofficial@gmail.com',
-          passcode: otp,
-          time: '15 minutes',
-          subject,
-          message: isForgot
-            ? `Your VIP Password Reset code is ${otp}. Valid for 15 minutes.`
-            : isLogin
-            ? `Your 1-time VIP Sign In verification code is ${otp}. Valid for 15 minutes. Enter this code to sign in.`
-            : `Your VIP registration verification code is ${otp}. Valid for 15 minutes.`,
-        },
-        publicKey
-      );
-      console.log('[EmailJS Client] Browser dispatch succeeded to:', email);
-    } catch (err) {
-      console.warn('[EmailJS Client] Browser dispatch notice:', err);
-    }
-  };
 
   // Resend OTP Code for either Signup or Password Reset
   const handleResendOtp = async () => {
@@ -1776,12 +1733,8 @@ export default function App({
       if (data.success) {
         setOtpVerificationToken(data.verificationToken);
         setOtpExpiresAt(data.expiresAt);
+        setOtpNow(Date.now());
         setOtpCountdown(60);
-        const code = data.otpHint || (data.devNotice ? data.devNotice.replace('Code: ', '') : '');
-        if (code) {
-          setDevOtpCode(code);
-          dispatchBrowserEmailJs(otpEmail, code, purpose);
-        }
         playPopSound(860);
         showToast(`📨 New 6-digit OTP code sent to ${otpEmail}!`);
       } else {
@@ -1790,6 +1743,57 @@ export default function App({
     } catch {
       setIsOtpSending(false);
       showToast('Network error while resending OTP.');
+    }
+  };
+
+  // Request Signup Email OTP (account is created only after verification)
+  const handleSendSignupOtp = async () => {
+    const email = authIdentifier.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!authName.trim()) {
+      showToast('Please enter your full name.');
+      return;
+    }
+    if (!emailRegex.test(email)) {
+      showToast('Please enter a valid email address for OTP verification.');
+      return;
+    }
+    if (!authPassword || authPassword.length < 6) {
+      showToast('Password must be at least 6 characters long.');
+      return;
+    }
+    setIsOtpSending(true);
+    playPopSound(720);
+    try {
+      const res = await fetch('/api/auth/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send',
+          email,
+          purpose: 'signup',
+          fullName: authName.trim(),
+        }),
+      });
+      const data = await res.json();
+      setIsOtpSending(false);
+      if (!data.success) {
+        if (data.retryAfterSeconds) setOtpCountdown(data.retryAfterSeconds);
+        showToast(data.error || 'Failed to send OTP code.');
+        return;
+      }
+      setOtpEmail(email);
+      setOtpVerificationToken(data.verificationToken);
+      setOtpExpiresAt(data.expiresAt);
+      setOtpNow(Date.now());
+      setOtpCountdown(60);
+      setOtpDigits(['', '', '', '', '', '']);
+      setAuthView('otp_verify_signup');
+      playPopSound(860);
+      showToast(`📨 6-digit OTP code sent to ${email}!`);
+    } catch {
+      setIsOtpSending(false);
+      showToast('Network error while sending OTP code.');
     }
   };
 
@@ -1832,8 +1836,9 @@ export default function App({
       }
       setAuthView('form');
       setVipDashSubTab('overview');
+      switchTab('profile');
       playPopSound(920);
-      showToast(`🎉 VIP Account Verified & Created! Welcome ${data.profile.name}!`);
+      showToast(`🎉 Account verified & created! Welcome ${data.profile.name}!`);
     } catch {
       setIsOtpVerifying(false);
       showToast('Error verifying OTP code.');
@@ -1863,25 +1868,21 @@ export default function App({
       const data = await res.json();
       setIsOtpSending(false);
       if (!data.success) {
-        showToast(data.error || 'Failed to send Login OTP.');
+        showToast(data.error || 'Failed to send email OTP.');
         return;
       }
       setOtpEmail(id);
       setOtpVerificationToken(data.verificationToken);
       setOtpExpiresAt(data.expiresAt);
+      setOtpNow(Date.now());
       setOtpCountdown(60);
       setOtpDigits(['', '', '', '', '', '']);
-      const code = data.otpHint || (data.devNotice ? data.devNotice.replace('Code: ', '') : '');
-      if (code) {
-        setDevOtpCode(code);
-        dispatchBrowserEmailJs(id, code, 'signin');
-      }
       setAuthView('otp_verify_signin');
       playPopSound(860);
-      showToast(`📨 6-digit VIP Login OTP sent to ${id}!`);
+      showToast(`📨 6-digit email OTP sent to ${id}!`);
     } catch {
       setIsOtpSending(false);
-      showToast('Network error while sending Login OTP.');
+      showToast('Network error while sending email OTP.');
     }
   };
 
@@ -1922,11 +1923,12 @@ export default function App({
       }
       setAuthView('form');
       setVipDashSubTab('overview');
+      switchTab('profile');
       playPopSound(920);
-      showToast(`🎉 Welcome back ${data.profile.name}! VIP Portal unlocked.`);
+      showToast(`🎉 Welcome back ${data.profile.name}!`);
     } catch {
       setIsOtpVerifying(false);
-      showToast('Error verifying Login OTP code.');
+      showToast('Error verifying email OTP code.');
     }
   };
 
@@ -1958,16 +1960,12 @@ export default function App({
       }
       setOtpVerificationToken(data.verificationToken);
       setOtpExpiresAt(data.expiresAt);
+      setOtpNow(Date.now());
       setOtpCountdown(60);
       setOtpDigits(['', '', '', '', '', '']);
       setNewPassword('');
       setConfirmNewPassword('');
       setAuthView('forgot_verify');
-      const code = data.otpHint || (data.devNotice ? data.devNotice.replace('Code: ', '') : '');
-      if (code) {
-        setDevOtpCode(code);
-        dispatchBrowserEmailJs(email, code, 'forgot_password');
-      }
       playPopSound(860);
       showToast(`✨ Password reset OTP sent to ${email}`);
     } catch {
@@ -2022,8 +2020,9 @@ export default function App({
       }
       setAuthView('form');
       setVipDashSubTab('overview');
+      switchTab('profile');
       playPopSound(920);
-      showToast('🎉 Password reset successfully! Welcome back to VIP Portal.');
+      showToast('🎉 Password reset successfully! Welcome back.');
     } catch {
       setIsOtpVerifying(false);
       showToast('Error resetting password.');
@@ -2083,6 +2082,10 @@ export default function App({
         showToast('Admin server verification failed.');
         return;
       }
+    }
+    if (authMode === 'signup') {
+      await handleSendSignupOtp();
+      return;
     }
     playPopSound(860);
 
@@ -3311,7 +3314,33 @@ export default function App({
         portraitUrl={siteConfig.banner.portraitUrl}
       />
 
-      <main className={`relative z-10 w-full max-w-6xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-5 ${activeTab === 'saqibadmb' ? 'pb-28 sm:pb-16' : 'pb-12'} flex-grow`}>
+      <main className="relative z-10 w-full max-w-6xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-5 pb-28 sm:pb-16 flex-grow">
+        {/* Get Started + Login (top of home, fully visible) */}
+        {activeTab === 'store' && (
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                playPopSound(680);
+                document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <span>{siteLang === 'ur' ? 'شروع کریں' : 'Get Started'}</span>
+              <i className="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab('login')}
+              className="py-3.5 px-4 rounded-2xl bg-white/95 hover:bg-white text-slate-900 border-2 border-pink-200 font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <i className="fa-solid fa-right-to-bracket text-pink-500"></i>
+              <span>{vipUser ? (siteLang === 'ur' ? 'پروفائل' : 'Profile') : (siteLang === 'ur' ? 'لاگ ان' : 'Login')}</span>
+            </button>
+          </div>
+
+        )}
+
         {/* ==================== HERO SECTION (SHOWN ONLY ON MAIN SERVICES / STORE PAGE) ==================== */}
         {activeTab === 'store' &&
           (siteConfig.banner.showTopStrip || siteConfig.banner.showHeroBanner) && (
@@ -3613,29 +3642,6 @@ export default function App({
         {/* ==================== VIEW 1: DIGITAL SERVICES STORE (ALL 31+ SERVICES + LIVE SEARCH) ==================== */}
         {activeTab === 'store' && (
           <div className="space-y-5 transition-all duration-300">
-            {/* Get Started + Login */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  playPopSound(680);
-                  document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-              >
-                <span>{siteLang === 'ur' ? 'شروع کریں' : 'Get Started'}</span>
-                <i className="fa-solid fa-arrow-right text-xs"></i>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchTab('login')}
-                className="py-3.5 px-4 rounded-2xl bg-white/95 hover:bg-white text-slate-900 border-2 border-pink-200 font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-              >
-                <i className="fa-solid fa-right-to-bracket text-pink-500"></i>
-                <span>{vipUser ? (siteLang === 'ur' ? 'پروفائل' : 'Profile') : (siteLang === 'ur' ? 'لاگ ان' : 'Login')}</span>
-              </button>
-            </div>
-
             {/* ==================== STOREFRONT LIVE WALLET BALANCE & INSTANT ADD PAYMENT BAR ==================== */}
             {(siteConfig.storeBars?.showWalletBar ?? siteVisibility.showStoreWalletBar) && (
               <div data-scroll="up" className="acrylic-frame rounded-[28px] p-2.5 sm:p-3.5">
@@ -5049,12 +5055,12 @@ export default function App({
                                       {isOtpSending ? (
                                         <>
                                           <i className="fa-solid fa-spinner fa-spin text-pink-600"></i>
-                                          <span>SENDING LOGIN OTP...</span>
+                                          <span>SENDING EMAIL OTP...</span>
                                         </>
                                       ) : (
                                         <>
                                           <i className="fa-solid fa-envelope-circle-check text-pink-500"></i>
-                                          <span>Sign In with 1-Time Email OTP (No Password)</span>
+                                          <span>Login with Email OTP (No Password)</span>
                                           <i className="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
                                         </>
                                       )}
@@ -5077,7 +5083,7 @@ export default function App({
                               </div>
                               <div>
                                 <h3 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                                  {authView === 'otp_verify_signup' ? 'Verify VIP Email ✉️' : 'Verify VIP Sign In ✉️'}
+                                  {authView === 'otp_verify_signup' ? 'Verify Your Email ✉️' : 'Enter Email OTP ✉️'}
                                 </h3>
                                 <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-0.5">
                                   6-digit OTP code sent to <span className="font-extrabold text-pink-600">{otpEmail}</span>
@@ -5120,7 +5126,7 @@ export default function App({
                                 <i className="fa-solid fa-clock-rotate-left text-pink-500"></i>
                                 <span>Code Expires:</span>
                                 <span className="font-mono font-extrabold text-slate-900 bg-pink-50 px-2 py-0.5 rounded-lg border border-pink-200">
-                                  00:{otpCountdown < 10 ? `0${otpCountdown}` : otpCountdown}
+                                  {String(Math.floor(Math.max(0, otpExpiresAt - otpNow) / 60000)).padStart(2, '0')}:{String(Math.floor((Math.max(0, otpExpiresAt - otpNow) % 60000) / 1000)).padStart(2, '0')}
                                 </span>
                               </div>
 
@@ -5141,31 +5147,6 @@ export default function App({
                               )}
                             </div>
 
-                            {/* Dev Quick-Fill Helper (auto appears if hint provided) */}
-                            {devOtpCode && (
-                              <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80 flex items-center justify-between text-[11px] font-semibold text-amber-900">
-                                <div className="flex items-center gap-1.5">
-                                  <i className="fa-solid fa-code text-amber-600"></i>
-                                  <span>Dev OTP Code:</span>
-                                  <span className="font-mono font-extrabold text-amber-700 px-1.5 py-0.5 rounded bg-white border border-amber-300">
-                                    {devOtpCode}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    playPopSound(500);
-                                    const chars = devOtpCode.slice(0, 6).split('');
-                                    const filled = ['', '', '', '', '', ''];
-                                    chars.forEach((c, i) => (filled[i] = c));
-                                    setOtpDigits(filled);
-                                  }}
-                                  className="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] cursor-pointer"
-                                >
-                                  Auto-Fill
-                                </button>
-                              </div>
-                            )}
 
                             <div className="space-y-2 pt-1">
                               <button
@@ -5334,7 +5315,7 @@ export default function App({
                                 <i className="fa-solid fa-clock-rotate-left text-pink-500"></i>
                                 <span>Code Expires:</span>
                                 <span className="font-mono font-extrabold text-slate-900 bg-pink-50 px-2 py-0.5 rounded-lg border border-pink-200">
-                                  00:{otpCountdown < 10 ? `0${otpCountdown}` : otpCountdown}
+                                  {String(Math.floor(Math.max(0, otpExpiresAt - otpNow) / 60000)).padStart(2, '0')}:{String(Math.floor((Math.max(0, otpExpiresAt - otpNow) % 60000) / 1000)).padStart(2, '0')}
                                 </span>
                               </div>
 
@@ -5355,31 +5336,6 @@ export default function App({
                               )}
                             </div>
 
-                            {/* Dev Quick-Fill Helper */}
-                            {devOtpCode && (
-                              <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80 flex items-center justify-between text-[11px] font-semibold text-amber-900">
-                                <div className="flex items-center gap-1.5">
-                                  <i className="fa-solid fa-code text-amber-600"></i>
-                                  <span>Dev OTP Code:</span>
-                                  <span className="font-mono font-extrabold text-amber-700 px-1.5 py-0.5 rounded bg-white border border-amber-300">
-                                    {devOtpCode}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    playPopSound(500);
-                                    const chars = devOtpCode.slice(0, 6).split('');
-                                    const filled = ['', '', '', '', '', ''];
-                                    chars.forEach((c, i) => (filled[i] = c));
-                                    setOtpDigits(filled);
-                                  }}
-                                  className="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] cursor-pointer"
-                                >
-                                  Auto-Fill
-                                </button>
-                              </div>
-                            )}
 
                             {/* New Password & Confirm Password Fields */}
                             <div className="space-y-3 pt-1">

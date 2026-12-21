@@ -204,16 +204,16 @@ export async function sendOtpEmail(data: EmailOtpParams) {
   const isForgot = data.purpose === 'forgot_password';
   const isLogin = data.purpose === 'signin' || data.purpose === 'login';
   const subject = isForgot
-    ? `Sohaib Agency Hub - Reset password code: ${data.passcode}`
+    ? 'Sohaib Agency Hub - Your password reset OTP code'
     : isLogin
-    ? `Sohaib Agency Hub - VIP Login Verification Code: ${data.passcode}`
-    : `Sohaib Agency Hub - Verification code: ${data.passcode}`;
+    ? 'Sohaib Agency Hub - Your login OTP code'
+    : 'Sohaib Agency Hub - Your OTP verification code';
 
   const message = isForgot
-    ? `Your VIP Password Reset code is ${data.passcode}. This code is valid for ${data.time || '15 minutes'}. If you did not request this, please disregard.`
+    ? `Your VIP Password Reset code is ${data.passcode}. This code is valid for ${data.time || '10 minutes'}. If you did not request this, please disregard.`
     : isLogin
-    ? `Your 1-time VIP Sign In verification code is ${data.passcode}. Valid for ${data.time || '15 minutes'}. Enter this code to sign in to your VIP Account.`
-    : `Welcome to Sohaib Agency Hub! Your VIP account registration verification code is ${data.passcode}. Valid for ${data.time || '15 minutes'}.`;
+    ? `Your 1-time VIP Sign In verification code is ${data.passcode}. Valid for ${data.time || '10 minutes'}. Enter this code to sign in to your VIP Account.`
+    : `Welcome to Sohaib Agency Hub! Your VIP account registration verification code is ${data.passcode}. Valid for ${data.time || '10 minutes'}.`;
 
   return sendEmailViaRest({
     to_name: data.name || 'User',
@@ -227,7 +227,7 @@ export async function sendOtpEmail(data: EmailOtpParams) {
     from_name: 'Sohaib Agency Hub',
     from_email: 'sohaibagencyhubofficial@gmail.com',
     passcode: data.passcode,
-    time: data.time || '15 minutes',
+    time: data.time || '10 minutes',
     subject: subject,
     message: message,
     date: new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' }),
