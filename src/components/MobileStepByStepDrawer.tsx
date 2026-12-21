@@ -24,7 +24,7 @@ import { SiWhatsapp } from 'react-icons/si';
 import { StoreCategoryMeta, CategoryId } from '../data/defaultCatalog';
 import { WebsiteUiThemeMode, STORE_THEMES_CATALOG } from './AstroNeumorphicDeck';
 
-export type DrawerTabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'saqibadmb';
+export type DrawerTabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'saqibadmb';
 
 interface MobileStepByStepDrawerProps {
   isOpen: boolean;
@@ -127,10 +127,8 @@ export const MobileStepByStepDrawer: React.FC<MobileStepByStepDrawerProps> = ({
     },
     {
       step: '03',
-      id: 'login' as DrawerTabId,
-      title: vipUser
-        ? (siteLang === 'ur' ? 'وی آئی پی والٹ ڈیش بورڈ' : 'VIP Wallet Dashboard')
-        : (siteLang === 'ur' ? 'والٹ بیلنس اور لاگ ان' : 'Wallet Balance & Login'),
+      id: 'profile' as DrawerTabId,
+      title: siteLang === 'ur' ? 'پروفائل' : 'Profile',
       sub: siteLang === 'ur' ? `بیلنس: ${currencyPrefix} ${walletBalance.toLocaleString()} • ایزی پیسہ، جاز کیش` : `Balance: ${currencyPrefix} ${walletBalance.toLocaleString()} • EasyPaisa, JazzCash`,
       icon: FaWallet,
       color: 'from-amber-500 to-orange-600',

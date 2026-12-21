@@ -79,7 +79,7 @@ import {
   FaEye
 } from './components/BrandIcons';
 
-type TabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'saqibadmb';
+type TabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'saqibadmb';
 type PaymentMethod = string;
 
 interface CartItem {
@@ -1255,6 +1255,8 @@ export default function App({
         setActiveTab('saqibadmb');
       } else if (path.includes('contact')) {
         setActiveTab('contact');
+      } else if (path.includes('profile')) {
+        setActiveTab('profile');
       } else if (path.includes('login')) {
         setActiveTab('login');
       } else if (path.includes('about')) {
@@ -1274,7 +1276,7 @@ export default function App({
   const switchTab = (tab: TabId, scroll = true) => {
     playPopSound(600);
     setMobileMenuOpen(false);
-    if (tab === 'login') {
+    if (tab === 'login' || tab === 'profile') {
       setLoginPortalSection('auth');
     }
     try {
@@ -1296,7 +1298,8 @@ export default function App({
         about: `About ${brandOwnerName} — ${fullBrandTitle}`,
         contact: `Contact Us & WhatsApp Support — ${fullBrandTitle}`,
         faqs: `FAQs & Help Desk — ${fullBrandTitle}`,
-        login: `VIP Client Login & Wallet Portal — ${fullBrandTitle}`,
+        login: `Login — ${fullBrandTitle}`,
+        profile: `Profile — ${fullBrandTitle}`,
         siminfo: `SIM Info & Telecommunication Records — ${fullBrandTitle}`,
         saqibadmb: `${fullBrandTitle} — Admin Security Vault`
       };
@@ -1306,6 +1309,16 @@ export default function App({
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    if (vipUser && activeTab === 'login') {
+      setLoginPortalSection('auth');
+      try {
+        window.history.pushState({}, '', '/profile');
+      } catch {}
+      setActiveTab('profile');
+    }
+  }, [vipUser, activeTab]);
 
   const filterStore = (cat: CategoryId, searchKeyword?: string) => {
     playPopSound(640);
@@ -3041,16 +3054,16 @@ export default function App({
             )}
             {siteVisibility.showLoginTab && (
               <button
-                onClick={() => switchTab('login')}
+                onClick={() => switchTab('profile')}
                 className={`px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === 'login'
+                  activeTab === 'profile'
                     ? 'font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm'
                     : 'font-bold text-slate-800 hover:bg-white hover:text-slate-950'
                 }`}
               >
                 <i
                   className={`fa-solid fa-wallet mr-1 ${
-                    activeTab === 'login' ? 'text-white' : 'text-emerald-600'
+                    activeTab === 'profile' ? 'text-white' : 'text-emerald-600'
                   }`}
                 ></i>
                 {vipUser ? t.navVipWallet : t.navWallet}
@@ -3600,29 +3613,27 @@ export default function App({
         {/* ==================== VIEW 1: DIGITAL SERVICES STORE (ALL 31+ SERVICES + LIVE SEARCH) ==================== */}
         {activeTab === 'store' && (
           <div className="space-y-5 transition-all duration-300">
-            {/* Clean product search (top of store) */}
-            <div className="acrylic-frame rounded-[24px] sm:rounded-[28px] p-1.5 sm:p-2">
-              <label className="flex items-center gap-2.5 rounded-[18px] sm:rounded-[22px] bg-white/90 border border-pink-200/80 px-4 py-3 shadow-inner">
-                <i className="fa-solid fa-magnifying-glass text-pink-500 text-sm shrink-0"></i>
-                <input
-                  type="search"
-                  value={storeSearchQuery}
-                  onChange={(e) => setStoreSearchQuery(e.target.value)}
-                  placeholder={siteLang === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search products...'}
-                  aria-label="Search products"
-                  className="w-full bg-transparent border-none outline-none text-sm font-bold text-slate-900 placeholder:text-slate-400"
-                />
-                {storeSearchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setStoreSearchQuery('')}
-                    aria-label="Clear search"
-                    className="shrink-0 w-7 h-7 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center text-xs cursor-pointer transition"
-                  >
-                    <i className="fa-solid fa-xmark"></i>
-                  </button>
-                )}
-              </label>
+            {/* Get Started + Login */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  playPopSound(680);
+                  document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              >
+                <span>{siteLang === 'ur' ? 'شروع کریں' : 'Get Started'}</span>
+                <i className="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab('login')}
+                className="py-3.5 px-4 rounded-2xl bg-white/95 hover:bg-white text-slate-900 border-2 border-pink-200 font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              >
+                <i className="fa-solid fa-right-to-bracket text-pink-500"></i>
+                <span>{vipUser ? (siteLang === 'ur' ? 'پروفائل' : 'Profile') : (siteLang === 'ur' ? 'لاگ ان' : 'Login')}</span>
+              </button>
             </div>
 
             {/* ==================== STOREFRONT LIVE WALLET BALANCE & INSTANT ADD PAYMENT BAR ==================== */}
@@ -3673,7 +3684,7 @@ export default function App({
                     {(siteConfig.storeBars?.showHistoryBtn ?? true) && (
                       <button
                         type="button"
-                        onClick={() => switchTab('login')}
+                        onClick={() => switchTab('profile')}
                         className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-extrabold text-xs transition cursor-pointer whitespace-nowrap"
                       >
                         <i className="fa-solid fa-receipt mr-1 text-pink-300"></i>
@@ -3684,6 +3695,31 @@ export default function App({
                 </div>
               </div>
             )}
+
+            {/* Clean product search (below balance) */}
+            <div className="acrylic-frame rounded-[24px] sm:rounded-[28px] p-1.5 sm:p-2">
+              <label className="flex items-center gap-2.5 rounded-[18px] sm:rounded-[22px] bg-white/90 border border-pink-200/80 px-4 py-3 shadow-inner">
+                <i className="fa-solid fa-magnifying-glass text-pink-500 text-sm shrink-0"></i>
+                <input
+                  type="search"
+                  value={storeSearchQuery}
+                  onChange={(e) => setStoreSearchQuery(e.target.value)}
+                  placeholder={siteLang === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search products...'}
+                  aria-label="Search products"
+                  className="w-full bg-transparent border-none outline-none text-sm font-bold text-slate-900 placeholder:text-slate-400"
+                />
+                {storeSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setStoreSearchQuery('')}
+                    aria-label="Clear search"
+                    className="shrink-0 w-7 h-7 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center text-xs cursor-pointer transition"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </label>
+            </div>
 
             {/* ==================== 2 NO PROMO & DEAL BANNERS (ABOVE SERVICES) ==================== */}
             {(siteVisibility.showPromoBanners ?? true) && (
@@ -3696,7 +3732,7 @@ export default function App({
 
             {/* Storefront Grid */}
             {filteredServices.length === 0 ? (
-              <div className="acrylic-frame rounded-[30px] p-6 text-center space-y-3">
+              <div id="products" className="acrylic-frame rounded-[30px] p-6 text-center space-y-3 scroll-mt-36">
                 <div className="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mx-auto text-xl">
                   <i className="fa-solid fa-magnifying-glass"></i>
                 </div>
@@ -3720,7 +3756,8 @@ export default function App({
               </div>
             ) : (
               <div
-                className={`grid ${
+                id="products"
+                className={`grid scroll-mt-36 ${
                   mobileGridCols === 2 ? 'grid-cols-2' : 'grid-cols-1'
                 } sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4`}
               >
@@ -4688,7 +4725,7 @@ export default function App({
         )}
 
         {/* ==================== VIEW 6: CUSTOMER VIP LOGIN & WALLET PORTAL (FIXED TOP POSITION + RESPONSIVE ANIMATION UX) ==================== */}
-        {activeTab === 'login' && (
+        {(activeTab === 'login' || activeTab === 'profile') && (
           <div className="space-y-4 sm:space-y-5 transition-all duration-300">
             {/* Account navigation is only shown after login; the public login view stays clean. */}
             {vipUser && (
@@ -4709,7 +4746,7 @@ export default function App({
                     }`}
                   >
                     <i className={`fa-solid ${vipUser ? 'fa-crown text-amber-300' : 'fa-right-to-bracket'}`}></i>
-                    <span>{vipUser ? 'VIP Account Hub' : 'VIP Login / Sign Up'}</span>
+                    <span>'Profile'</span>
                   </button>
 
                   <button
@@ -4757,9 +4794,35 @@ export default function App({
             {/* ==================== SECTION A: TOP-POSITIONED VIP LOGIN / ACCOUNT PORTAL ==================== */}
             {loginPortalSection === 'auth' && (
               <>
-                {!vipUser ? (
-                  /* CUSTOMER VIP AUTHENTICATION CONTAINER — LOGIN CARD FIRST (ORDER-1) & ALIGNED SIDE-BY-SIDE */
-                  <div className="mx-auto w-full max-w-xl">
+                {activeTab === 'profile' && !vipUser ? (
+                  <div className="mx-auto w-full max-w-xl acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 auth-portal-enter">
+                    <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-6 sm:p-8 text-center space-y-4">
+                      <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-md border-2 border-white">
+                        <i className="fa-solid fa-circle-user"></i>
+                      </div>
+                      <div className="space-y-1">
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                          {siteLang === 'ur' ? 'پروفائل' : 'Profile'}
+                        </h2>
+                        <p className="text-xs sm:text-sm font-semibold text-slate-600">
+                          {siteLang === 'ur'
+                            ? 'لاگ ان کے بعد آپ کا کسٹمر ڈیش بورڈ یہاں نظر آئے گا۔'
+                            : 'After login, your customer dashboard will show here.'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => switchTab('login')}
+                        className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                      >
+                        <i className="fa-solid fa-right-to-bracket"></i>
+                        <span>{siteLang === 'ur' ? 'لاگ ان' : 'Login'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : !vipUser ? (
+                  /* CUSTOMER AUTHENTICATION CONTAINER — LOGIN FORM ONLY */
+                  <div className="mx-auto w-full max-w-xl space-y-3">
                     {/* FIRST COLUMN (7 Cols, Order 1 on Mobile & Desktop): 3D Glass Login / Sign Up Form */}
                     <div className="hero-rgb-card acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 flex flex-col justify-between auth-portal-enter">
                       <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 space-y-4 h-full flex flex-col justify-between">
@@ -5414,13 +5477,13 @@ export default function App({
                             </div>
                             <div>
                               <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold border border-emerald-300">
-                                <i className="fa-solid fa-crown text-amber-500"></i> VERIFIED VIP MEMBER
+                                <i className="fa-solid fa-circle-user text-emerald-600"></i> Profile
                               </div>
                               <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
                                 {vipUser.name}
                               </h3>
                               <p className="text-xs font-mono-code font-semibold text-slate-600">
-                                WhatsApp: {vipUser.identifier} • 20% Reseller Discount Active
+                                {vipUser.identifier}
                               </p>
                             </div>
                           </div>
@@ -5451,11 +5514,11 @@ export default function App({
                         </div>
 
                         {/* 3 VIP Wallet & Status Cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3">
                           <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm flex items-center justify-between">
                             <div>
                               <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                                VIP Wallet Balance
+                                Wallet Balance
                               </div>
                               <div className="font-display font-bold text-2xl text-emerald-600 mt-0.5" suppressHydrationWarning>
                                 Rs. {walletBalance.toLocaleString()}
@@ -5474,78 +5537,6 @@ export default function App({
                             </button>
                           </div>
 
-                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm flex items-center justify-between">
-                            <div>
-                              <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                                Active Subscriptions
-                              </div>
-                              <div className="font-display font-bold text-lg text-purple-700 mt-0.5">
-                                CapCut + Lovable + Gemini
-                              </div>
-                              <div className="text-[10px] font-bold text-emerald-600 mt-0.5">
-                                ● Full Warranty Active
-                              </div>
-                            </div>
-                            <span className="w-11 h-11 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg">
-                              <i className="fa-solid fa-wand-magic-sparkles"></i>
-                            </span>
-                          </div>
-
-                          <div className="auth-perk-card bg-white/85 p-4 rounded-2xl border border-white shadow-sm flex items-center justify-between">
-                            <div>
-                              <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                                Franchise &amp; SIM Quota
-                              </div>
-                              <div className="font-display font-bold text-2xl text-pink-600 mt-0.5">Unlimited</div>
-                              <div className="text-[10px] font-bold text-slate-600 mt-0.5">
-                                Priority CDR &amp; NADRA Desk
-                              </div>
-                            </div>
-                            <span className="w-11 h-11 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg">
-                              <i className="fa-solid fa-sim-card"></i>
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Recent VIP Orders Table */}
-                        <div className="bg-white/80 rounded-2xl p-4 border border-white space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                              <i className="fa-solid fa-clock-rotate-left text-pink-500 mr-1"></i>Recent Account Activity
-                            </h4>
-                            <button
-                              onClick={() => setLoginPortalSection('wallet')}
-                              className="text-[11px] font-extrabold text-emerald-700 hover:underline cursor-pointer"
-                            >
-                              + Add Funds &amp; Submit Proof
-                            </button>
-                          </div>
-                          <div className="space-y-2 text-xs">
-                            <div className="p-2.5 rounded-xl bg-white border border-pink-100 flex flex-wrap items-center justify-between gap-2">
-                              <div className="font-bold text-slate-900">
-                                <i className="fa-solid fa-wand-magic-sparkles text-purple-600 mr-1.5"></i>Google Gemini 18-Month Pro + ElevenLabs 300k
-                              </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
-                                Active License ✓
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-white border border-pink-100 flex flex-wrap items-center justify-between gap-2">
-                              <div className="font-bold text-slate-900">
-                                <i className="fa-brands fa-tiktok text-rose-500 mr-1.5"></i>TikTok UK Monetizable Account + Ad Agency Setup
-                              </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
-                                Completed ✓
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-white border border-pink-100 flex flex-wrap items-center justify-between gap-2">
-                              <div className="font-bold text-slate-900">
-                                <i className="fa-solid fa-satellite-dish text-blue-600 mr-1.5"></i>Fresh 2026 SIM Owner &amp; CDR Report
-                              </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">
-                                Delivered on WA ✓
-                              </span>
-                            </div>
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -5555,7 +5546,7 @@ export default function App({
             )}
 
             {/* ==================== SECTION B: ADD FUNDS / PAYMENT PROOF SUBMISSION STUDIO ==================== */}
-            {loginPortalSection === 'wallet' && (
+            {activeTab === 'profile' && loginPortalSection === 'wallet' && (
               <div className="acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 auth-portal-enter">
                 <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-3.5 sm:p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-pink-200/80">
@@ -5581,7 +5572,7 @@ export default function App({
                       }}
                       className="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 text-[11px] font-extrabold shadow-2xs transition cursor-pointer"
                     >
-                      <i className="fa-solid fa-arrow-left mr-1"></i>Back to VIP Login
+                      <i className="fa-solid fa-arrow-left mr-1"></i>Back to Profile
                     </button>
                   </div>
 
@@ -5778,10 +5769,10 @@ export default function App({
                 <>
                   <span>•</span>
                   <button
-                    onClick={() => switchTab('login')}
+                    onClick={() => switchTab('profile')}
                     className="text-rose-600 hover:underline font-extrabold cursor-pointer"
                   >
-                    VIP Login
+                    Profile
                   </button>
                 </>
               )}
@@ -5877,9 +5868,9 @@ export default function App({
                 show: siteVisibility.showContactTab
               },
               {
-                id: 'login' as TabId,
-                label: vipUser ? (siteLang === 'ur' ? 'وی آئی پی' : 'VIP') : (siteLang === 'ur' ? 'لاگ ان' : 'Login'),
-                icon: 'fa-solid fa-crown',
+                id: 'profile' as TabId,
+                label: siteLang === 'ur' ? 'پروفائل' : 'Profile',
+                icon: 'fa-solid fa-circle-user',
                 activeColor: 'from-rose-500 to-pink-600',
                 show: siteVisibility.showLoginTab
               }
