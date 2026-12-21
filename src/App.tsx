@@ -25,7 +25,6 @@ import { WhatsAppChatWidget } from './components/WhatsAppChatWidget';
 import { PromoAnnouncementModal } from './components/PromoAnnouncementModal';
 import { MobileStepByStepDrawer } from './components/MobileStepByStepDrawer';
 import { getActiveSocialPlatforms } from './types/siteConfig';
-import { PanelToolsSection } from './components/PanelToolsSection';
 import {
   SupportedLang,
   TRANSLATIONS,
@@ -3822,25 +3821,6 @@ export default function App({
                   );
                 })}
               </div>
-            )}
-
-            {/* Interactive SMM Panel Tools: Price & Profit Calculator + Live Order Tracker + Real-Time Activity Ticker */}
-            {siteVisibility.showSimDatabaseTracker && (
-              <PanelToolsSection
-                siteConfig={siteConfig}
-                primaryWaNumber={PRIMARY_WA_NUMBER}
-                onQuickFilter={(cat, kw) => filterStore(cat, kw)}
-                onPlayPop={playPopSound}
-                servicesCatalog={visibleServicesCatalog}
-                onSelectServiceById={(id) => {
-                  const found = visibleServicesCatalog.find((s) => s.id === id);
-                  if (found) {
-                    openOrderModal(found);
-                  } else {
-                    filterStore('all', '');
-                  }
-                }}
-              />
             )}
 
             {/* Flagship AI Pro Accounts Spotlight + 1-2-3 Steps + 100% Trusted Reviews Sections */}
