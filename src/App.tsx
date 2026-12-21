@@ -4834,6 +4834,14 @@ export default function App({
                           <div className="font-display font-bold text-2xl text-slate-900 mt-1">0</div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setAddFundsModalOpen(true)}
+                        className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                      >
+                        <i className="fa-solid fa-circle-plus"></i>
+                        <span>{siteLang === 'ur' ? 'بیلنس شامل کریں' : 'Add Balance'}</span>
+                      </button>
                       <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-1">
                         <div className="text-sm font-extrabold text-slate-900">
                           {siteLang === 'ur' ? 'میرے آرڈر' : 'My Orders'}
