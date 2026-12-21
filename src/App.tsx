@@ -2112,13 +2112,6 @@ export default function App({
     showToast(`Welcome to VIP Portal, ${displayName}!`);
   };
 
-  const triggerDemoVipLogin = () => {
-    playPopSound(880);
-    setVipUser({ name: 'VIP Reseller Member', identifier: '+92 306 9120355' });
-    setVipDashSubTab('overview');
-    showToast('Logged into VIP Member Wallet!');
-  };
-
   const logoutVipUser = async () => {
     playPopSound(480);
     try {
@@ -3607,6 +3600,31 @@ export default function App({
         {/* ==================== VIEW 1: DIGITAL SERVICES STORE (ALL 31+ SERVICES + LIVE SEARCH) ==================== */}
         {activeTab === 'store' && (
           <div className="space-y-5 transition-all duration-300">
+            {/* Clean product search (top of store) */}
+            <div className="acrylic-frame rounded-[24px] sm:rounded-[28px] p-1.5 sm:p-2">
+              <label className="flex items-center gap-2.5 rounded-[18px] sm:rounded-[22px] bg-white/90 border border-pink-200/80 px-4 py-3 shadow-inner">
+                <i className="fa-solid fa-magnifying-glass text-pink-500 text-sm shrink-0"></i>
+                <input
+                  type="search"
+                  value={storeSearchQuery}
+                  onChange={(e) => setStoreSearchQuery(e.target.value)}
+                  placeholder={siteLang === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search products...'}
+                  aria-label="Search products"
+                  className="w-full bg-transparent border-none outline-none text-sm font-bold text-slate-900 placeholder:text-slate-400"
+                />
+                {storeSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setStoreSearchQuery('')}
+                    aria-label="Clear search"
+                    className="shrink-0 w-7 h-7 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center text-xs cursor-pointer transition"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </label>
+            </div>
+
             {/* ==================== STOREFRONT LIVE WALLET BALANCE & INSTANT ADD PAYMENT BAR ==================== */}
             {(siteConfig.storeBars?.showWalletBar ?? siteVisibility.showStoreWalletBar) && (
               <div data-scroll="up" className="acrylic-frame rounded-[28px] p-2.5 sm:p-3.5">
@@ -4672,7 +4690,8 @@ export default function App({
         {/* ==================== VIEW 6: CUSTOMER VIP LOGIN & WALLET PORTAL (FIXED TOP POSITION + RESPONSIVE ANIMATION UX) ==================== */}
         {activeTab === 'login' && (
           <div className="space-y-4 sm:space-y-5 transition-all duration-300">
-            {/* TOP PORTAL NAVIGATION & LIVE WALLET BAR (CLEAN TOP POSITION, NO OVERLAP) */}
+            {/* Account navigation is only shown after login; the public login view stays clean. */}
+            {vipUser && (
             <div className="relative z-10 acrylic-frame rounded-[24px] sm:rounded-[30px] p-1.5 sm:p-2 shadow-lg auth-portal-enter">
               <div className="plush-pillow plush-login rounded-[20px] sm:rounded-[24px] px-2.5 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
                 {/* Left: Segmented Switcher (VIP Login FIRST vs Add Balance) */}
@@ -4723,61 +4742,27 @@ export default function App({
                     <span className="text-emerald-300 font-display" suppressHydrationWarning>Rs. {walletBalance.toLocaleString()}</span>
                   </div>
 
-                  {!vipUser ? (
-                    <button
-                      type="button"
-                      onClick={() => triggerDemoVipLogin()}
-                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-white text-[11px] font-extrabold shadow-sm flex items-center gap-1 hover:scale-105 active:scale-95 transition cursor-pointer"
-                    >
-                      <i className="fa-solid fa-bolt"></i>
-                      <span>1-Tap Demo Login</span>
-                    </button>
-                  ) : (
-                    <button
+                  <button
                       type="button"
                       onClick={logoutVipUser}
                       className="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-extrabold transition cursor-pointer"
                     >
                       <i className="fa-solid fa-right-from-bracket mr-1"></i>Sign Out
                     </button>
-                  )}
                 </div>
               </div>
             </div>
+            )}
 
             {/* ==================== SECTION A: TOP-POSITIONED VIP LOGIN / ACCOUNT PORTAL ==================== */}
             {loginPortalSection === 'auth' && (
               <>
                 {!vipUser ? (
                   /* CUSTOMER VIP AUTHENTICATION CONTAINER — LOGIN CARD FIRST (ORDER-1) & ALIGNED SIDE-BY-SIDE */
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                  <div className="mx-auto w-full max-w-xl">
                     {/* FIRST COLUMN (7 Cols, Order 1 on Mobile & Desktop): 3D Glass Login / Sign Up Form */}
-                    <div className="lg:col-span-7 order-1 hero-rgb-card acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 flex flex-col justify-between auth-portal-enter">
+                    <div className="hero-rgb-card acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 flex flex-col justify-between auth-portal-enter">
                       <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 space-y-4 h-full flex flex-col justify-between">
-                        {/* Top Security & Instant Status Micro-Strip */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-pink-200/70">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 border border-pink-200 text-[10px] font-extrabold text-pink-700 shadow-2xs auth-float-badge">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                            <i className="fa-solid fa-shield-halved text-emerald-600"></i>
-                            <span>SECURE VIP MEMBER &amp; RESELLER PORTAL</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                playPopSound(740);
-                                setAuthIdentifier('03069120355');
-                                setAuthPassword('vip2026');
-                                if (authMode === 'signup') setAuthName(`${brandOwnerName} VIP`);
-                                showToast('✨ Auto-filled Demo Credentials! Click Sign In below.');
-                              }}
-                              className="px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-purple-700 border border-purple-200 text-[10px] font-extrabold shadow-2xs transition hover:scale-105 cursor-pointer"
-                            >
-                              <i className="fa-solid fa-wand-magic-sparkles mr-1"></i>Auto-Fill
-                            </button>
-                          </div>
-                        </div>
-
                         {/* Animated Mode Switcher: Sign In vs Create VIP Account */}
                         <div className="flex items-center justify-between gap-2 bg-white/80 p-1.5 rounded-2xl border border-white shadow-inner">
                           <button
@@ -4808,7 +4793,7 @@ export default function App({
                             }`}
                           >
                             <i className="fa-solid fa-user-plus"></i>
-                            <span>Create VIP Account</span>
+                            <span>Create Account</span>
                           </button>
                         </div>
 
@@ -4817,21 +4802,10 @@ export default function App({
                         {/* ========================================================================= */}
                         {authView === 'form' && (
                           <div className="space-y-3.5">
-                            {/* Dynamic Header */}
-                            <div className="flex items-center gap-3">
-                              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-purple-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-md border-2 border-white flex-shrink-0">
-                                <i className={`fa-solid ${authMode === 'signup' ? 'fa-rocket' : 'fa-crown text-amber-200'}`}></i>
-                              </div>
-                              <div>
-                                <h3 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                                  {authMode === 'signup' ? 'Create Your VIP Account 🚀' : 'Welcome Back, Creator! 👋'}
-                                </h3>
-                                <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-0.5">
-                                  {authMode === 'signup'
-                                    ? `Join ${fullBrandTitle} with instant Email OTP verification for 20% reseller rates & AI tools.`
-                                    : 'Sign in to access your VIP Wallet, active AI licenses & instant renewals.'}
-                                </p>
-                              </div>
+                            <div className="text-center">
+                              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+                                {authMode === 'signup' ? 'Create Account' : 'Sign In'}
+                              </h3>
                             </div>
 
                             {/* 1-Click Continue with Google */}
@@ -4898,9 +4872,6 @@ export default function App({
                                   <label className="text-[11px] font-extrabold text-slate-800">
                                     {authMode === 'signup' ? 'Your Email Address (For OTP Verification) *' : 'WhatsApp Number or Email Address *'}
                                   </label>
-                                  <span className="text-[10px] font-bold text-emerald-700">
-                                    <i className="fa-solid fa-bolt mr-0.5"></i>Instant Verify
-                                  </span>
                                 </div>
                                 <div className="sim-input-box auth-input-interactive !py-2.5 !px-3.5 !rounded-2xl">
                                   <i className="fa-solid fa-envelope auth-input-icon text-pink-500 text-sm mr-2.5"></i>
@@ -4986,19 +4957,19 @@ export default function App({
                                     isOtpSending ? (
                                       <>
                                         <i className="fa-solid fa-spinner fa-spin text-amber-300"></i>
-                                        <span>SENDING VIP OTP CODE...</span>
+                                        <span>SENDING OTP CODE...</span>
                                       </>
                                     ) : (
                                       <>
                                         <i className="fa-solid fa-paper-plane text-amber-300"></i>
-                                        <span>SEND VIP OTP &amp; VERIFY</span>
+                                        <span>SEND OTP &amp; VERIFY</span>
                                         <i className="fa-solid fa-arrow-right text-xs ml-1"></i>
                                       </>
                                     )
                                   ) : (
                                     <>
                                       <i className="fa-solid fa-key text-amber-300"></i>
-                                      <span>SIGN IN TO VIP PORTAL</span>
+                                      <span>SIGN IN</span>
                                       <i className="fa-solid fa-arrow-right text-xs ml-1"></i>
                                     </>
                                   )}
@@ -5147,7 +5118,7 @@ export default function App({
                                 ) : (
                                   <>
                                     <i className="fa-solid fa-circle-check text-amber-300"></i>
-                                    <span>{authView === 'otp_verify_signup' ? 'COMPLETE REGISTRATION' : 'SIGN IN TO VIP PORTAL'}</span>
+                                    <span>{authView === 'otp_verify_signup' ? 'COMPLETE REGISTRATION' : 'SIGN IN'}</span>
                                     <i className="fa-solid fa-arrow-right text-xs ml-1"></i>
                                   </>
                                 )}
@@ -5428,112 +5399,6 @@ export default function App({
                           </form>
                         )}
 
-                        {/* Quick WhatsApp OTP & 1-Tap Wallet Actions */}
-                        <div className="space-y-2.5 pt-1">
-                          <div className="flex items-center gap-2">
-                            <div className="h-px bg-pink-200 flex-grow"></div>
-                            <span className="text-[10px] font-extrabold uppercase text-slate-500">
-                              Or 1-Tap Instant Access
-                            </span>
-                            <div className="h-px bg-pink-200 flex-grow"></div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => triggerDemoVipLogin()}
-                              className="py-2.5 px-3 rounded-2xl bg-white/95 hover:bg-white text-slate-900 border border-pink-200 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition hover:scale-[1.02] active:scale-95 cursor-pointer"
-                            >
-                              <i className="fa-solid fa-bolt text-amber-500"></i> Demo VIP Login
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                playPopSound(680);
-                                setLoginPortalSection('wallet');
-                              }}
-                              className="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition hover:scale-[1.02] active:scale-95 cursor-pointer"
-                            >
-                              <i className="fa-solid fa-wallet text-amber-300"></i> +Add Balance
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* SECOND COLUMN (5 Cols, Order 2): VIP Member Perks & Quick Deposit Card */}
-                    <div className="lg:col-span-5 order-2 acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-3.5 flex flex-col justify-between auth-portal-enter">
-                      <div className="plush-pillow plush-hero rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 flex flex-col justify-between h-full space-y-4">
-                        <div className="space-y-2.5">
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-white text-[10px] font-extrabold text-pink-600 shadow-sm">
-                            <i className="fa-solid fa-crown text-amber-500"></i> {fullBrandTitle.toUpperCase()} VIP MEMBER CLUB
-                          </div>
-                          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
-                            Unlock Wholesale Reseller Rates, Instant AI Renewals &amp; Priority Support
-                          </h2>
-                          <p className="text-xs font-medium text-slate-700 leading-relaxed">
-                            Sign in to your <strong>{fullBrandTitle} VIP Account</strong> to track active AI subscriptions, view order history, and get up to 20% reseller discounts.
-                          </p>
-                        </div>
-
-                        {/* Interactive Animated VIP Benefits List */}
-                        <div className="space-y-2.5">
-                          <div className="auth-perk-card bg-white/85 p-3 rounded-2xl border border-white flex items-center gap-3 shadow-sm">
-                            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center flex-shrink-0 shadow">
-                              <i className="fa-solid fa-tags text-xs"></i>
-                            </span>
-                            <div>
-                              <div className="text-xs font-extrabold text-slate-900">20% Wholesale Reseller Discount</div>
-                              <div className="text-[10px] font-semibold text-slate-600">
-                                Special bulk pricing on SMM, AI tools &amp; UK accounts
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="auth-perk-card bg-white/85 p-3 rounded-2xl border border-white flex items-center gap-3 shadow-sm">
-                            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow">
-                              <i className="fa-solid fa-wand-magic-sparkles text-xs"></i>
-                            </span>
-                            <div>
-                              <div className="text-xs font-extrabold text-slate-900">1-Click AI &amp; Pro Renewals</div>
-                              <div className="text-[10px] font-semibold text-slate-600">
-                                CapCut Pro, Lovable Pro, Gemini 18M &amp; ChatGPT Plus
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="auth-perk-card bg-white/85 p-3 rounded-2xl border border-white flex items-center gap-3 shadow-sm">
-                            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center flex-shrink-0 shadow">
-                              <i className="fa-solid fa-sim-card text-xs"></i>
-                            </span>
-                            <div>
-                              <div className="text-xs font-extrabold text-slate-900">Priority Franchise &amp; NADRA Desk</div>
-                              <div className="text-[10px] font-semibold text-slate-600">
-                                Fast-track SIM Owner, CDR, IMEI &amp; FRC reports
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Quick Jump to Add Wallet Balance & Payment Proof */}
-                        <div className="pt-3 border-t border-pink-200/80 space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-800">
-                            <span>Need to Top-Up Wallet Balance?</span>
-                            <span className="text-emerald-700">EasyPaisa • JazzCash • Bank</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              playPopSound(680);
-                              setLoginPortalSection('wallet');
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.02] cursor-pointer"
-                          >
-                            <i className="fa-solid fa-circle-plus text-amber-200"></i>
-                            <span>Open Add Funds &amp; Payment Proof Studio</span>
-                          </button>
-                        </div>
                       </div>
                     </div>
                   </div>
