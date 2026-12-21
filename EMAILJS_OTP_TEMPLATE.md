@@ -14,7 +14,9 @@ the old shared template but with a clean message and the code shown once.
    - **Subject:** `{{subject}}`
    - **To Email:** `{{to_email}}`
    - **From Name:** `Sohaib Agency Hub`
-   - **Reply To:** `{{reply_to}}`
+   - **From Name:** `Sohaib Agency Hub`
+   - **From Email:** `info@sohaibagencyhub-official.com`
+   - **Reply To:** `info@sohaibagencyhub-official.com`
 3. Switch the content editor to **HTML** (code view) and paste the HTML below.
 4. Save, copy the new **Template ID**.
 5. In Vercel project `sohaibagencyhub-site` → Settings → Environment Variables,
@@ -72,3 +74,28 @@ one-tap copy button cannot work inside an email. The working copy flow is:
 press-and-hold the big code → Copy → site OTP screen → **📋 Paste Code**
 button fills all six boxes. The code is deliberately NOT put in the login
 link URL, so it never lands in browser history or server logs.
+
+## Sender must be info@sohaibagencyhub-official.com
+
+The site code now sends `from_email` / `reply_to` =
+`info@sohaibagencyhub-official.com` for every OTP email. EmailJS can only
+actually send *from* that address if the EmailJS **service** is connected to
+that mailbox:
+
+- If the current EmailJS service is a **Gmail** service, Gmail overrides the
+  From address with the connected Gmail account — OTPs will keep arriving
+  from Gmail no matter what the template says.
+- Fix (one-time, in EmailJS dashboard): **Email Services → Add New Service →
+  Custom SMTP** with Zoho settings:
+  - SMTP host: `smtp.zoho.com`, port `465`, SSL on
+  - Username: `info@sohaibagencyhub-official.com`
+  - Password: a Zoho **app password** for the info mailbox (create it in Zoho
+    Mail → Settings → Security → App Passwords; enter it only in the EmailJS
+    dashboard, never in chat)
+  - Then point the OTP template at this service (or set
+    `EMAILJS_OTP_TEMPLATE_ID` to a template on this service) and redeploy.
+
+DNS check (2026-12-22, public): SPF `v=spf1 include:spf.efwd.spaceship.net
+include:zohomail.com ~all`, DKIM `zmail._domainkey` present, DMARC
+`p=none`. Sending through Zoho as info@ will pass SPF + DKIM alignment.
+Do not change MX records (info@ mail forwarding to Gmail depends on them).
