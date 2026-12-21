@@ -9,7 +9,8 @@ import {
   StoreService,
   WebToolItem,
   StoreCategoryMeta,
-  CATEGORY_META
+  CATEGORY_META,
+  resolveProductImageUrl
 } from '../data/defaultCatalog';
 import {
   DepositMethodMeta,
@@ -333,6 +334,8 @@ interface AdminStepByStepSettingsHubProps {
   setAdminIconType: (v: IconType) => void;
   adminCustomIconUrl: string;
   setAdminCustomIconUrl: (v: string) => void;
+  adminImageUrl: string;
+  setAdminImageUrl: (v: string) => void;
   adminDirectToolUrl: string;
   setAdminDirectToolUrl: (v: string) => void;
   adminInputLabel: string;
@@ -430,6 +433,8 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
   setAdminIconType,
   adminCustomIconUrl,
   setAdminCustomIconUrl,
+  adminImageUrl,
+  setAdminImageUrl,
   adminDirectToolUrl,
   setAdminDirectToolUrl,
   adminInputLabel,
@@ -3887,7 +3892,23 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
 
                       <div>
                         <label className="block text-xs font-extrabold text-slate-900 mb-1.5">
-                          2. Choose Product Icon (50+ 3D Icons, Upload Logo, or Paste Link)
+                          2. Product Image / Asal Logo (Card Ke Upar Lagegi)
+                        </label>
+                        <ImageKitUploadField
+                          value={adminImageUrl}
+                          onChange={setAdminImageUrl}
+                          folder="/saqib-hub/product-logos"
+                          label="Product Image"
+                          hint="PNG, JPG, WEBP, SVG • Upload karein ya Edit URL se link paste karein • Remove se image hat jayegi"
+                          shape="logo"
+                          showToast={showToast}
+                          playPop={playPopSound}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-extrabold text-slate-900 mb-1.5">
+                          3. Choose Product Icon (50+ 3D Icons, Upload Logo, or Paste Link)
                         </label>
                         {renderVisualIconStudio(
                           adminIconType,
@@ -3901,7 +3922,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-[11px] font-extrabold text-slate-800 mb-1">
-                            3. 3D Card Color Style
+                            4. 3D Card Color Style
                           </label>
                           <select
                             value={adminPlush}
@@ -3917,7 +3938,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                         </div>
                         <div>
                           <label className="block text-[11px] font-extrabold text-slate-800 mb-1">
-                            4. Direct Tool / Website Link (Optional)
+                            5. Direct Tool / Website Link (Optional)
                           </label>
                           <input
                             type="text"
@@ -4029,6 +4050,15 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                           className={`plush-pillow ${previewPlushObj.value} rounded-[22px] p-4 flex flex-col justify-between space-y-4`}
                         >
                           <div className="space-y-2.5">
+                            {adminImageUrl.trim() && (
+                              <div className="w-full aspect-[16/9] rounded-[16px] bg-white border border-white shadow-xs overflow-hidden flex items-center justify-center">
+                                <img
+                                  src={adminImageUrl}
+                                  alt={adminTitle || 'Product image'}
+                                  className="w-full h-full object-contain p-2"
+                                />
+                              </div>
+                            )}
                             <div className="flex items-center justify-between gap-2">
                               <div
                                 className={`fluffy-orb w-12 h-12 bg-gradient-to-br ${previewPlushObj.orb} flex items-center justify-center border-2 border-white shadow-md overflow-hidden`}
@@ -4051,14 +4081,9 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                           </div>
 
                           <div className="space-y-2 pt-2 border-t border-slate-900/10">
-                            <select className="w-full px-2.5 py-2 rounded-xl bg-white/90 border border-white text-xs font-extrabold text-slate-900">
-                              {(previewTiers.length > 0
-                                ? previewTiers
-                                : ['1 Month Package — Rs. 500']
-                              ).map((t, i) => (
-                                <option key={i}>{t}</option>
-                              ))}
-                            </select>
+                            <div className="py-2 px-3 rounded-xl bg-white/95 text-indigo-700 border border-indigo-200 font-extrabold text-xs text-center shadow-xs">
+                              Details Now (Live Preview)
+                            </div>
                             <div className="py-2 px-3 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-extrabold text-xs text-center shadow flex items-center justify-center gap-1.5">
                               <SiWhatsapp className="w-3.5 h-3.5" /> Buy Now (Live Preview)
                             </div>
@@ -4134,9 +4159,18 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div
-                          className={`w-10 h-10 rounded-xl bg-gradient-to-br ${srv.orbGrad} text-white flex items-center justify-center flex-shrink-0 shadow overflow-hidden`}
+                          className={`w-14 h-10 rounded-xl ${resolveProductImageUrl(srv) ? 'bg-white' : `bg-gradient-to-br ${srv.orbGrad}`} text-white flex items-center justify-center flex-shrink-0 shadow overflow-hidden`}
                         >
-                          {renderOrbVisual(srv.iconType, srv.customIconUrl, `${srv.id} ${srv.title}`)}
+                          {resolveProductImageUrl(srv) ? (
+                            <img
+                              src={resolveProductImageUrl(srv)}
+                              alt={srv.title}
+                              loading="lazy"
+                              className="w-full h-full object-contain p-0.5"
+                            />
+                          ) : (
+                            renderOrbVisual(srv.iconType, srv.customIconUrl, `${srv.id} ${srv.title}`)
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1">

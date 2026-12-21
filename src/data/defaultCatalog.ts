@@ -75,6 +75,8 @@ export interface StoreService {
   orbGrad: string;
   iconType: IconType;
   customIconUrl?: string;
+  /** Product card top image (actual logo). Admin-editable in /sohaibadmin. */
+  imageUrl?: string;
   directToolUrl?: string;
   inputLabel: string;
   placeholder: string;
@@ -167,7 +169,66 @@ export const CATEGORY_META: StoreCategoryMeta[] = [
   }
 ];
 
-export const DEFAULT_STORE_SERVICES: StoreService[] = [
+/** Sentinel stored when admin explicitly removes a product image. */
+export const NO_PRODUCT_IMAGE = '__none__';
+
+/**
+ * Seeded actual-logo image for every current product (self-hosted in
+ * public/product-logos). Admin can replace/remove each one from
+ * /sohaibadmin → Store Products → Edit → Step 3 → Product Image.
+ */
+export const DEFAULT_PRODUCT_IMAGE_URLS: Record<string, string> = {
+  'capcut-pro': '/product-logos/capcut-pro.svg',
+  'remini-ai-pro': '/product-logos/remini-ai-pro.svg',
+  'lovable-pro': '/product-logos/lovable-pro.svg',
+  'gemini-18m-pro': '/product-logos/gemini-18m-pro.svg',
+  'muse-ai-1b': '/product-logos/muse-ai-1b.svg',
+  'elevenlabs-300k': '/product-logos/elevenlabs-300k.svg',
+  'chatgpt-plus': '/product-logos/chatgpt-plus.svg',
+  'claude-ai-pro': '/product-logos/claude-ai-pro.svg',
+  'canva-pro': '/product-logos/canva-pro.svg',
+  'proton-vpn-pro': '/product-logos/proton-vpn-pro.svg',
+  'hostinger-12m': '/product-logos/hostinger-12m.svg',
+  'youtube-amazon-ott': '/product-logos/youtube-amazon-ott.svg',
+  'adobe-ms365-suite': '/product-logos/adobe-ms365-suite.svg',
+  'tiktok-uk-usa-acc': '/product-logos/tiktok-uk-usa-acc.svg',
+  'tiktok-ad-agency': '/product-logos/tiktok-ad-agency.svg',
+  'facebook-ads-service': '/product-logos/facebook-ads-service.svg',
+  'tt-likes-views-followers': '/product-logos/tt-likes-views-followers.svg',
+  'fb-monetization-boost': '/product-logos/fb-monetization-boost.svg',
+  'ig-yt-social-all': '/product-logos/ig-yt-social-all.svg',
+  'sim-owner-details': '/product-logos/sim-owner-details.svg',
+  'cdr-call-history': '/product-logos/cdr-call-history.svg',
+  'live-location-imei': '/product-logos/live-location-imei.svg',
+  'easypaisa-jazzcash-help': '/product-logos/easypaisa-jazzcash-help.svg',
+  'nadra-cnic-frc': '/product-logos/nadra-cnic-frc.svg',
+  'certificates-nadra': '/product-logos/certificates-nadra.svg',
+  'passport-travel-history': '/product-logos/passport-travel-history.svg',
+  'vehicle-land-fir-check': '/product-logos/vehicle-land-fir-check.svg',
+  'btc-usdt-crypto': '/product-logos/btc-usdt-crypto.svg',
+  'video-editing-service': '/product-logos/video-editing-service.svg',
+  'graphics-design-docs': '/product-logos/graphics-design-docs.svg',
+  'virtual-whatsapp-num': '/product-logos/virtual-whatsapp-num.svg',
+  'custom-web-smm-panel': '/product-logos/custom-web-smm-panel.svg',
+};
+
+export function resolveProductImageUrl(
+  service: Pick<StoreService, 'id' | 'imageUrl' | 'customIconUrl'>
+): string {
+  const imageUrl = (service.imageUrl || '').trim();
+  if (imageUrl === NO_PRODUCT_IMAGE) return '';
+  if (imageUrl) return imageUrl;
+  const customIconUrl = (service.customIconUrl || '').trim();
+  if (customIconUrl === NO_PRODUCT_IMAGE) return '';
+  if (customIconUrl) return customIconUrl;
+  return DEFAULT_PRODUCT_IMAGE_URLS[service.id] || '';
+}
+
+export function withDefaultProductImage<T extends StoreService>(service: T): T {
+  return { ...service, imageUrl: resolveProductImageUrl(service) };
+}
+
+const DEFAULT_STORE_SERVICES_RAW: StoreService[] = [
   // ==================== 1. AI, PRO APPS & HOSTING (capcut_ai) ====================
   {
     id: 'capcut-pro',
@@ -728,6 +789,9 @@ export const DEFAULT_STORE_SERVICES: StoreService[] = [
     ]
   }
 ];
+
+export const DEFAULT_STORE_SERVICES: StoreService[] =
+  DEFAULT_STORE_SERVICES_RAW.map(withDefaultProductImage);
 
 export const DEFAULT_FAQS: FaqItem[] = [
   {

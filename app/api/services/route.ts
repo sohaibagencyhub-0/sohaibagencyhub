@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
-import { DEFAULT_STORE_SERVICES, StoreService } from '@/src/data/defaultCatalog';
+import {
+  DEFAULT_STORE_SERVICES,
+  StoreService,
+  NO_PRODUCT_IMAGE,
+  resolveProductImageUrl,
+} from '@/src/data/defaultCatalog';
 import { verifyAdminRequestAsync } from '@/src/lib/serverSecurity';
 
 function normalizeTiers(rawTiers: unknown): string[] {
@@ -58,6 +63,11 @@ export async function GET() {
       orbGrad: row.orb_grad || 'from-pink-500 to-rose-600',
       iconType: row.icon_type,
       customIconUrl: row.custom_icon_url,
+      imageUrl: resolveProductImageUrl({
+        id: row.id,
+        imageUrl: row.image_url,
+        customIconUrl: row.custom_icon_url,
+      }),
       directToolUrl: row.direct_tool_url,
       inputLabel: row.input_label || 'Your Requirement',
       placeholder: row.placeholder || 'Enter details...',
@@ -103,27 +113,48 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data, error } = await supabaseAdmin
+    const baseRow = {
+      id: service.id,
+      category: service.category,
+      badge: service.badge,
+      title: service.title,
+      desc: service.desc,
+      plush: service.plush,
+      orb_grad: service.orbGrad,
+      icon_type: service.iconType,
+      direct_tool_url: service.directToolUrl || null,
+      input_label: service.inputLabel,
+      placeholder: service.placeholder,
+      tiers: normalizeTiers(service.tiers),
+      hidden: service.hidden ?? false,
+      updated_at: new Date().toISOString(),
+    };
+    const imageUrl = (service.imageUrl || '').trim();
+    // Prefer the dedicated image_url column. Live databases created before
+    // this field may not have it yet, so fall back to storing the product
+    // image in custom_icon_url (resolveProductImageUrl reads either).
+    let { data, error } = await supabaseAdmin
       .from('services')
       .upsert({
-        id: service.id,
-        category: service.category,
-        badge: service.badge,
-        title: service.title,
-        desc: service.desc,
-        plush: service.plush,
-        orb_grad: service.orbGrad,
-        icon_type: service.iconType,
+        ...baseRow,
         custom_icon_url: service.customIconUrl || null,
-        direct_tool_url: service.directToolUrl || null,
-        input_label: service.inputLabel,
-        placeholder: service.placeholder,
-        tiers: normalizeTiers(service.tiers),
-        hidden: service.hidden ?? false,
-        updated_at: new Date().toISOString(),
+        image_url: imageUrl || null,
       })
       .select()
       .single();
+
+    if (error && /image_url/i.test(error.message || '')) {
+      const fallback = await supabaseAdmin
+        .from('services')
+        .upsert({
+          ...baseRow,
+          custom_icon_url: imageUrl || service.customIconUrl || NO_PRODUCT_IMAGE,
+        })
+        .select()
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });

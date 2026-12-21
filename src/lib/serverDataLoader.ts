@@ -5,7 +5,8 @@ import {
   DEFAULT_STORE_SERVICES,
   DEFAULT_WEB_TOOLS,
   StoreService,
-  WebToolItem
+  WebToolItem,
+  resolveProductImageUrl
 } from '../data/defaultCatalog';
 import { DEFAULT_SITE_CONFIG, SiteSettingsConfig, deepMergeSiteConfig } from '../types/siteConfig';
 import { DEFAULT_REVIEWS } from '../data/defaultReviews';
@@ -66,6 +67,11 @@ export async function getServerStoreData(): Promise<ServerStoreData> {
         orbGrad: row.orb_grad || 'from-pink-500 to-rose-600',
         iconType: row.icon_type,
         customIconUrl: row.custom_icon_url,
+        imageUrl: resolveProductImageUrl({
+          id: row.id,
+          imageUrl: row.image_url,
+          customIconUrl: row.custom_icon_url,
+        }),
         directToolUrl: row.direct_tool_url,
         inputLabel: row.input_label || 'Your Requirement',
         placeholder: row.placeholder || 'Enter details...',

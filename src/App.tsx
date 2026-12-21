@@ -16,6 +16,8 @@ import {
   CATEGORY_META,
   DEFAULT_STORE_SERVICES,
   DEFAULT_WEB_TOOLS,
+  NO_PRODUCT_IMAGE,
+  resolveProductImageUrl,
   DEFAULT_FAQS
 } from './data/defaultCatalog';
 import { ShowcaseSections } from './components/ShowcaseSections';
@@ -321,6 +323,7 @@ export default function App({
     if (initialServices && initialServices.length > 0) {
       return initialServices.map((srv: StoreService) => ({
         ...srv,
+        imageUrl: resolveProductImageUrl(srv),
         iconType: resolveSmartIconType(srv.iconType, `${srv.id} ${srv.title}`)
       }));
     }
@@ -717,6 +720,7 @@ export default function App({
           setServicesCatalog(
             data.services.map((srv: StoreService) => ({
               ...srv,
+              imageUrl: resolveProductImageUrl(srv),
               iconType: resolveSmartIconType(srv.iconType, `${srv.id} ${srv.title}`)
             }))
           );
@@ -932,6 +936,7 @@ export default function App({
   const [adminPlush, setAdminPlush] = useState<string>('plush-capcut');
   const [adminIconType, setAdminIconType] = useState<IconType>('wand');
   const [adminCustomIconUrl, setAdminCustomIconUrl] = useState<string>('');
+  const [adminImageUrl, setAdminImageUrl] = useState<string>('');
   const [adminDirectToolUrl, setAdminDirectToolUrl] = useState<string>('');
   const [adminInputLabel, setAdminInputLabel] = useState<string>('Enter Your WhatsApp Number or Email:');
   const [adminPlaceholder, setAdminPlaceholder] = useState<string>('0300-1234567 or email@gmail.com');
@@ -2216,6 +2221,7 @@ export default function App({
     setAdminPlush('plush-capcut');
     setAdminIconType('wand');
     setAdminCustomIconUrl('');
+    setAdminImageUrl('');
     setAdminDirectToolUrl('');
     setAdminInputLabel('Enter Your WhatsApp Number or Email:');
     setAdminPlaceholder('0300-1234567 or email@gmail.com');
@@ -2251,6 +2257,7 @@ export default function App({
       orbGrad: chosenPlushObj.orb,
       iconType: adminIconType,
       customIconUrl: adminCustomIconUrl.trim() || undefined,
+      imageUrl: adminImageUrl.trim() || NO_PRODUCT_IMAGE,
       directToolUrl: adminDirectToolUrl.trim() || undefined,
       hidden: existingService?.hidden ?? false,
       inputLabel: adminInputLabel.trim() || 'Enter Your WhatsApp Number or Link:',
@@ -2288,6 +2295,7 @@ export default function App({
     setAdminPlush(srv.plush);
     setAdminIconType(srv.iconType);
     setAdminCustomIconUrl(srv.customIconUrl || '');
+    setAdminImageUrl(resolveProductImageUrl(srv));
     setAdminDirectToolUrl(srv.directToolUrl || '');
     setAdminInputLabel(srv.inputLabel);
     setAdminPlaceholder(srv.placeholder);
@@ -3865,13 +3873,26 @@ export default function App({
                         className={`min-w-0 plush-pillow ${srv.plush} rounded-[15px] sm:rounded-[23px] p-2.5 sm:p-4 flex flex-col h-full justify-between space-y-2 sm:space-y-3.5`}
                       >
                         <div className="min-w-0">
-                          {/* Top Row: Fluffy 3D Icon + Badge */}
-                          <div className="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
-                            <div
-                              className={`fluffy-orb w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br ${srv.orbGrad} flex items-center justify-center border-2 border-white shadow-md flex-shrink-0 overflow-hidden`}
-                            >
-                              {renderOrbVisual(srv.iconType, srv.customIconUrl, `${srv.id} ${srv.title}`)}
-                            </div>
+                          {/* Product Image (actual logo) — admin-editable */}
+                          <div className="w-full aspect-[16/10] sm:aspect-[16/9] rounded-[12px] sm:rounded-[18px] bg-white border border-white shadow-xs overflow-hidden flex items-center justify-center">
+                            {resolveProductImageUrl(srv) ? (
+                              <img
+                                src={resolveProductImageUrl(srv)}
+                                alt={srv.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-contain p-1.5 sm:p-2.5"
+                              />
+                            ) : (
+                              <div
+                                className={`fluffy-orb w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br ${srv.orbGrad} flex items-center justify-center border-2 border-white shadow-md overflow-hidden`}
+                              >
+                                {renderOrbVisual(srv.iconType, srv.customIconUrl, `${srv.id} ${srv.title}`)}
+                              </div>
+                            )}
+                          </div>
+                          {/* Badge Row */}
+                          <div className="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0 mt-2 sm:mt-2.5">
                             <span className="min-w-0 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/95 border border-slate-200/90 text-[7.5px] sm:text-[10px] font-extrabold text-slate-900 shadow-xs truncate">
                               {srv.badge}
                             </span>
@@ -6031,6 +6052,8 @@ export default function App({
             setAdminIconType={setAdminIconType}
             adminCustomIconUrl={adminCustomIconUrl}
             setAdminCustomIconUrl={setAdminCustomIconUrl}
+            adminImageUrl={adminImageUrl}
+            setAdminImageUrl={setAdminImageUrl}
             adminDirectToolUrl={adminDirectToolUrl}
             setAdminDirectToolUrl={setAdminDirectToolUrl}
             adminInputLabel={adminInputLabel}
@@ -6318,6 +6341,18 @@ export default function App({
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
+
+              {resolveProductImageUrl(detailsService) && (
+                <div className="w-full aspect-[16/9] rounded-[18px] bg-white border border-white shadow-xs overflow-hidden flex items-center justify-center">
+                  <img
+                    src={resolveProductImageUrl(detailsService)}
+                    alt={detailsService.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain p-3"
+                  />
+                </div>
+              )}
 
               <div className="flex items-center gap-3 pr-8">
                 <div

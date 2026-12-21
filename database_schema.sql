@@ -264,6 +264,7 @@ ALTER TABLE IF EXISTS public.coupons ADD COLUMN IF NOT EXISTS updated_at TIMESTA
 
 -- Ensure other commonly missing columns from older schema versions exist:
 ALTER TABLE IF EXISTS public.services ADD COLUMN IF NOT EXISTS custom_icon_url TEXT;
+ALTER TABLE IF EXISTS public.services ADD COLUMN IF NOT EXISTS image_url TEXT;
 ALTER TABLE IF EXISTS public.services ADD COLUMN IF NOT EXISTS direct_tool_url TEXT;
 ALTER TABLE IF EXISTS public.services ADD COLUMN IF NOT EXISTS input_label TEXT NOT NULL DEFAULT 'Your Requirement';
 ALTER TABLE IF EXISTS public.services ADD COLUMN IF NOT EXISTS placeholder TEXT NOT NULL DEFAULT 'Enter details...';

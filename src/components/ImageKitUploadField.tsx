@@ -9,7 +9,7 @@ interface ImageKitUploadFieldProps {
   folder?: string;
   label?: string;
   hint?: string;
-  shape?: 'circle' | 'square' | 'banner';
+  shape?: 'circle' | 'square' | 'banner' | 'logo';
   presets?: Array<{ label: string; url: string }>;
   showToast?: (msg: string) => void;
   playPop?: (freq?: number) => void;
@@ -67,6 +67,7 @@ export const ImageKitUploadField: React.FC<ImageKitUploadFieldProps> = ({
     circle: 'w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg mx-auto',
     square: 'w-24 h-24 rounded-2xl object-cover border-2 border-white shadow-md mx-auto',
     banner: 'w-full h-32 rounded-2xl object-cover border-2 border-white shadow-md',
+    logo: 'w-full max-w-[300px] aspect-[16/9] rounded-2xl object-contain bg-white p-2 border-2 border-white shadow-md mx-auto',
   }[shape];
 
   const isImageKitUrl = Boolean(value && value.includes('imagekit.io'));

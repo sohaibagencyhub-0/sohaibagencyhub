@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getServerStoreData } from '@/src/lib/serverDataLoader';
 import { DEFAULT_SITE_SEO } from '@/src/types/siteConfig';
+import { resolveProductImageUrl } from '@/src/data/defaultCatalog';
 import ClientStoreApp from './ClientStoreApp';
 
 export const revalidate = 60;
@@ -90,10 +91,18 @@ export default async function HomePage() {
               })
               .filter((n: number) => Number.isFinite(n) && n > 0);
             if (!prices.length) return null;
+            const productImage = resolveProductImageUrl(sv);
             return {
               '@type': 'Product',
               name: sv.title,
               description: sv.desc,
+              ...(productImage
+                ? {
+                    image: productImage.startsWith('http')
+                      ? productImage
+                      : `https://sohaibagencyhub.site${productImage}`,
+                  }
+                : {}),
               brand: { '@type': 'Brand', name: 'Sohaib Digital Store' },
               offers: {
                 '@type': 'Offer',
