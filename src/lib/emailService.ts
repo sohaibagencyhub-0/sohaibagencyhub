@@ -284,11 +284,62 @@ If you did not request this code, ignore this email — your account stays safe.
 }
 
 /**
+ * Send OTP via Resend (free tier) FROM info@sohaibagencyhub-official.com.
+ * Server-only: RESEND_API_KEY must be a server env var (never NEXT_PUBLIC_).
+ * Returns null when Resend is not configured, so caller falls back to EmailJS.
+ */
+async function sendOtpViaResend(
+  data: EmailOtpParams,
+  subject: string,
+  text: string,
+  html: string
+): Promise<{ success: boolean; error?: string } | null> {
+  if (typeof window !== 'undefined') return null;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  const from =
+    process.env.OTP_FROM_EMAIL ||
+    'Sohaib Agency Hub <info@sohaibagencyhub-official.com>';
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [data.toEmail],
+        reply_to: 'info@sohaibagencyhub-official.com',
+        subject,
+        html,
+        text,
+      }),
+    });
+    if (response.ok) return { success: true };
+    const body = await response.text();
+    console.error('[Resend] OTP send failed:', response.status, body.slice(0, 300));
+    return { success: false, error: `Resend ${response.status}` };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Network error';
+    console.error('[Resend] Exception:', msg);
+    return { success: false, error: msg };
+  }
+}
+
+/**
  * Send 6-Digit OTP Verification Code (branded HTML + clean text fallback)
+ * Provider order: Resend (info@ sender, when RESEND_API_KEY is set and the
+ * domain is verified) -> EmailJS Gmail fallback (branded template).
  */
 export async function sendOtpEmail(data: EmailOtpParams) {
   const { otpTemplateId } = getEmailCredentials();
   const { subject, heading, intro, text, html, validity } = buildOtpEmail(data);
+
+  const resendResult = await sendOtpViaResend(data, subject, text, html);
+  if (resendResult?.success) return resendResult;
+  // Resend not configured or failed (e.g. domain not verified yet):
+  // fall through to EmailJS so the OTP still arrives.
 
   // Clean one-line message WITHOUT the code: the current shared EmailJS
   // template prints the code itself, so the code appears exactly once.
