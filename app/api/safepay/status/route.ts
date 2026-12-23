@@ -3,6 +3,10 @@ import {
   getSafepayConfig,
   createSafepayPassportToken,
   getSafepayTrackerStatus,
+  getSafepayTracker,
+  authorizeSafepayTracker,
+  captureSafepayTracker,
+  safepayErrorSummary,
 } from '@/src/lib/safepayServer';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
@@ -36,14 +40,70 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: 'Could not check payment status.' }, { status: 502 });
     }
 
-    const res = await getSafepayTrackerStatus(cfg, tracker, authToken);
-    const data = res.json?.data || {};
-    const trackerObj = data.tracker || data;
-    const state = trackerObj.state || 'TRACKER_STARTED';
-    const raastStatus = data.raast_payment?.status || trackerObj.raast_payment?.status || null;
+    let res = await getSafepayTrackerStatus(cfg, tracker, authToken);
+    if (res.status >= 400) {
+      const diag = safepayErrorSummary('STATUS', res);
+      console.error('[safepay] tracker status failed', diag);
+      return NextResponse.json(
+        { success: false, error: 'Could not check payment status.', ...diag },
+        { status: 502 }
+      );
+    }
+    let data = res.json?.data || {};
+    let trackerObj = data.tracker || data;
+    let state = trackerObj.state || 'TRACKER_STARTED';
+    let raastStatus = data.raast_payment?.status || trackerObj.raast_payment?.status || null;
+    let nextAction: string | null = null;
+    let advanceError: string | null = null;
+
+    const TERMINAL = ['TRACKER_CANCELLED','TRACKER_EXPIRED','TRACKER_VOIDED','TRACKER_REVERSED','TRACKER_REFUNDED','TRACKER_FAILED'];
+    if (TERMINAL.includes(state)) {
+      await supabaseAdmin.from('payment_proofs')
+        .update({ status: 'rejected', reviewed_at: new Date().toISOString(),
+          user_note: `Safepay embedded checkout (${cfg.environment}) - ${state.toLowerCase()}` })
+        .eq('id', `safepay-${tracker}`).eq('status', 'pending');
+      return NextResponse.json({ success: true, state, raastStatus, credited: false, terminal: true });
+    }
+
+    // Advance a stuck card payment: after frictionless payer auth Safepay
+    // waits for an explicit AUTHORIZATION request; after authorization it
+    // may wait for CAPTURE. Polling alone never moves either state, which
+    // caused the sandbox timeout with no credit. Only advance our own
+    // pending ledger row owned by the requesting user.
+    if (state !== 'TRACKER_ENDED') {
+      const { data: own } = await supabaseAdmin.from('payment_proofs')
+        .select('id, user_id, status, method').eq('id', `safepay-${tracker}`).maybeSingle();
+      if (own && own.user_id === userId && own.status === 'pending' && own.method === 'Safepay Card') {
+        const full = await getSafepayTracker(cfg, tracker, authToken);
+        const fullTracker = full.json?.data?.tracker || full.json?.data || {};
+        const na = fullTracker.next_actions ?? trackerObj.next_actions ?? null;
+        const naText = typeof na === 'string' ? na : JSON.stringify(na || {});
+        nextAction = /AUTHORIZATION/.test(naText) ? 'AUTHORIZATION'
+          : /CAPTURE/.test(naText) ? 'CAPTURE' : null;
+        if (!nextAction && state === 'TRACKER_AUTHORIZED') nextAction = 'CAPTURE';
+        if (!nextAction && (state === 'TRACKER_ENROLLED' || state === 'TRACKER_AUTHENTICATED')) nextAction = 'AUTHORIZATION';
+        if (nextAction) {
+          const adv = nextAction === 'AUTHORIZATION'
+            ? await authorizeSafepayTracker(cfg, tracker, authToken)
+            : await captureSafepayTracker(cfg, tracker);
+          if (adv.status >= 400) {
+            const diag = safepayErrorSummary(nextAction, adv);
+            advanceError = diag.code;
+            console.error('[safepay] advance failed', diag);
+          } else {
+            // Re-read authoritative state after advancing.
+            res = await getSafepayTrackerStatus(cfg, tracker, authToken);
+            data = res.json?.data || {};
+            trackerObj = data.tracker || data;
+            state = trackerObj.state || state;
+            raastStatus = data.raast_payment?.status || trackerObj.raast_payment?.status || raastStatus;
+          }
+        }
+      }
+    }
 
     if (state !== 'TRACKER_ENDED') {
-      return NextResponse.json({ success: true, state, raastStatus, credited: false });
+      return NextResponse.json({ success: true, state, raastStatus, nextAction, advanceError, credited: false });
     }
 
     // Final success: verify against the pending ledger row recorded at
