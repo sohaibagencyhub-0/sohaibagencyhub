@@ -20,6 +20,25 @@ interface Props {
 
 type Phase = 'idle' | 'starting' | 'card' | 'raast' | 'polling' | 'done' | 'error';
 
+// Client-side mirror of normalizeSafepayPhone in src/lib/safepayServer.ts
+// (that file is server-only, so it cannot be imported here). Safepay
+// customer creation requires phone_number in E.164 (+923331234567); a
+// missing/invalid number fails with 400 "phone_number not a number".
+// Keep both copies in sync.
+function normalizePhone(raw: string): string | null {
+  const ascii = String(raw || '').replace(/[٠-٩۰-۹]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+  const compact = ascii.replace(/[\s\-().]/g, '');
+  if (!compact) return null;
+  const pk = compact.match(/^(?:\+92|0092|92|0)?(3\d{9})$/);
+  if (pk) return `+92${pk[1]}`;
+  if (compact.startsWith('+92') || compact.startsWith('0092')) return null;
+  if (/^\+[1-9]\d{6,14}$/.test(compact)) return compact;
+  return null;
+}
+
 export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionStarted, onPlayPop }: Props) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [environment, setEnvironment] = useState<string>('sandbox');
@@ -37,6 +56,8 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
   const [identifier, setIdentifier] = useState<string>('');
   const [emailInput, setEmailInput] = useState<string>('');
   const [profileEmail, setProfileEmail] = useState<string>('');
+  const [phoneInput, setPhoneInput] = useState<string>('');
+  const [profilePhone, setProfilePhone] = useState<string>('');
   const [rtpLocked, setRtpLocked] = useState<boolean>(false);
   const cardHostRef = useRef<HTMLDivElement | null>(null);
   const payerHostRef = useRef<HTMLDivElement | null>(null);
@@ -52,6 +73,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
         setEnabled(d?.enabled === true);
         if (d?.environment) setEnvironment(d.environment);
         if (d?.profileEmail) { setProfileEmail(d.profileEmail); setEmailInput(d.profileEmail); }
+        if (d?.profilePhone) { setProfilePhone(d.profilePhone); setPhoneInput(d.profilePhone); }
       })
       .catch(() => {
         if (!cancelled) setEnabled(false);
@@ -129,7 +151,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
     const r = await fetch('/api/safepay/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: numericAmount, userId, intent, email: emailInput.trim() }),
+      body: JSON.stringify({ amount: numericAmount, userId, intent, email: emailInput.trim(), phone: phoneInput.trim() }),
     });
     const d = await r.json();
     if (!d?.success)
@@ -169,10 +191,14 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
     if (!userId) return setMessage('Please log in first so the balance can be added to your account.');
     if (numericAmount < 50) return setMessage('Minimum amount is Rs. 50.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.trim())) return setMessage('Please enter your email address above before paying by card.');
+    const normalizedPhone = normalizePhone(phoneInput);
+    if (!normalizedPhone) return setMessage('Please enter a valid mobile number above (e.g. 0300 1234567) before paying by card.');
     setPhase('starting');
     try {
       const session = await createSession('card');
       setProfileEmail(emailInput.trim());
+      setProfilePhone(normalizedPhone);
+      setPhoneInput(normalizedPhone);
       await loadAtomsScript();
       setPhase('card');
       setMessage('Loading secure card form…');
@@ -394,6 +420,27 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
           {!profileEmail && (
             <span className="block mt-1 text-[11px] font-semibold text-slate-600">
               Your profile has no email yet. Enter it here — it will be saved to your profile.
+            </span>
+          )}
+        </label>
+      )}
+
+      {tab === 'card' && (
+        <label className="block text-xs font-extrabold text-slate-900">
+          Mobile number {profilePhone ? '' : '(required for card payment)'}
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0300 1234567"
+            value={phoneInput}
+            onChange={(e) => setPhoneInput(e.target.value)}
+            disabled={phase === 'polling' || phase === 'card'}
+            className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-sm text-slate-900"
+          />
+          {!profilePhone && (
+            <span className="block mt-1 text-[11px] font-semibold text-slate-600">
+              Your profile has no valid mobile number yet. Enter it here — it will be saved to your profile.
             </span>
           )}
         </label>
