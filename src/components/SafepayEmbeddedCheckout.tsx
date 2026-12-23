@@ -14,12 +14,13 @@ import QRCode from 'qrcode';
 interface Props {
   userId: string;
   onCredited?: (amount: number, newBalance?: number) => void;
+  onSessionStarted?: () => void;
   onPlayPop?: (freq?: number) => void;
 }
 
 type Phase = 'idle' | 'starting' | 'card' | 'raast' | 'polling' | 'done' | 'error';
 
-export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop }: Props) {
+export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionStarted, onPlayPop }: Props) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [environment, setEnvironment] = useState<string>('sandbox');
   const [amountInput, setAmountInput] = useState<string>('500');
@@ -31,11 +32,13 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
   const [qrPayload, setQrPayload] = useState<string>('');
   const [qrImage, setQrImage] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [diag, setDiag] = useState<string>('');
   const [identifierKind, setIdentifierKind] = useState<'IBAN' | 'RAAST_ID'>('IBAN');
   const [identifier, setIdentifier] = useState<string>('');
   const [rtpLocked, setRtpLocked] = useState<boolean>(false);
   const cardHostRef = useRef<HTMLDivElement | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const lastDiagRef = useRef<string>('');
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +78,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         if (pollRef.current) clearInterval(pollRef.current);
         setSubmitting(false);
         setPhase('error');
-        setMessage(`Payment confirmation is taking long. Do NOT pay again. If money was deducted, contact us on WhatsApp with this reference: ${trackerToken}`);
+        setMessage(`Payment confirmation is taking long. Do NOT pay again. Reference: ${trackerToken}. Last status: ${lastDiagRef.current || 'no status received'}`);
         return;
       }
       try {
@@ -83,6 +86,9 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           `/api/safepay/status?tracker=${encodeURIComponent(trackerToken)}&userId=${encodeURIComponent(userId)}`
         );
         const d = await r.json();
+        const diagText = `state=${d?.state || '?'} next=${d?.nextAction || JSON.stringify(d?.nextKinds || {})}${d?.fetchError ? ` fetch=${d.fetchError}` : ''}${d?.advanceError ? ` advance=${d.advanceError}` : ''} try=${tries}`;
+        lastDiagRef.current = diagText;
+        setDiag(diagText);
         if (d?.state === 'TRACKER_ENDED' && d?.credited) {
           if (pollRef.current) clearInterval(pollRef.current);
           setSubmitting(false);
@@ -104,8 +110,8 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           setSubmitting(false); setRtpLocked(false);
           setPhase('raast');
           setMessage('Raast request was not completed. You can try again.');
-        } else if (d?.advanceError) {
-          setMessage(`Confirming payment… (${d.state || 'pending'}, ${d.advanceError})`);
+        } else {
+          setMessage(`Confirming payment… (${diagText})`);
         }
       } catch {
         // keep polling
@@ -127,6 +133,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         `${d?.error || 'Could not start payment.'}${d?.code ? ` (${d.code}${d?.upstreamMessage ? `: ${d.upstreamMessage}` : ''})` : ''}${d?.upstreamBody ? ` ${String(d.upstreamBody).slice(0, 600)}` : ''}`
       );
     setTracker(d.tracker);
+    onSessionStarted?.();
     setAuthToken(d.authToken);
     if (d.environment) setEnvironment(d.environment);
     return d as { tracker: string; authToken: string; environment: string };
@@ -201,10 +208,10 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         Object.assign(payer, {
           environment: env, tracker: session.tracker, authToken: session.authToken,
           authorizationOptions: { do_capture: true, do_card_on_file: false },
-          onPayerAuthenticationSuccess: () => { closeAuth(); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
-          onPayerAuthenticationFrictionless: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationSuccess: () => { closeAuth(); setDiag('payer-auth=SUCCESS'); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationFrictionless: () => { closeAuth(); setDiag('payer-auth=FRICTIONLESS'); setMessage('Confirming payment…'); startPolling(session.tracker); },
           onPayerAuthenticationFailure: () => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage('Bank verification failed. Please try again.'); },
-          onPayerAuthenticationUnavailable: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationUnavailable: () => { closeAuth(); setDiag('payer-auth=UNAVAILABLE'); setMessage('Bank verification unavailable for this card. Confirming payment…'); startPolling(session.tracker); },
           onSafepayError: (e: any) => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage(e?.message || 'Card payment could not be completed. Please try again.'); },
         });
         payer.style.display = 'none';
@@ -464,6 +471,9 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
 
       {phase === 'polling' && (
         <div className="text-xs font-bold text-slate-600">Waiting for payment confirmation…</div>
+      )}
+      {diag && (
+        <div className="text-[11px] font-mono font-bold text-slate-500 break-all">Status: {diag}</div>
       )}
       {message && (
         <div className={`text-xs font-bold ${phase === 'done' ? 'text-emerald-700' : 'text-slate-700'}`}>
