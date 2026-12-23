@@ -157,10 +157,18 @@ export async function getSafepayTracker(
   tracker: string,
   authToken: string
 ) {
-  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+  // Server-side fetch: merchant secret first (fetchPayment is a merchant
+  // read); fall back to the passport TBT if the secret read is rejected.
+  const bySecret = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'GET',
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+  });
+  if (bySecret.status < 400) return bySecret;
+  const byToken = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${authToken}` },
   });
+  return byToken.status < 400 ? byToken : bySecret;
 }
 
 // Request authorization with combined capture. Required after frictionless
@@ -171,17 +179,22 @@ export async function authorizeSafepayTracker(
   tracker: string,
   authToken: string
 ) {
-  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+  // EXACT docs example (payment journeys > Authorization): payload only,
+  // NO root "action" / "use_action_chaining" fields — the action is
+  // inferred from next_actions. Extra root fields can reject the call.
+  const body = { payload: { authorization: { do_capture: true } } };
+  const bySecret = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'POST',
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+    body,
+  });
+  if (bySecret.status < 400) return bySecret;
+  const byToken = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${authToken}` },
-    body: {
-      action: 'AUTHORIZATION',
-      use_action_chaining: true,
-      payload: {
-        authorization: { do_capture: true, do_card_on_file: false },
-      },
-    },
+    body,
   });
+  return byToken.status < 400 ? byToken : bySecret;
 }
 
 // Capture an already-authorized payment (empty body + merchant secret,
