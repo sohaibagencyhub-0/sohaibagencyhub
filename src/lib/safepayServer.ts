@@ -28,8 +28,14 @@ export function getSafepayConfig(): SafepayConfig {
     (environment === 'production'
       ? 'https://api.getsafepay.com'
       : 'https://sandbox.api.getsafepay.com');
-  const apiKey = process.env.SAFEPAY_API_KEY || '';
-  const secretKey = process.env.SAFEPAY_SECRET_KEY || '';
+  // Trim whitespace/quotes that can sneak in when keys are pasted into
+  // Vercel env vars. NOTE: Safepay's PUBLIC merchant API key starts with
+  // "sec_" (merchant_api_key: "sec_..." in Safepay's own examples); the
+  // secret key is the other value, sent only in X-SFPY-MERCHANT-SECRET.
+  const clean = (v: string | undefined) =>
+    (v || '').trim().replace(/^["']|["']$/g, '').trim();
+  const apiKey = clean(process.env.SAFEPAY_API_KEY);
+  const secretKey = clean(process.env.SAFEPAY_SECRET_KEY);
   const enabled =
     (process.env.SAFEPAY_ENABLED || '').toLowerCase() === 'true' &&
     apiKey.length > 0 &&
@@ -77,6 +83,7 @@ export async function createSafepayTracker(
       entry_mode: 'raw',
       currency: 'PKR',
       amount: Math.round(amountPkr * 100),
+      include_fees: false,
       metadata: {
         source: 'sohaibagencyhub.site',
         order_id: `wallet-${Date.now()}`,
@@ -134,4 +141,32 @@ export async function getSafepayTrackerStatus(
       headers: { Authorization: `Bearer ${authToken}` },
     }
   );
+}
+
+// Safe upstream error summary for logs/frontend diagnosis. Never includes
+// keys or tokens: long token-like strings and sec_ values are redacted.
+export function safepayErrorSummary(stage: string, res: { status: number; json: any }) {
+  const redact = (s: string) =>
+    s
+      .replace(/sec_[A-Za-z0-9-]+/g, 'sec_[redacted]')
+      .replace(/[A-Za-z0-9+/=_-]{32,}/g, '[redacted]')
+      .slice(0, 300);
+  const statusObj = res.json?.status;
+  const message =
+    typeof statusObj?.message === 'string'
+      ? statusObj.message
+      : typeof res.json?.message === 'string'
+        ? res.json.message
+        : typeof res.json?.error === 'string'
+          ? res.json.error
+          : '';
+  const errors = Array.isArray(statusObj?.errors)
+    ? statusObj.errors.map((e: any) => redact(String(e?.message || e?.code || e))).slice(0, 5)
+    : [];
+  return {
+    code: `SAFEPAY_${stage}_${res.status}`,
+    upstreamStatus: res.status,
+    upstreamMessage: message ? redact(message) : undefined,
+    upstreamErrors: errors.length ? errors : undefined,
+  };
 }
