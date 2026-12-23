@@ -821,8 +821,8 @@ export const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     cat: 'tools',
-    q: 'Kya Admin Command Center se main naye Tools aur Services (Link, Icon Link, Name, Description) add kar sakta hoon?',
-    a: 'Jee haan! Secret /saqibadmb Admin Command Center mein aap koi bhi naya Live Web Tool (Tool Name, Tool Link, Custom Icon Image Link, Description) ya Store Service foran add, edit ya delete kar sakte hain.'
+    q: 'Kya website par naye Tools aur Services add hote rehte hain?',
+    a: 'Jee haan! Hamari team Store mein naye Live Web Tools aur Services waqtan fawaqtan add aur update karti rehti hai. Kisi khaas service ki zaroorat ho to WhatsApp par rabta karein.'
   }
 ];
 
