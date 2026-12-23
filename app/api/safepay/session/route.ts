@@ -53,8 +53,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // Passport first: needed to create the Safepay customer that the
-    // tracker and payer-auth atom must carry (reference Atoms flow).
+    // Passport token for Atoms/Raast. Customer creation itself uses the
+    // merchant-secret header (see createSafepayCustomer).
     const passportRes = await createSafepayPassportToken(cfg);
     const authToken = passportRes.json?.data;
     if (!authToken || typeof authToken !== 'string') {
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
           .from('profiles').update({ email: providedEmail, updated_at: new Date().toISOString() }).eq('id', userId);
         if (emailSaveError) console.error('[safepay] profile email save failed', emailSaveError.message);
       }
-      const custRes = await createSafepayCustomer(cfg, authToken, {
+      const custRes = await createSafepayCustomer(cfg, {
         first_name: firstName || 'Customer',
         last_name: rest.join(' ') || 'Customer',
         email,
