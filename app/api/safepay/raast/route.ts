@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
+import { sanitizeString } from '@/src/lib/securitySanitizer';
 import {
   getSafepayConfig,
   createSafepayPassportToken,
@@ -21,6 +23,14 @@ export async function POST(req: Request) {
     const tracker = typeof body.tracker === 'string' ? body.tracker : '';
     const kind = body.kind === 'RTP' ? 'RTP' : 'DYNAMIC_QR';
     if (!tracker.startsWith('track_')) {
+      return NextResponse.json({ success: false, error: 'Invalid payment session.' }, { status: 400 });
+    }
+
+    // Only the owner of our pending Safepay Raast ledger row may initiate.
+    const userId = sanitizeString(body.userId || '').slice(0, 120);
+    const { data: own } = await supabaseAdmin.from('payment_proofs')
+      .select('id, user_id, status, method').eq('id', `safepay-${tracker}`).maybeSingle();
+    if (!own || own.user_id !== userId || own.status !== 'pending' || own.method !== 'Safepay Raast') {
       return NextResponse.json({ success: false, error: 'Invalid payment session.' }, { status: 400 });
     }
 
