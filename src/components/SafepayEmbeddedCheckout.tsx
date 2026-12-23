@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import QRCode from 'qrcode';
 
 // Safepay embedded checkout (Cards via Safepay Atoms web component, Raast
 // Dynamic QR / Request to Pay). Renders NOTHING until the server reports
@@ -28,6 +29,8 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
   const [tracker, setTracker] = useState<string>('');
   const [authToken, setAuthToken] = useState<string>('');
   const [qrPayload, setQrPayload] = useState<string>('');
+  const [qrImage, setQrImage] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
   const [identifierKind, setIdentifierKind] = useState<'IBAN' | 'RAAST_ID'>('IBAN');
   const [identifier, setIdentifier] = useState<string>('');
   const [rtpLocked, setRtpLocked] = useState<boolean>(false);
@@ -52,6 +55,12 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
     };
   }, []);
 
+  useEffect(() => {
+    if (!qrPayload) { setQrImage(''); return; }
+    QRCode.toDataURL(qrPayload, { width: 260, margin: 2 })
+      .then(setQrImage).catch(() => setQrImage(''));
+  }, [qrPayload]);
+
   if (!enabled) return null;
 
   const numericAmount = Math.max(0, Number(amountInput.replace(/[^0-9]/g, '')) || 0);
@@ -60,12 +69,13 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
     if (pollRef.current) clearInterval(pollRef.current);
     setPhase('polling');
     let tries = 0;
-    pollRef.current = setInterval(async () => {
+    const tick = async () => {
       tries += 1;
-      if (tries > 60) {
+      if (tries > 72) {
         if (pollRef.current) clearInterval(pollRef.current);
+        setSubmitting(false);
         setPhase('error');
-        setMessage('Payment is taking long. If money was deducted, contact us on WhatsApp with your transaction details.');
+        setMessage(`Payment confirmation is taking long. Do NOT pay again. If money was deducted, contact us on WhatsApp with this reference: ${trackerToken}`);
         return;
       }
       try {
@@ -75,19 +85,34 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         const d = await r.json();
         if (d?.state === 'TRACKER_ENDED' && d?.credited) {
           if (pollRef.current) clearInterval(pollRef.current);
+          setSubmitting(false);
           setPhase('done');
           setMessage('Payment successful. Balance added to your account.');
           onCredited?.(Number(d.amount || numericAmount), d.newBalance);
+        } else if (d?.needsReview) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setSubmitting(false);
+          setPhase('error');
+          setMessage(`Payment received but needs manual review. Do NOT pay again. Contact us on WhatsApp with this reference: ${trackerToken}`);
+        } else if (d?.terminal) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setSubmitting(false); setRtpLocked(false);
+          setPhase('error');
+          setMessage('This payment was cancelled or expired. No balance was added. You can try again.');
         } else if (['CANCELLED', 'REJECTED', 'FAILED'].includes(d?.raastStatus)) {
           if (pollRef.current) clearInterval(pollRef.current);
-          setRtpLocked(false);
+          setSubmitting(false); setRtpLocked(false);
           setPhase('raast');
           setMessage('Raast request was not completed. You can try again.');
+        } else if (d?.advanceError) {
+          setMessage(`Confirming payment… (${d.state || 'pending'}, ${d.advanceError})`);
         }
       } catch {
         // keep polling
       }
-    }, 5000);
+    };
+    void tick();
+    pollRef.current = setInterval(tick, 5000);
   };
 
   const createSession = async (intent: 'card' | 'raast') => {
@@ -178,9 +203,9 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           authorizationOptions: { do_capture: true, do_card_on_file: false },
           onPayerAuthenticationSuccess: () => { closeAuth(); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
           onPayerAuthenticationFrictionless: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
-          onPayerAuthenticationFailure: () => { closeAuth(); setPhase('card'); setMessage('Bank verification failed. Please try again.'); },
+          onPayerAuthenticationFailure: () => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage('Bank verification failed. Please try again.'); },
           onPayerAuthenticationUnavailable: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
-          onSafepayError: (e: any) => { closeAuth(); setPhase('card'); setMessage(e?.message || 'Card payment could not be completed. Please try again.'); },
+          onSafepayError: (e: any) => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage(e?.message || 'Card payment could not be completed. Please try again.'); },
         });
         payer.style.display = 'none';
         payer.style.width = '100%'; payer.style.minHeight = '420px';
@@ -232,15 +257,18 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
   };
 
   const submitCard = () => {
+    if (submitting || phase === 'polling') return;
+    setSubmitting(true);
     const el = cardHostRef.current?.querySelector('safepay-card-atom') as
       | (HTMLElement & { submit?: () => void; fetchValidity?: () => Promise<boolean> })
       | null;
     if (el?.submit) {
       const doSubmit = () => { el.submit?.(); setMessage('Processing card payment. Please complete any bank verification shown.'); };
       const fv = (el as any).fetchValidity;
-      if (typeof fv === 'function') fv.call(el).then((ok: boolean) => ok ? doSubmit() : setMessage('Please check your card details and try again.')).catch(doSubmit);
+      if (typeof fv === 'function') fv.call(el).then((ok: boolean) => ok ? doSubmit() : (setSubmitting(false), setMessage('Please check your card details and try again.'))).catch(doSubmit);
       else doSubmit();
     } else {
+      setSubmitting(false);
       setMessage('Card form is still loading. Please wait a moment.');
     }
   };
@@ -256,7 +284,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
       const r = await fetch('/api/safepay/raast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tracker: session.tracker, kind: 'DYNAMIC_QR' }),
+        body: JSON.stringify({ tracker: session.tracker, userId, kind: 'DYNAMIC_QR' }),
       });
       const d = await r.json();
       if (!d?.success)
@@ -285,6 +313,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tracker,
+          userId,
           kind: 'RTP',
           identifierKind,
           identifier: identifier.trim(),
@@ -324,7 +353,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           inputMode="numeric"
           value={amountInput}
           onChange={(e) => setAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
-          disabled={rtpLocked || phase === 'polling'}
+          disabled={rtpLocked || phase === 'polling' || phase === 'card'}
           className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-sm text-slate-900"
         />
       </label>
@@ -332,7 +361,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={rtpLocked}
+          disabled={rtpLocked || phase === 'polling' || submitting}
           onClick={() => setTab('card')}
           className={`flex-1 px-4 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer ${tab === 'card' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
         >
@@ -340,7 +369,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         </button>
         <button
           type="button"
-          disabled={rtpLocked}
+          disabled={rtpLocked || phase === 'polling' || submitting}
           onClick={() => setTab('raast')}
           className={`flex-1 px-4 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer ${tab === 'raast' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
         >
@@ -364,10 +393,11 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           <div ref={cardHostRef} />
           <button
             type="button"
+            disabled={submitting || phase === 'polling'}
             onClick={submitCard}
             className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold text-sm shadow-lg cursor-pointer"
           >
-            Pay Now
+            {submitting || phase === 'polling' ? 'Processing…' : 'Pay Now'}
           </button>
         </div>
       )}
@@ -388,10 +418,16 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
           {qrPayload && (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div className="text-xs font-extrabold text-slate-900 mb-1">Raast QR Code</div>
-              {/* TODO before production: render qrPayload as a QR image with an
-                  approved QR library. The payload must be rendered exactly as
-                  returned by Safepay. Sandbox QR is a mock and cannot be paid. */}
-              <div className="text-[10px] break-all font-mono text-slate-600 select-all">{qrPayload}</div>
+              {qrImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={qrImage} alt="Raast QR Code" className="mx-auto w-[220px] h-[220px]" />
+              ) : (
+                <div className="text-[10px] break-all font-mono text-slate-600 select-all">{qrPayload}</div>
+              )}
+              <button type="button" onClick={() => navigator.clipboard?.writeText(qrPayload)}
+                className="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">
+                Copy Raast QR Payload
+              </button>
             </div>
           )}
           {!rtpLocked && (

@@ -20,6 +20,9 @@ import {
   DEFAULT_PAYMENT_PROOFS
 } from '../types/paymentProof';
 
+const isSafepayProof = (p: PaymentProofRequest) =>
+  p.id.startsWith('safepay-') || p.method.startsWith('Safepay');
+
 interface UserDepositProps {
   walletBalance: number;
   paymentProofs: PaymentProofRequest[];
@@ -77,9 +80,9 @@ export const UserAddFundsExperience: React.FC<UserDepositProps> = ({
 
   const numericAmount = Math.max(0, Number(amountInput.replace(/[^0-9]/g, '')) || 0);
   const pendingTotal = paymentProofs
-    .filter((p) => p.status === 'pending')
+    .filter((p) => p.status === 'pending' && !isSafepayProof(p))
     .reduce((acc, item) => acc + item.amount, 0);
-  const pendingCount = paymentProofs.filter((p) => p.status === 'pending').length;
+  const pendingCount = paymentProofs.filter((p) => p.status === 'pending' && !isSafepayProof(p)).length;
 
   const handleProceedToStep2 = () => {
     onPlayPop(640);
@@ -843,18 +846,18 @@ export const UserAddFundsExperience: React.FC<UserDepositProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-2 flex-shrink-0">
-                  <button
+                  {!isSafepayProof(req) && (<button
                     type="button"
                     onClick={() => onPreviewScreenshot(req)}
                     className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold cursor-pointer"
                   >
                     <i className="fa-solid fa-image mr-1"></i>View SS
-                  </button>
+                  </button>)}
 
                   {req.status === 'pending' && (
                     <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                      <span>Pending Admin Approval</span>
+                      <span>{isSafepayProof(req) ? 'Safepay Payment Pending' : 'Pending Admin Approval'}</span>
                     </span>
                   )}
                   {req.status === 'approved' && (
@@ -903,7 +906,7 @@ export const AdminPaymentApprovalStudio: React.FC<AdminPaymentStudioProps> = ({
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [manualBalanceInput, setManualBalanceInput] = useState<string>(String(walletBalance));
 
-  const pendingProofs = paymentProofs.filter((p) => p.status === 'pending');
+  const pendingProofs = paymentProofs.filter((p) => p.status === 'pending' && !isSafepayProof(p));
   const approvedProofs = paymentProofs.filter((p) => p.status === 'approved');
 
   const filteredList = paymentProofs.filter((item) =>
