@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: seo.ogTitle || seo.metaTitle,
       description: seo.ogDescription || seo.metaDescription,
-      creator: seo.twitterCreator || '@mrsaqib242',
+      creator: seo.twitterCreator || '@sohaibagencyhub',
       images: [seo.ogImageUrl || portrait],
     },
   };
