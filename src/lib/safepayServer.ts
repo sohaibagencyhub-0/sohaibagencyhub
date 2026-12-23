@@ -47,20 +47,21 @@ async function safepayFetch(
   cfg: SafepayConfig,
   path: string,
   init: { method: string; headers: Record<string, string>; body?: unknown }
-): Promise<{ status: number; json: any }> {
+): Promise<{ status: number; json: any; text: string }> {
   const res = await fetch(`${cfg.host}${path}`, {
     method: init.method,
     headers: { 'Content-Type': 'application/json', ...init.headers },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: 'no-store',
   });
+  const text = await res.text().catch(() => '');
   let json: any = null;
   try {
-    json = await res.json();
+    json = text ? JSON.parse(text) : null;
   } catch {
     json = null;
   }
-  return { status: res.status, json };
+  return { status: res.status, json, text };
 }
 
 export type SafepayIntent = 'CYBERSOURCE' | 'RAAST';
@@ -85,7 +86,7 @@ export async function createSafepayTracker(
       amount: Math.round(amountPkr * 100),
       include_fees: false,
       metadata: {
-        source: 'sohaibagencyhub.site',
+        source: 'hosted',
         order_id: `wallet-${Date.now()}`,
         user_id: userId,
       },
@@ -143,14 +144,22 @@ export async function getSafepayTrackerStatus(
   );
 }
 
-// Safe upstream error summary for logs/frontend diagnosis. Never includes
-// keys or tokens: long token-like strings and sec_ values are redacted.
-export function safepayErrorSummary(stage: string, res: { status: number; json: any }) {
+// Safe upstream error summary for logs/frontend diagnosis. Includes the
+// full upstream response body with secrets/tokens redacted, so a sandbox
+// 500 can be diagnosed from the screen/log without another deploy cycle.
+export function safepayErrorSummary(
+  stage: string,
+  res: { status: number; json: any; text?: string }
+) {
   const redact = (s: string) =>
     s
       .replace(/sec_[A-Za-z0-9-]+/g, 'sec_[redacted]')
-      .replace(/[A-Za-z0-9+/=_-]{32,}/g, '[redacted]')
-      .slice(0, 300);
+      .replace(
+        /("(?:secret|secret_key|token|password|api_key|merchant_api_key|auth_token|access_token)"\s*:\s*")[^"]+/gi,
+        '$1[redacted]'
+      )
+      .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [redacted]')
+      .replace(/[A-Za-z0-9+/=_-]{40,}/g, '[redacted]');
   const statusObj = res.json?.status;
   const message =
     typeof statusObj?.message === 'string'
@@ -163,10 +172,13 @@ export function safepayErrorSummary(stage: string, res: { status: number; json: 
   const errors = Array.isArray(statusObj?.errors)
     ? statusObj.errors.map((e: any) => redact(String(e?.message || e?.code || e))).slice(0, 5)
     : [];
+  const rawBody =
+    res.json != null ? JSON.stringify(res.json) : (res.text || '');
   return {
     code: `SAFEPAY_${stage}_${res.status}`,
     upstreamStatus: res.status,
-    upstreamMessage: message ? redact(message) : undefined,
+    upstreamMessage: message ? redact(message).slice(0, 300) : undefined,
     upstreamErrors: errors.length ? errors : undefined,
+    upstreamBody: rawBody ? redact(rawBody).slice(0, 2000) : undefined,
   };
 }
