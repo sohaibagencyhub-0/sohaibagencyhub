@@ -35,6 +35,8 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
   const [diag, setDiag] = useState<string>('');
   const [identifierKind, setIdentifierKind] = useState<'IBAN' | 'RAAST_ID'>('IBAN');
   const [identifier, setIdentifier] = useState<string>('');
+  const [emailInput, setEmailInput] = useState<string>('');
+  const [profileEmail, setProfileEmail] = useState<string>('');
   const [rtpLocked, setRtpLocked] = useState<boolean>(false);
   const cardHostRef = useRef<HTMLDivElement | null>(null);
   const payerHostRef = useRef<HTMLDivElement | null>(null);
@@ -43,12 +45,13 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/safepay/session')
+    fetch(`/api/safepay/session?userId=${encodeURIComponent(userId)}`)
       .then((r) => r.json())
       .then((d) => {
         if (cancelled) return;
         setEnabled(d?.enabled === true);
         if (d?.environment) setEnvironment(d.environment);
+        if (d?.profileEmail) { setProfileEmail(d.profileEmail); setEmailInput(d.profileEmail); }
       })
       .catch(() => {
         if (!cancelled) setEnabled(false);
@@ -57,7 +60,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
       cancelled = true;
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     if (!qrPayload) { setQrImage(''); return; }
@@ -126,7 +129,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
     const r = await fetch('/api/safepay/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: numericAmount, userId, intent }),
+      body: JSON.stringify({ amount: numericAmount, userId, intent, email: emailInput.trim() }),
     });
     const d = await r.json();
     if (!d?.success)
@@ -165,9 +168,11 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
     setMessage('');
     if (!userId) return setMessage('Please log in first so the balance can be added to your account.');
     if (numericAmount < 50) return setMessage('Minimum amount is Rs. 50.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.trim())) return setMessage('Please enter your email address above before paying by card.');
     setPhase('starting');
     try {
       const session = await createSession('card');
+      setProfileEmail(emailInput.trim());
       await loadAtomsScript();
       setPhase('card');
       setMessage('Loading secure card form…');
@@ -372,6 +377,27 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
           className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-sm text-slate-900"
         />
       </label>
+
+      {tab === 'card' && (
+        <label className="block text-xs font-extrabold text-slate-900">
+          Email address {profileEmail ? '' : '(required for card payment)'}
+          <input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            disabled={phase === 'polling' || phase === 'card'}
+            className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-sm text-slate-900"
+          />
+          {!profileEmail && (
+            <span className="block mt-1 text-[11px] font-semibold text-slate-600">
+              Your profile has no email yet. Enter it here — it will be saved to your profile.
+            </span>
+          )}
+        </label>
+      )}
 
       <div className="flex gap-2">
         <button
