@@ -4,6 +4,7 @@ import {
   createSafepayTracker,
   createSafepayPassportToken,
   createSafepayCustomer,
+  normalizeSafepayPhone,
   safepayErrorSummary,
 } from '@/src/lib/safepayServer';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
@@ -14,12 +15,18 @@ export async function GET(req: Request) {
   const cfg = getSafepayConfig();
   const userId = sanitizeString(new URL(req.url).searchParams.get('userId') || '').slice(0, 120);
   let profileEmail = '';
+  let profilePhone = '';
   if (userId) {
     const { data: profile } = await supabaseAdmin
-      .from('profiles').select('email').eq('id', userId).maybeSingle();
+      .from('profiles').select('email, phone').eq('id', userId).maybeSingle();
     profileEmail = String(profile?.email || (userId.includes('@') ? userId : '')).trim();
+    // Only a phone that normalizes to Safepay's E.164 format counts as
+    // present; an empty/invalid stored value returns '' so the checkout
+    // shows the mobile field as required. Some accounts log in with their
+    // mobile number as the id, so fall back to that.
+    profilePhone = normalizeSafepayPhone(profile?.phone) || normalizeSafepayPhone(userId) || '';
   }
-  return NextResponse.json({ success: true, enabled: cfg.enabled, environment: cfg.environment, profileEmail });
+  return NextResponse.json({ success: true, enabled: cfg.enabled, environment: cfg.environment, profileEmail, profilePhone });
 }
 
 // POST { amount, userId, intent: 'card' | 'raast' }
@@ -39,6 +46,7 @@ export async function POST(req: Request) {
     const userId = sanitizeString(body.userId || '').slice(0, 120);
     const intent = body.intent === 'raast' ? 'RAAST' : 'CYBERSOURCE';
     const providedEmail = sanitizeString(body.email || '').trim().toLowerCase().slice(0, 160);
+    const providedPhone = sanitizeString(body.phone || '').trim().slice(0, 40);
 
     if (!userId) {
       return NextResponse.json(
@@ -79,19 +87,42 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-      // Save the email the customer typed at checkout to their profile so
-      // they are never blocked again. Best effort: payment still proceeds
-      // with the provided email even if the profile row cannot update.
+      // Safepay customer creation requires a valid phone_number in E.164
+      // (+923331234567); a missing/invalid one fails with HTTP 400
+      // "phone_number not a number". Prefer the number typed at checkout,
+      // then the profile's, then a mobile-number login id.
+      const phone =
+        normalizeSafepayPhone(providedPhone) ||
+        normalizeSafepayPhone(profile?.phone) ||
+        normalizeSafepayPhone(userId);
+      if (!phone) {
+        return NextResponse.json(
+          { success: false, error: 'Please enter a valid mobile number (e.g. 0300 1234567) before paying by card.', code: 'PHONE_REQUIRED' },
+          { status: 400 }
+        );
+      }
+      // Save the email/mobile the customer typed at checkout to their
+      // profile so they are never blocked again. Best effort: payment
+      // still proceeds with the provided values even if the profile row
+      // cannot update. Phone is stored normalized (+92...) so it is
+      // directly reusable for Safepay next time.
+      const profileUpdate: Record<string, string> = {};
       if (providedEmail && providedEmail !== String(profile?.email || '').trim().toLowerCase()) {
-        const { error: emailSaveError } = await supabaseAdmin
-          .from('profiles').update({ email: providedEmail, updated_at: new Date().toISOString() }).eq('id', userId);
-        if (emailSaveError) console.error('[safepay] profile email save failed', emailSaveError.message);
+        profileUpdate.email = providedEmail;
+      }
+      if (phone !== normalizeSafepayPhone(profile?.phone)) {
+        profileUpdate.phone = phone;
+      }
+      if (Object.keys(profileUpdate).length > 0) {
+        const { error: profileSaveError } = await supabaseAdmin
+          .from('profiles').update({ ...profileUpdate, updated_at: new Date().toISOString() }).eq('id', userId);
+        if (profileSaveError) console.error('[safepay] profile email/phone save failed', profileSaveError.message);
       }
       const custRes = await createSafepayCustomer(cfg, {
         first_name: firstName || 'Customer',
         last_name: rest.join(' ') || 'Customer',
         email,
-        ...(profile?.phone ? { phone_number: String(profile.phone) } : {}),
+        phone_number: phone,
       });
       safepayUser = custRes.json?.data?.token || '';
       if (!safepayUser) {
