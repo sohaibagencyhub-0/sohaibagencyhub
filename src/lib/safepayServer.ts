@@ -68,11 +68,15 @@ export type SafepayIntent = 'CYBERSOURCE' | 'RAAST';
 
 // Create a payment tracker (session) on the server. Amount is PKR major
 // units here and converted to minor units (paisa) for Safepay.
+// NOTE: Safepay rejects unsupported metadata keys (e.g. "user_id" ->
+// "unsupported meta key"), so metadata carries ONLY supported keys.
+// Tracker ownership/amount are recorded server-side in a pending
+// payment_proofs row at session creation (see session route) and verified
+// against that row when crediting (see status route).
 export async function createSafepayTracker(
   cfg: SafepayConfig,
   intent: SafepayIntent,
-  amountPkr: number,
-  userId: string
+  amountPkr: number
 ) {
   return safepayFetch(cfg, '/order/payments/v3/', {
     method: 'POST',
@@ -87,8 +91,7 @@ export async function createSafepayTracker(
       include_fees: false,
       metadata: {
         source: 'hosted',
-        order_id: `wallet-${Date.now()}`,
-        user_id: userId,
+        order_id: `wallet-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       },
     },
   });
