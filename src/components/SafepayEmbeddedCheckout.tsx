@@ -37,6 +37,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
   const [identifier, setIdentifier] = useState<string>('');
   const [rtpLocked, setRtpLocked] = useState<boolean>(false);
   const cardHostRef = useRef<HTMLDivElement | null>(null);
+  const payerHostRef = useRef<HTMLDivElement | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastDiagRef = useRef<string>('');
 
@@ -206,16 +207,17 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
         const payer = document.createElement('safepay-payer-auth-atom') as any;
         const closeAuth = () => { payer.style.display = 'none'; };
         Object.assign(payer, {
-          environment: env, tracker: session.tracker, authToken: session.authToken,
+          environment: env, tracker: session.tracker, authToken: session.authToken, user: '',
           authorizationOptions: { do_capture: true, do_card_on_file: false },
           onPayerAuthenticationSuccess: () => { closeAuth(); setDiag('payer-auth=SUCCESS'); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
           onPayerAuthenticationFrictionless: () => { closeAuth(); setDiag('payer-auth=FRICTIONLESS'); setMessage('Confirming payment…'); startPolling(session.tracker); },
           onPayerAuthenticationFailure: () => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage('Bank verification failed. Please try again.'); },
-          onPayerAuthenticationUnavailable: () => { closeAuth(); setDiag('payer-auth=UNAVAILABLE'); setMessage('Bank verification unavailable for this card. Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationRequired: () => { setDiag('payer-auth=REQUIRED'); setMessage('Please complete bank verification below.'); },
+          onPayerAuthenticationUnavailable: (data: any) => { closeAuth(); setSubmitting(false); setPhase('card'); setDiag(`payer-auth=UNAVAILABLE ${JSON.stringify(data || {}).slice(0, 200)}`); setMessage('Bank verification could not be completed for this card. No balance was added. Please try again.'); },
           onSafepayError: (e: any) => { closeAuth(); setSubmitting(false); setPhase('card'); setMessage(e?.message || 'Card payment could not be completed. Please try again.'); },
         });
         payer.style.display = 'none';
-        payer.style.width = '100%'; payer.style.minHeight = '420px';
+        payer.style.width = '100%'; payer.style.height = '480px'; payer.style.minHeight = '480px';
         const el = document.createElement('safepay-card-atom') as any;
         // Atoms 0.3.11: string config may be kebab-case attributes
         // (environment / auth-token / tracker) OR camelCase properties;
@@ -245,7 +247,11 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
           onProceedToAuthentication: (data: any) => {
             payer.deviceDataCollectionJWT = data?.accessToken;
             payer.deviceDataCollectionURL = data?.deviceDataCollectionURL;
+            payer.setAttribute('device-data-collection-jwt', data?.accessToken || '');
+            payer.setAttribute('device-data-collection-url', data?.deviceDataCollectionURL || '');
+            setDiag(`payer-auth=PROCEED ddc=${Boolean(data?.accessToken && data?.deviceDataCollectionURL)}`);
             payer.style.display = 'block';
+            startPolling(session.tracker);
             setMessage('Please complete bank verification below.');
           },
         });
@@ -255,7 +261,9 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
         host.style.height = '56px';
         el.style.display = 'block'; el.style.width = '100%'; el.style.height = '56px'; el.style.minHeight = '56px';
         host.appendChild(el);
-        host.appendChild(payer);
+        const payerHost = payerHostRef.current;
+        if (payerHost) { payerHost.innerHTML = ''; payerHost.appendChild(payer); }
+        else host.appendChild(payer);
       });
     } catch (e) {
       setPhase('error');
@@ -398,6 +406,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
       {tab === 'card' && (phase === 'card' || phase === 'polling') && (
         <div className="space-y-3">
           <div ref={cardHostRef} />
+          <div ref={payerHostRef} />
           <button
             type="button"
             disabled={submitting || phase === 'polling'}
