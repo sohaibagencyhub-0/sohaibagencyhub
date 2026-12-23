@@ -5,6 +5,7 @@ import {
   createSafepayPassportToken,
   safepayErrorSummary,
 } from '@/src/lib/safepayServer';
+import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
 
 // GET: is Safepay embedded checkout enabled? (No keys are ever returned.)
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const trackerRes = await createSafepayTracker(cfg, intent, amount, userId);
+    const trackerRes = await createSafepayTracker(cfg, intent, amount);
     const tracker = trackerRes.json?.data?.tracker?.token;
     if (!tracker) {
       const diag = safepayErrorSummary('TRACKER', trackerRes);
@@ -67,6 +68,38 @@ export async function POST(req: Request) {
       console.error('[safepay] passport token failed', diag);
       return NextResponse.json(
         { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
+        { status: 502 }
+      );
+    }
+
+    // Record tracker ownership + amount server-side BEFORE handing the
+    // tracker to the browser. Safepay metadata cannot carry user_id
+    // (unsupported meta key), so this pending ledger row is how the status
+    // route verifies who to credit and for how much. Fail closed: if the
+    // row cannot be stored, do not start a payment we could not credit.
+    const { error: ledgerError } = await supabaseAdmin
+      .from('payment_proofs')
+      .insert({
+        id: `safepay-${tracker}`,
+        user_id: userId,
+        amount,
+        method: intent === 'RAAST' ? 'Safepay Raast' : 'Safepay Card',
+        sender_account_name: '',
+        sender_account_number: '',
+        trx_id: tracker,
+        screenshot_url: '',
+        status: 'pending',
+        user_note: `Safepay embedded checkout (${cfg.environment}) - awaiting payment, do not approve manually`,
+        created_at: new Date().toISOString(),
+      });
+    if (ledgerError) {
+      console.error('[safepay] pending ledger insert failed', ledgerError.message);
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Could not start Safepay payment. Please try again.',
+          code: 'SAFEPAY_LEDGER_FAILED',
+        },
         { status: 502 }
       );
     }
