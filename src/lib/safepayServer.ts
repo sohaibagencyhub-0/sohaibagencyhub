@@ -53,6 +53,7 @@ async function safepayFetch(
     headers: { 'Content-Type': 'application/json', ...init.headers },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
   const text = await res.text().catch(() => '');
   let json: any = null;
@@ -145,6 +146,52 @@ export async function getSafepayTrackerStatus(
       headers: { Authorization: `Bearer ${authToken}` },
     }
   );
+}
+
+// Full tracker read (includes next_actions). The lightweight /status
+// endpoint only reports state; next_actions tells us whether Safepay is
+// waiting for AUTHORIZATION (frictionless 3DS: authorization must be
+// requested explicitly) or CAPTURE (authorized, funds reserved).
+export async function getSafepayTracker(
+  cfg: SafepayConfig,
+  tracker: string,
+  authToken: string
+) {
+  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+}
+
+// Request authorization with combined capture. Required after frictionless
+// payer authentication — without this the tracker sits in TRACKER_STARTED
+// forever and polling times out with no credit.
+export async function authorizeSafepayTracker(
+  cfg: SafepayConfig,
+  tracker: string,
+  authToken: string
+) {
+  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${authToken}` },
+    body: {
+      action: 'AUTHORIZATION',
+      use_action_chaining: true,
+      payload: {
+        authorization: { do_capture: true, do_card_on_file: false },
+      },
+    },
+  });
+}
+
+// Capture an already-authorized payment (empty body + merchant secret,
+// per Safepay capture docs). Success => state TRACKER_ENDED.
+export async function captureSafepayTracker(cfg: SafepayConfig, tracker: string) {
+  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'POST',
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+    body: {},
+  });
 }
 
 // Safe upstream error summary for logs/frontend diagnosis. Includes the
