@@ -498,7 +498,7 @@ export default function App({
     setMetaTag('twitter:title', seo.ogTitle || seo.metaTitle || '');
     setMetaTag('twitter:description', seo.ogDescription || seo.metaDescription || '');
     setMetaTag('twitter:image', seo.ogImageUrl || siteConfig.banner.portraitUrl || '');
-    setMetaTag('twitter:creator', seo.twitterCreator || '@mrsaqib242');
+    setMetaTag('twitter:creator', seo.twitterCreator || '@sohaibagencyhub');
 
     // Schema.org JSON-LD Structured Data script
     let scriptTag = document.getElementById('saqib-seo-jsonld') as HTMLScriptElement | null;
@@ -1269,7 +1269,7 @@ export default function App({
     }
     setActiveTab('saqibadmb');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    showToast('🛡️ Secret Admin Command Center (/saqibadmb) Unlocked!');
+    showToast('🛡️ Admin Command Center Unlocked!');
   };
 
   const exitSecretAdminPortal = () => {
@@ -2986,7 +2986,7 @@ export default function App({
       <header className="sticky top-1.5 sm:top-3 z-40 mx-auto w-[96%] sm:w-[95%] max-w-6xl space-y-1.5">
         <nav className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl sm:rounded-full acrylic-frame flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap">
           {/* Left: 3-Line Mobile Menu Button + Brand Identity */}
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-shrink">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             {/* Mobile 3-Line Upper Hamburger Button (Left) */}
             <button
               type="button"
@@ -3020,21 +3020,19 @@ export default function App({
             </button>
 
             <div
-              className="flex items-center gap-1 sm:gap-2 min-w-0 cursor-pointer flex-shrink"
+              className="flex items-center gap-1 sm:gap-2 cursor-pointer flex-shrink-0"
               onClick={() => {
                 switchTab('store');
                 triggerConfettiBurst();
               }}
             >
-              <span className="text-base sm:text-2xl flex-shrink-0">🚀</span>
-              <div className="flex flex-col leading-none min-w-0">
-                <span className="font-extrabold text-slate-900 tracking-tight text-[11px] sm:text-sm truncate">
-                  <span className="xs:hidden">{brandOwnerName.split(' ')[0].toUpperCase()}</span>
-                  <span className="hidden xs:inline sm:hidden">{fullBrandTitle.toUpperCase()}</span>
-                  <span className="hidden sm:inline">{fullBrandTitle.toUpperCase()}</span>
+              <span className="hidden min-[420px]:inline text-base sm:text-2xl flex-shrink-0">🚀</span>
+              <div className="flex flex-col leading-tight">
+                <span className="font-extrabold text-slate-900 tracking-normal text-[10px] min-[420px]:text-[11px] sm:text-sm whitespace-nowrap">
+                  {(siteConfig.footer?.brandName || fullBrandTitle).replace(/^[^A-Za-z]+/, '').toUpperCase()}
                 </span>
-                <span className="text-[7.5px] sm:text-[10px] font-semibold text-pink-600 truncate hidden xs:block">
-                  {(brandAccentName || fullBrandTitle).toUpperCase()} • {visibleServicesCatalog.length} SERVICES
+                <span className="text-[7.5px] sm:text-[10px] font-semibold text-pink-600 whitespace-nowrap hidden min-[420px]:block">
+                  {visibleServicesCatalog.length} SERVICES • OFFICIAL STORE
                 </span>
               </div>
             </div>
@@ -3371,7 +3369,7 @@ export default function App({
                   >
                     ✨
                   </span>
-                  <h1 className="title-3d-blue text-xs sm:text-3xl font-bold tracking-wider uppercase truncate">
+                  <h1 className="title-3d-blue text-[11px] min-[420px]:text-xs sm:text-3xl font-bold tracking-wide uppercase leading-snug">
                     {siteLang === 'ur' ? 'صہیب ایجنسی • آفیشل ہب' : effectiveTopStripTitle}
                   </h1>
                 </div>
@@ -3950,7 +3948,7 @@ export default function App({
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>{fullBrandTitle.toUpperCase()} • LIVE WEB TOOLS &amp; AI LAUNCHER HUB</span>
               </div>
-              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
                 Instant Online Tools &amp; AI Studio 🛠️
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-md mx-auto">
@@ -4039,7 +4037,7 @@ export default function App({
                 <i className="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
                 <span>ABOUT {brandOwnerName.toUpperCase()} &amp; {brandAccentName.toUpperCase()}</span>
               </div>
-              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
                 Pakistan&apos;s #1 3D Digital &amp; SMM Hub
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl mx-auto">
@@ -4242,7 +4240,7 @@ export default function App({
                 <i className="fa-solid fa-circle-question"></i>
                 <span>FREQUENTLY ASKED QUESTIONS</span>
               </div>
-              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
                 Got Questions? We&apos;ve Got Answers!
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg mx-auto">
@@ -4376,7 +4374,7 @@ export default function App({
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                 <span>24/7 LIVE CUSTOMER SUPPORT &amp; SOCIAL HUB</span>
               </div>
-              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
                 Get In Touch With {brandOwnerName}
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg mx-auto">
@@ -4816,77 +4814,7 @@ export default function App({
             {/* ==================== SECTION A: TOP-POSITIONED VIP LOGIN / ACCOUNT PORTAL ==================== */}
             {loginPortalSection === 'auth' && (
               <>
-                {activeTab === 'profile' && !vipUser ? (
-                  <div className="mx-auto w-full max-w-xl acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 auth-portal-enter">
-                    <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-5 sm:p-7 space-y-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-md border-2 border-white">
-                          <i className="fa-solid fa-circle-user"></i>
-                        </div>
-                        <div>
-                          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                            {siteLang === 'ur' ? 'پروفائل' : 'Profile'}
-                          </h2>
-                          <p className="text-xs font-bold text-slate-500">
-                            {siteLang === 'ur' ? 'آپ کا ڈیش بورڈ' : 'Your Dashboard'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                            {siteLang === 'ur' ? 'بیلنس' : 'Wallet Balance'}
-                          </div>
-                          <div className="font-display font-bold text-2xl text-emerald-600 mt-1" suppressHydrationWarning>
-                            Rs. {walletBalance.toLocaleString()}
-                          </div>
-                        </div>
-                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                            {siteLang === 'ur' ? 'کل آرڈر' : 'Total Orders'}
-                          </div>
-                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">0</div>
-                        </div>
-                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                            {siteLang === 'ur' ? 'کل خرچ' : 'Total Spent'}
-                          </div>
-                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">Rs. 0</div>
-                        </div>
-                        <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-500">
-                            {siteLang === 'ur' ? 'مکمل آرڈر' : 'Completed'}
-                          </div>
-                          <div className="font-display font-bold text-2xl text-slate-900 mt-1">0</div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setAddFundsModalOpen(true)}
-                        className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-                      >
-                        <i className="fa-solid fa-circle-plus"></i>
-                        <span>{siteLang === 'ur' ? 'بیلنس شامل کریں' : 'Add Balance'}</span>
-                      </button>
-                      <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-1">
-                        <div className="text-sm font-extrabold text-slate-900">
-                          {siteLang === 'ur' ? 'میرے آرڈر' : 'My Orders'}
-                        </div>
-                        <p className="text-xs font-semibold text-slate-500">
-                          {siteLang === 'ur' ? 'ابھی کوئی آرڈر نہیں ہے۔' : 'No orders yet.'}
-                        </p>
-                      </div>
-                      <div className="bg-white/85 p-4 rounded-2xl border border-white shadow-sm space-y-1">
-                        <div className="text-sm font-extrabold text-slate-900">
-                          {siteLang === 'ur' ? 'بیلنس ہسٹری' : 'Balance History'}
-                        </div>
-                        <p className="text-xs font-semibold text-slate-500">
-                          {siteLang === 'ur' ? 'ابھی کوئی ریکارڈ نہیں ہے۔' : 'No balance history yet.'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : !vipUser ? (
+                {!vipUser ? (
                   /* CUSTOMER AUTHENTICATION CONTAINER — LOGIN FORM ONLY */
                   <div className="mx-auto w-full max-w-md space-y-3">
                     {/* FIRST COLUMN (7 Cols, Order 1 on Mobile & Desktop): 3D Glass Login / Sign Up Form */}
@@ -5699,7 +5627,7 @@ export default function App({
             )}
 
             {/* ==================== SECTION B: ADD FUNDS / PAYMENT PROOF SUBMISSION STUDIO ==================== */}
-            {activeTab === 'profile' && loginPortalSection === 'wallet' && (
+            {activeTab === 'profile' && vipUser && loginPortalSection === 'wallet' && (
               <div className="acrylic-frame rounded-[30px] sm:rounded-[34px] p-2.5 sm:p-4 auth-portal-enter">
                 <div className="plush-pillow plush-login rounded-[24px] sm:rounded-[26px] p-3.5 sm:p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-pink-200/80">
