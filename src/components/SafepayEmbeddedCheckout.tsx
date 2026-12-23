@@ -137,11 +137,40 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
       const session = await createSession('card');
       await loadAtomsScript();
       setPhase('card');
+      setMessage('Loading secure card form…');
       requestAnimationFrame(() => {
         const host = cardHostRef.current;
         if (!host) return;
         host.innerHTML = '';
         const env = session.environment || environment;
+        // Safe diagnostics only: never log the auth token / tracker in full.
+        console.info('[safepay-atoms] mounting card atom', {
+          environment: env,
+          trackerPrefix: String(session.tracker || '').slice(0, 12),
+          authTokenPresent: Boolean(session.authToken),
+          authTokenLength: String(session.authToken || '').length,
+        });
+        let atomReady = false;
+        const onCspViolation = (ev: SecurityPolicyViolationEvent) => {
+          const blocked = String(ev.blockedURI || '');
+          if (!/getsafepay/i.test(blocked) && !/frame/i.test(ev.violatedDirective || '')) return;
+          console.error('[safepay-atoms] CSP blocked Safepay iframe', {
+            directive: ev.violatedDirective,
+            blockedOrigin: (() => { try { return new URL(blocked).origin; } catch { return blocked.slice(0, 80); } })(),
+          });
+          setMessage('Card form was blocked by the website security policy (CSP frame-src). Please contact support.');
+        };
+        document.addEventListener('securitypolicyviolation', onCspViolation);
+        const readyTimer = setTimeout(() => {
+          document.removeEventListener('securitypolicyviolation', onCspViolation);
+          if (!atomReady) {
+            const frame = host.querySelector('iframe') as HTMLIFrameElement | null;
+            let frameOrigin = 'no-iframe';
+            try { if (frame?.src) frameOrigin = new URL(frame.src).origin; } catch { frameOrigin = 'unparseable-src'; }
+            console.error('[safepay-atoms] card atom not ready in 12s', { environment: env, frameOrigin });
+            setMessage(`Card form did not load (atom not ready, iframe: ${frameOrigin}). Please try again or contact support.`);
+          }
+        }, 12000);
         const payer = document.createElement('safepay-payer-auth-atom') as any;
         const closeAuth = () => { payer.style.display = 'none'; };
         Object.assign(payer, {
@@ -156,11 +185,30 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         payer.style.display = 'none';
         payer.style.width = '100%'; payer.style.minHeight = '420px';
         const el = document.createElement('safepay-card-atom') as any;
+        // Atoms 0.3.11: string config may be kebab-case attributes
+        // (environment / auth-token / tracker) OR camelCase properties;
+        // callbacks/objects must be properties. We set properties before
+        // appending so connectedCallback initialises with full config.
+        // authToken is the short-lived passport TBT from
+        // /client/passport/v1/token (example name: CLIENT_SECRET) — no
+        // separate client secret is required, and the merchant secret
+        // key must never be sent to the browser.
         Object.assign(el, {
           environment: env, authToken: session.authToken, tracker: session.tracker,
           validationEvent: 'submit',
           inputStyle: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: '16px', color: '#111827' },
-          onError: (e: any) => setMessage(e?.message || 'Please check your card details and try again.'),
+          onReady: () => {
+            atomReady = true;
+            clearTimeout(readyTimer);
+            document.removeEventListener('securitypolicyviolation', onCspViolation);
+            console.info('[safepay-atoms] card atom ready', { environment: env });
+            setMessage('');
+          },
+          onError: (e: any) => {
+            const detail = [e?.code, e?.message || e?.error].filter(Boolean).join(': ');
+            console.error('[safepay-atoms] card atom error', { code: e?.code, message: e?.message || e?.error });
+            setMessage(detail ? `Card form error (${detail}). Please try again.` : 'Please check your card details and try again.');
+          },
           onDiscountApplied: (data: any) => { if (data?.discountBody) payer.discountBody = data.discountBody; },
           onProceedToAuthentication: (data: any) => {
             payer.deviceDataCollectionJWT = data?.accessToken;
@@ -169,7 +217,11 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
             setMessage('Please complete bank verification below.');
           },
         });
-        el.style.display = 'block'; el.style.width = '100%'; el.style.minHeight = '48px';
+        // Atoms internal root/wrapper/iframe are height:100%, so the host
+        // needs an explicit height (package example uses a 2.6rem frame);
+        // min-height alone can collapse the secure iframe to a grey strip.
+        host.style.height = '56px';
+        el.style.display = 'block'; el.style.width = '100%'; el.style.height = '56px'; el.style.minHeight = '56px';
         host.appendChild(el);
         host.appendChild(payer);
       });
