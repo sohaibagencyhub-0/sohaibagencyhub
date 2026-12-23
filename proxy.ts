@@ -284,15 +284,19 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
     "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
     "img-src 'self' data: blob: https: https://*.imagekit.io",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.workers.dev https://api.wa.link https://*.imagekit.io https://upload.imagekit.io https://api.emailjs.io https://api.emailjs.com https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.workers.dev https://api.wa.link https://*.imagekit.io https://upload.imagekit.io https://api.emailjs.io https://api.emailjs.com https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com https://*.cardinalcommerce.com https://*.cybersource.com",
     // Safepay Atoms renders its secure card / payer-auth fields in iframes
     // served from Safepay "drops" (sandbox: sandbox.api.getsafepay.com,
     // production: getsafepay.com). Without frame-src, default-src 'self'
     // blocks those iframes and the atom shows only a blank grey wrapper.
-    "frame-src 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com",
+    // Payer-auth enrollment additionally loads Cardinal/Cybersource device
+    // data collection and the issuer ACS 3DS challenge (arbitrary bank
+    // domains) in nested iframes/forms, so frame-src/form-action must
+    // allow https: or enrollment stalls at PAYER_AUTH_ENROLLMENT.
+    "frame-src 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com https://*.cardinalcommerce.com https://*.cybersource.com https:",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com",
+    "form-action 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com https://*.cardinalcommerce.com https://*.cybersource.com https:",
   ].join('; ');
 
   response.headers.set('Content-Security-Policy', cspHeader);
