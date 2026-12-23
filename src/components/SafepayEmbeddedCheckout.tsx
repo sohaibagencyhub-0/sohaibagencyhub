@@ -97,7 +97,10 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
       body: JSON.stringify({ amount: numericAmount, userId, intent }),
     });
     const d = await r.json();
-    if (!d?.success) throw new Error(d?.error || 'Could not start payment.');
+    if (!d?.success)
+      throw new Error(
+        `${d?.error || 'Could not start payment.'}${d?.code ? ` (${d.code}${d?.upstreamMessage ? `: ${d.upstreamMessage}` : ''})` : ''}`
+      );
     setTracker(d.tracker);
     setAuthToken(d.authToken);
     if (d.environment) setEnvironment(d.environment);
