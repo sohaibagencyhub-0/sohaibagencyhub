@@ -292,7 +292,7 @@ export function proxy(request: NextRequest) {
     "frame-src 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://sandbox.api.getsafepay.com https://api.getsafepay.com https://getsafepay.com",
   ].join('; ');
 
   response.headers.set('Content-Security-Policy', cspHeader);
