@@ -109,13 +109,20 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
 
   const loadAtomsScript = () =>
     new Promise<void>((resolve, reject) => {
-      const existing = document.querySelector('script[data-safepay-atoms]');
-      if (existing) return resolve();
+      if (window.customElements?.get('safepay-card-atom')) return resolve();
+      document.querySelector('script[data-safepay-atoms]')?.remove();
       const script = document.createElement('script');
-      script.src = 'https://unpkg.com/@sfpy/atoms@latest/dist/index.js';
+      script.src = 'https://cdn.jsdelivr.net/npm/@sfpy/atoms@0.3.11/dist/components/index.global.js';
       script.async = true;
       script.dataset.safepayAtoms = 'true';
-      script.onload = () => resolve();
+      script.onload = () => {
+        // Wait until the web components are actually registered.
+        const t = setTimeout(() => reject(new Error('Could not load card form.')), 10000);
+        Promise.all([
+          window.customElements.whenDefined('safepay-card-atom'),
+          window.customElements.whenDefined('safepay-payer-auth-atom'),
+        ]).then(() => { clearTimeout(t); resolve(); }).catch(() => reject(new Error('Could not load card form.')));
+      };
       script.onerror = () => reject(new Error('Could not load card form.'));
       document.head.appendChild(script);
     });
@@ -134,11 +141,37 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         const host = cardHostRef.current;
         if (!host) return;
         host.innerHTML = '';
-        const el = document.createElement('safepay-card-atom');
-        el.setAttribute('environment', session.environment || environment);
-        el.setAttribute('auth-token', session.authToken);
-        el.setAttribute('tracker', session.tracker);
+        const env = session.environment || environment;
+        const payer = document.createElement('safepay-payer-auth-atom') as any;
+        const closeAuth = () => { payer.style.display = 'none'; };
+        Object.assign(payer, {
+          environment: env, tracker: session.tracker, authToken: session.authToken,
+          authorizationOptions: { do_capture: true, do_card_on_file: false },
+          onPayerAuthenticationSuccess: () => { closeAuth(); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationFrictionless: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
+          onPayerAuthenticationFailure: () => { closeAuth(); setPhase('card'); setMessage('Bank verification failed. Please try again.'); },
+          onPayerAuthenticationUnavailable: () => { closeAuth(); setMessage('Confirming payment…'); startPolling(session.tracker); },
+          onSafepayError: (e: any) => { closeAuth(); setPhase('card'); setMessage(e?.message || 'Card payment could not be completed. Please try again.'); },
+        });
+        payer.style.display = 'none';
+        payer.style.width = '100%'; payer.style.minHeight = '420px';
+        const el = document.createElement('safepay-card-atom') as any;
+        Object.assign(el, {
+          environment: env, authToken: session.authToken, tracker: session.tracker,
+          validationEvent: 'submit',
+          inputStyle: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: '16px', color: '#111827' },
+          onError: (e: any) => setMessage(e?.message || 'Please check your card details and try again.'),
+          onDiscountApplied: (data: any) => { if (data?.discountBody) payer.discountBody = data.discountBody; },
+          onProceedToAuthentication: (data: any) => {
+            payer.deviceDataCollectionJWT = data?.accessToken;
+            payer.deviceDataCollectionURL = data?.deviceDataCollectionURL;
+            payer.style.display = 'block';
+            setMessage('Please complete bank verification below.');
+          },
+        });
+        el.style.display = 'block'; el.style.width = '100%'; el.style.minHeight = '48px';
         host.appendChild(el);
+        host.appendChild(payer);
       });
     } catch (e) {
       setPhase('error');
@@ -148,12 +181,13 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
 
   const submitCard = () => {
     const el = cardHostRef.current?.querySelector('safepay-card-atom') as
-      | (HTMLElement & { submit?: () => void })
+      | (HTMLElement & { submit?: () => void; fetchValidity?: () => Promise<boolean> })
       | null;
     if (el?.submit) {
-      el.submit();
-      setMessage('Processing card payment. Please complete any bank verification shown.');
-      if (tracker) startPolling(tracker);
+      const doSubmit = () => { el.submit?.(); setMessage('Processing card payment. Please complete any bank verification shown.'); };
+      const fv = (el as any).fetchValidity;
+      if (typeof fv === 'function') fv.call(el).then((ok: boolean) => ok ? doSubmit() : setMessage('Please check your card details and try again.')).catch(doSubmit);
+      else doSubmit();
     } else {
       setMessage('Card form is still loading. Please wait a moment.');
     }
