@@ -77,7 +77,8 @@ export type SafepayIntent = 'CYBERSOURCE' | 'RAAST';
 export async function createSafepayTracker(
   cfg: SafepayConfig,
   intent: SafepayIntent,
-  amountPkr: number
+  amountPkr: number,
+  user?: string
 ) {
   return safepayFetch(cfg, '/order/payments/v3/', {
     method: 'POST',
@@ -89,6 +90,10 @@ export async function createSafepayTracker(
       entry_mode: 'raw',
       currency: 'PKR',
       amount: Math.round(amountPkr * 100),
+      // Atoms e2e/reference flow creates the tracker WITH a customer
+      // (user: cus_...); payer-auth enrollment stalls at
+      // PAYER_AUTH_ENROLLMENT without one.
+      ...(user ? { user } : {}),
       include_fees: false,
       metadata: {
         source: 'hosted',
@@ -253,4 +258,20 @@ export function safepayErrorSummary(
     upstreamErrors: errors.length ? errors : undefined,
     upstreamBody: rawBody ? redact(rawBody).slice(0, 2000) : undefined,
   };
+}
+
+// Create a (guest) Safepay customer. Verified @sfpy/node-core
+// Customers.Object.create: POST /customers/v1/ with passport TBT Bearer.
+// Returns data.token (cus_...) used as tracker `user` and payer-auth
+// atom `user`.
+export async function createSafepayCustomer(
+  cfg: SafepayConfig,
+  authToken: string,
+  customer: { first_name: string; last_name: string; email: string; phone_number?: string }
+) {
+  return safepayFetch(cfg, '/customers/v1/', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${authToken}` },
+    body: { ...customer, country: 'PK', is_guest: true },
+  });
 }
