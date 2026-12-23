@@ -1,0 +1,137 @@
+// Safepay embedded checkout — server-only helpers.
+// Disabled until SAFEPAY_ENABLED=true AND both keys are set in the server
+// environment (Vercel env vars, never in code or chat):
+//   SAFEPAY_ENABLED=true
+//   SAFEPAY_ENVIRONMENT=sandbox        (or "production" after KYC approval)
+//   SAFEPAY_API_KEY=<public API key>   (sent to Safepay as merchant_api_key)
+//   SAFEPAY_SECRET_KEY=<secret key>    (server only, never sent to browser)
+// Sandbox host: https://sandbox.api.getsafepay.com
+// Production host: https://api.getsafepay.com
+// Docs: Advanced Checkout (cards, intent CYBERSOURCE, entry_mode raw) and
+// Raast overview (intent RAAST, Dynamic QR / Request to Pay).
+
+export interface SafepayConfig {
+  enabled: boolean;
+  environment: 'sandbox' | 'production';
+  host: string;
+  apiKey: string;
+  secretKey: string;
+}
+
+export function getSafepayConfig(): SafepayConfig {
+  const environment =
+    (process.env.SAFEPAY_ENVIRONMENT || 'sandbox').toLowerCase() === 'production'
+      ? 'production'
+      : 'sandbox';
+  const host =
+    process.env.SAFEPAY_HOST ||
+    (environment === 'production'
+      ? 'https://api.getsafepay.com'
+      : 'https://sandbox.api.getsafepay.com');
+  const apiKey = process.env.SAFEPAY_API_KEY || '';
+  const secretKey = process.env.SAFEPAY_SECRET_KEY || '';
+  const enabled =
+    (process.env.SAFEPAY_ENABLED || '').toLowerCase() === 'true' &&
+    apiKey.length > 0 &&
+    secretKey.length > 0;
+  return { enabled, environment, host, apiKey, secretKey };
+}
+
+async function safepayFetch(
+  cfg: SafepayConfig,
+  path: string,
+  init: { method: string; headers: Record<string, string>; body?: unknown }
+): Promise<{ status: number; json: any }> {
+  const res = await fetch(`${cfg.host}${path}`, {
+    method: init.method,
+    headers: { 'Content-Type': 'application/json', ...init.headers },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: 'no-store',
+  });
+  let json: any = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  return { status: res.status, json };
+}
+
+export type SafepayIntent = 'CYBERSOURCE' | 'RAAST';
+
+// Create a payment tracker (session) on the server. Amount is PKR major
+// units here and converted to minor units (paisa) for Safepay.
+export async function createSafepayTracker(
+  cfg: SafepayConfig,
+  intent: SafepayIntent,
+  amountPkr: number,
+  userId: string
+) {
+  return safepayFetch(cfg, '/order/payments/v3/', {
+    method: 'POST',
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+    body: {
+      merchant_api_key: cfg.apiKey,
+      intent,
+      mode: 'payment',
+      entry_mode: 'raw',
+      currency: 'PKR',
+      amount: Math.round(amountPkr * 100),
+      metadata: {
+        source: 'sohaibagencyhub.site',
+        order_id: `wallet-${Date.now()}`,
+        user_id: userId,
+      },
+    },
+  });
+}
+
+// Short-lived client token (TBT, ~1 hour) used by Atoms and Raast calls.
+export async function createSafepayPassportToken(cfg: SafepayConfig) {
+  return safepayFetch(cfg, '/client/passport/v1/token', {
+    method: 'POST',
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+    body: {},
+  });
+}
+
+// Initiate a Raast Dynamic QR or Request to Pay on an existing tracker.
+// payerIdentifier is transient: never log it or store it.
+export async function initiateSafepayRaast(
+  cfg: SafepayConfig,
+  tracker: string,
+  authToken: string,
+  kind: 'DYNAMIC_QR' | 'RTP',
+  payer?: { identifierKind: 'IBAN' | 'RAAST_ID'; identifier: string },
+  actionOverride?: boolean
+) {
+  const raast: Record<string, unknown> = { kind, expiry_in_minutes: 15 };
+  if (kind === 'RTP' && payer) {
+    raast.payer = {
+      identifier_kind: payer.identifierKind,
+      identifier: payer.identifier,
+    };
+  }
+  const body: Record<string, unknown> = { payload: { raast } };
+  if (actionOverride) body.action = 'CREATE_RAAST_PAYMENT';
+  return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${authToken}` },
+    body,
+  });
+}
+
+export async function getSafepayTrackerStatus(
+  cfg: SafepayConfig,
+  tracker: string,
+  authToken: string
+) {
+  return safepayFetch(
+    cfg,
+    `/order/payments/v3/${encodeURIComponent(tracker)}/status`,
+    {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${authToken}` },
+    }
+  );
+}
