@@ -188,6 +188,54 @@ export interface SiteFooterConfig {
   showQuickLinks: boolean;
 }
 
+export interface SitePoliciesConfig {
+  termsTitle: string;
+  termsBody: string;
+  refundTitle: string;
+  refundBody: string;
+  lastUpdated: string;
+}
+
+export const DEFAULT_SITE_POLICIES: SitePoliciesConfig = {
+  termsTitle: 'Terms & Conditions',
+  termsBody: [
+    'Welcome to SOHAIB AGENCY HUB (sohaibagencyhub.site), operated from Lahore, Pakistan. By using this website and placing an order, you agree to these Terms & Conditions.',
+    '## Services',
+    'We sell digital services and digital products listed on this website. Product details, package options and prices in Pakistani Rupees (PKR) are shown on each product card before you order. Please check the package details carefully before paying.',
+    '## Orders and delivery',
+    'After your payment is confirmed, your order is delivered through your account on this website, by email, or on WhatsApp, depending on the service. Delivery time can vary by service; if there is a delay, contact us on WhatsApp at +92 306 9120355 or by email at sohaibagencyhubofficial@gmail.com.',
+    '## Payments',
+    'Payments are accepted through the payment methods shown on this website at the time of payment. Please pay the exact amount shown and keep your payment receipt or transaction ID until your order is delivered.',
+    '## Wallet balance',
+    'If you add balance to your wallet on this website, that balance can be used to buy services on this website. Wallet balance is not a bank account and cannot be withdrawn as cash, except where a refund is approved under our Refund Policy.',
+    '## Your responsibilities',
+    'You are responsible for giving correct contact details and correct information for your order. Do not share your account password or one-time codes with anyone. We will never ask for your card PIN, bank password or one-time code.',
+    '## Fair use',
+    'Do not misuse this website, attempt to break its security, or use our services for unlawful purposes. We may refuse or cancel an order that appears fraudulent or unlawful, and refund any payment taken for a cancelled order under our Refund Policy.',
+    '## Changes',
+    'We may update these Terms & Conditions from time to time. The version published on this page at the time of your order applies to that order.',
+    '## Contact',
+    'SOHAIB AGENCY HUB, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
+  ].join('\n\n'),
+  refundTitle: 'Refund Policy',
+  refundBody: [
+    'This Refund Policy applies to orders placed on sohaibagencyhub.site (SOHAIB AGENCY HUB, Lahore, Pakistan).',
+    '## When you can get a refund',
+    'You can request a full refund if: (1) you paid but your order was not delivered; (2) we cannot deliver the service you ordered; (3) the delivered service is faulty or materially different from what was described on the product card and we cannot fix or replace it; or (4) you were charged twice for the same order.',
+    '## Digital products',
+    'Because our products are digital, an order that has been delivered correctly and used cannot normally be refunded for change of mind. This does not affect your right to a refund if the service was not delivered, was faulty, or was not as described.',
+    '## Wallet balance top-ups',
+    'If you added wallet balance by mistake and it has not been spent, contact us within 7 days and we will refund the unused amount to your original payment method. Spent wallet balance follows the order rules above.',
+    '## How to request a refund',
+    'Message us on WhatsApp at +92 306 9120355 or email sohaibagencyhubofficial@gmail.com within 7 days of payment. Please share your order details and payment transaction ID so we can find your payment. Never share your card PIN, bank password or one-time code.',
+    '## Refund timing and method',
+    'We review refund requests within 3 business days. Approved refunds are sent back to the original payment method where possible, or to your wallet balance if you prefer. Bank or wallet processing time after we send the refund is outside our control.',
+    '## Contact',
+    'SOHAIB AGENCY HUB, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
+  ].join('\n\n'),
+  lastUpdated: '23 December 2026'
+};
+
 export interface SiteVisibilityConfig {
   showMarqueeBanner: boolean;
   showStoreWalletBar: boolean;
@@ -457,6 +505,7 @@ export interface SiteSettingsConfig {
   contact: SiteContactConfig;
   socials: SiteSocialsConfig;
   footer: SiteFooterConfig;
+  policies?: SitePoliciesConfig;
   paymentMethods: DepositMethodMeta[];
   categories: StoreCategoryMeta[];
   visibility?: SiteVisibilityConfig;
@@ -531,6 +580,7 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     copyrightTagline: '24/7 Instant Delivery • 100% Full Replacement Warranty',
     showQuickLinks: true
   },
+  policies: DEFAULT_SITE_POLICIES,
   paymentMethods: DEPOSIT_METHODS,
   categories: CATEGORY_META,
   visibility: DEFAULT_SITE_VISIBILITY,
@@ -574,6 +624,10 @@ export function deepMergeSiteConfig(raw: unknown): SiteSettingsConfig {
     footer: {
       ...DEFAULT_SITE_CONFIG.footer,
       ...(obj.footer || {}),
+    },
+    policies: {
+      ...DEFAULT_SITE_POLICIES,
+      ...(obj.policies || {}),
     },
     paymentMethods: Array.isArray(obj.paymentMethods) && obj.paymentMethods.length > 0
       ? obj.paymentMethods
