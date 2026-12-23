@@ -118,7 +118,8 @@ import {
   DEFAULT_PROMO_BANNERS,
   SiteSettingsConfig,
   SITE_CONFIG_STORAGE_KEY,
-  DEFAULT_SITE_CONFIG
+  DEFAULT_SITE_CONFIG,
+  DEFAULT_SITE_POLICIES
 } from '../types/siteConfig';
 
 
@@ -9451,6 +9452,76 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                       })),
                     'Show Footer Quick Links'
                   )}
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white/90 border border-indigo-200 space-y-3">
+                  <div className="text-sm font-extrabold text-slate-900">
+                    Terms &amp; Conditions and Refund Policy Pages
+                  </div>
+                  <div className="text-xs font-semibold text-slate-600">
+                    These texts appear on /terms and /refund-policy. Use a blank line between
+                    paragraphs and start a heading line with ##.
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-900 mb-1">
+                      Terms &amp; Conditions Text
+                    </label>
+                    <textarea
+                      rows={8}
+                      value={siteConfig.policies?.termsBody ?? DEFAULT_SITE_POLICIES.termsBody}
+                      onChange={(e) =>
+                        onUpdateSiteConfig((prev) => ({
+                          ...prev,
+                          policies: {
+                            ...DEFAULT_SITE_POLICIES,
+                            ...(prev.policies || {}),
+                            termsBody: e.target.value
+                          }
+                        }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-medium text-xs text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-900 mb-1">
+                      Refund Policy Text
+                    </label>
+                    <textarea
+                      rows={8}
+                      value={siteConfig.policies?.refundBody ?? DEFAULT_SITE_POLICIES.refundBody}
+                      onChange={(e) =>
+                        onUpdateSiteConfig((prev) => ({
+                          ...prev,
+                          policies: {
+                            ...DEFAULT_SITE_POLICIES,
+                            ...(prev.policies || {}),
+                            refundBody: e.target.value
+                          }
+                        }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-medium text-xs text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-900 mb-1">
+                      Last Updated Date
+                    </label>
+                    <input
+                      type="text"
+                      value={siteConfig.policies?.lastUpdated ?? DEFAULT_SITE_POLICIES.lastUpdated}
+                      onChange={(e) =>
+                        onUpdateSiteConfig((prev) => ({
+                          ...prev,
+                          policies: {
+                            ...DEFAULT_SITE_POLICIES,
+                            ...(prev.policies || {}),
+                            lastUpdated: e.target.value
+                          }
+                        }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-xs sm:text-sm text-slate-900"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-between">

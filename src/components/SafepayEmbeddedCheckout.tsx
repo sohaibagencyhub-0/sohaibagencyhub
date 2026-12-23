@@ -1,0 +1,346 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+
+// Safepay embedded checkout (Cards via Safepay Atoms web component, Raast
+// Dynamic QR / Request to Pay). Renders NOTHING until the server reports
+// Safepay enabled (SAFEPAY_ENABLED + sandbox/production keys in env), so the
+// existing JazzCash / SadaPay / Meezan methods are unchanged until then.
+// The Atoms script is loaded from Safepay's CDN only after a customer opens
+// the card tab on an enabled checkout. Verify the Atoms event flow against
+// the sandbox account before enabling in production.
+
+interface Props {
+  userId: string;
+  onCredited?: (amount: number, newBalance?: number) => void;
+  onPlayPop?: (freq?: number) => void;
+}
+
+type Phase = 'idle' | 'starting' | 'card' | 'raast' | 'polling' | 'done' | 'error';
+
+export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop }: Props) {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [environment, setEnvironment] = useState<string>('sandbox');
+  const [amountInput, setAmountInput] = useState<string>('500');
+  const [tab, setTab] = useState<'card' | 'raast'>('card');
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [message, setMessage] = useState<string>('');
+  const [tracker, setTracker] = useState<string>('');
+  const [authToken, setAuthToken] = useState<string>('');
+  const [qrPayload, setQrPayload] = useState<string>('');
+  const [identifierKind, setIdentifierKind] = useState<'IBAN' | 'RAAST_ID'>('IBAN');
+  const [identifier, setIdentifier] = useState<string>('');
+  const [rtpLocked, setRtpLocked] = useState<boolean>(false);
+  const cardHostRef = useRef<HTMLDivElement | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/safepay/session')
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return;
+        setEnabled(d?.enabled === true);
+        if (d?.environment) setEnvironment(d.environment);
+      })
+      .catch(() => {
+        if (!cancelled) setEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
+
+  if (!enabled) return null;
+
+  const numericAmount = Math.max(0, Number(amountInput.replace(/[^0-9]/g, '')) || 0);
+
+  const startPolling = (trackerToken: string) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    setPhase('polling');
+    let tries = 0;
+    pollRef.current = setInterval(async () => {
+      tries += 1;
+      if (tries > 60) {
+        if (pollRef.current) clearInterval(pollRef.current);
+        setPhase('error');
+        setMessage('Payment is taking long. If money was deducted, contact us on WhatsApp with your transaction details.');
+        return;
+      }
+      try {
+        const r = await fetch(
+          `/api/safepay/status?tracker=${encodeURIComponent(trackerToken)}&userId=${encodeURIComponent(userId)}`
+        );
+        const d = await r.json();
+        if (d?.state === 'TRACKER_ENDED' && d?.credited) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setPhase('done');
+          setMessage('Payment successful. Balance added to your account.');
+          onCredited?.(Number(d.amount || numericAmount), d.newBalance);
+        } else if (['CANCELLED', 'REJECTED', 'FAILED'].includes(d?.raastStatus)) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setRtpLocked(false);
+          setPhase('raast');
+          setMessage('Raast request was not completed. You can try again.');
+        }
+      } catch {
+        // keep polling
+      }
+    }, 5000);
+  };
+
+  const createSession = async (intent: 'card' | 'raast') => {
+    const r = await fetch('/api/safepay/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: numericAmount, userId, intent }),
+    });
+    const d = await r.json();
+    if (!d?.success) throw new Error(d?.error || 'Could not start payment.');
+    setTracker(d.tracker);
+    setAuthToken(d.authToken);
+    if (d.environment) setEnvironment(d.environment);
+    return d as { tracker: string; authToken: string; environment: string };
+  };
+
+  const loadAtomsScript = () =>
+    new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector('script[data-safepay-atoms]');
+      if (existing) return resolve();
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@sfpy/atoms@latest/dist/index.js';
+      script.async = true;
+      script.dataset.safepayAtoms = 'true';
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Could not load card form.'));
+      document.head.appendChild(script);
+    });
+
+  const startCard = async () => {
+    onPlayPop?.(640);
+    setMessage('');
+    if (!userId) return setMessage('Please log in first so the balance can be added to your account.');
+    if (numericAmount < 50) return setMessage('Minimum amount is Rs. 50.');
+    setPhase('starting');
+    try {
+      const session = await createSession('card');
+      await loadAtomsScript();
+      setPhase('card');
+      requestAnimationFrame(() => {
+        const host = cardHostRef.current;
+        if (!host) return;
+        host.innerHTML = '';
+        const el = document.createElement('safepay-card-atom');
+        el.setAttribute('environment', session.environment || environment);
+        el.setAttribute('auth-token', session.authToken);
+        el.setAttribute('tracker', session.tracker);
+        host.appendChild(el);
+      });
+    } catch (e) {
+      setPhase('error');
+      setMessage(e instanceof Error ? e.message : 'Could not start payment.');
+    }
+  };
+
+  const submitCard = () => {
+    const el = cardHostRef.current?.querySelector('safepay-card-atom') as
+      | (HTMLElement & { submit?: () => void })
+      | null;
+    if (el?.submit) {
+      el.submit();
+      setMessage('Processing card payment. Please complete any bank verification shown.');
+      if (tracker) startPolling(tracker);
+    } else {
+      setMessage('Card form is still loading. Please wait a moment.');
+    }
+  };
+
+  const startRaastQr = async () => {
+    onPlayPop?.(640);
+    setMessage('');
+    if (!userId) return setMessage('Please log in first so the balance can be added to your account.');
+    if (numericAmount < 50) return setMessage('Minimum amount is Rs. 50.');
+    setPhase('starting');
+    try {
+      const session = await createSession('raast');
+      const r = await fetch('/api/safepay/raast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tracker: session.tracker, kind: 'DYNAMIC_QR' }),
+      });
+      const d = await r.json();
+      if (!d?.success) throw new Error(d?.error || 'Could not start Raast payment.');
+      setQrPayload(d.qrPayload || '');
+      setPhase('raast');
+      setMessage('Scan this Raast QR with your banking app, or pay using IBAN / Raast ID below.');
+      startPolling(session.tracker);
+    } catch (e) {
+      setPhase('error');
+      setMessage(e instanceof Error ? e.message : 'Could not start Raast payment.');
+    }
+  };
+
+  const startRtp = async () => {
+    if (!tracker || !identifier.trim()) {
+      setMessage('Please enter your IBAN or Raast ID.');
+      return;
+    }
+    setMessage('');
+    try {
+      const r = await fetch('/api/safepay/raast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tracker,
+          kind: 'RTP',
+          identifierKind,
+          identifier: identifier.trim(),
+          actionOverride: Boolean(qrPayload),
+        }),
+      });
+      const d = await r.json();
+      if (!d?.success) throw new Error(d?.error || 'Could not send Raast request.');
+      setRtpLocked(true);
+      setQrPayload('');
+      setMessage('Request sent. Please approve it in your banking app.');
+      startPolling(tracker);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Could not send Raast request.');
+    }
+  };
+
+  return (
+    <div className="mt-4 p-4 rounded-2xl bg-white/90 border border-indigo-200 space-y-3">
+      <div className="text-sm font-extrabold text-slate-900">
+        Pay by Card or Raast {environment === 'sandbox' ? '(Test Mode)' : ''}
+      </div>
+      <div className="text-xs font-semibold text-slate-600">
+        Pay inside this website. By paying you agree to our{' '}
+        <a href="/terms" className="text-purple-700 hover:underline font-extrabold">Terms &amp; Conditions</a>{' '}
+        and{' '}
+        <a href="/refund-policy" className="text-emerald-700 hover:underline font-extrabold">Refund Policy</a>.
+      </div>
+
+      <label className="block text-xs font-extrabold text-slate-900">
+        Amount (Rs.)
+        <input
+          type="text"
+          inputMode="numeric"
+          value={amountInput}
+          onChange={(e) => setAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
+          disabled={rtpLocked || phase === 'polling'}
+          className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-sm text-slate-900"
+        />
+      </label>
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={rtpLocked}
+          onClick={() => setTab('card')}
+          className={`flex-1 px-4 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer ${tab === 'card' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
+        >
+          Card
+        </button>
+        <button
+          type="button"
+          disabled={rtpLocked}
+          onClick={() => setTab('raast')}
+          className={`flex-1 px-4 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer ${tab === 'raast' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
+        >
+          Raast
+        </button>
+      </div>
+
+      {tab === 'card' && phase !== 'card' && phase !== 'polling' && phase !== 'done' && (
+        <button
+          type="button"
+          onClick={startCard}
+          disabled={phase === 'starting'}
+          className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold text-sm shadow-lg cursor-pointer disabled:opacity-60"
+        >
+          {phase === 'starting' ? 'Starting…' : `Pay Rs. ${numericAmount.toLocaleString()} by Card`}
+        </button>
+      )}
+
+      {tab === 'card' && (phase === 'card' || phase === 'polling') && (
+        <div className="space-y-3">
+          <div ref={cardHostRef} />
+          <button
+            type="button"
+            onClick={submitCard}
+            className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold text-sm shadow-lg cursor-pointer"
+          >
+            Pay Now
+          </button>
+        </div>
+      )}
+
+      {tab === 'raast' && phase !== 'raast' && phase !== 'polling' && phase !== 'done' && (
+        <button
+          type="button"
+          onClick={startRaastQr}
+          disabled={phase === 'starting'}
+          className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-lg cursor-pointer disabled:opacity-60"
+        >
+          {phase === 'starting' ? 'Starting…' : `Pay Rs. ${numericAmount.toLocaleString()} by Raast`}
+        </button>
+      )}
+
+      {tab === 'raast' && (phase === 'raast' || phase === 'polling') && (
+        <div className="space-y-3">
+          {qrPayload && (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-xs font-extrabold text-slate-900 mb-1">Raast QR Code</div>
+              {/* TODO before production: render qrPayload as a QR image with an
+                  approved QR library. The payload must be rendered exactly as
+                  returned by Safepay. Sandbox QR is a mock and cannot be paid. */}
+              <div className="text-[10px] break-all font-mono text-slate-600 select-all">{qrPayload}</div>
+            </div>
+          )}
+          {!rtpLocked && (
+            <div className="space-y-2">
+              <div className="text-xs font-extrabold text-slate-900">Or pay using IBAN / Raast ID</div>
+              <div className="flex gap-2">
+                <select
+                  value={identifierKind}
+                  onChange={(e) => setIdentifierKind(e.target.value as 'IBAN' | 'RAAST_ID')}
+                  className="px-3 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-xs text-slate-900"
+                >
+                  <option value="IBAN">IBAN</option>
+                  <option value="RAAST_ID">Raast ID</option>
+                </select>
+                <input
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={identifierKind === 'IBAN' ? 'PK00XXXX0000000000000000' : 'Your Raast ID'}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-xs text-slate-900"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={startRtp}
+                className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-lg cursor-pointer"
+              >
+                Send Raast Request
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {phase === 'polling' && (
+        <div className="text-xs font-bold text-slate-600">Waiting for payment confirmation…</div>
+      )}
+      {message && (
+        <div className={`text-xs font-bold ${phase === 'done' ? 'text-emerald-700' : 'text-slate-700'}`}>
+          {message}
+        </div>
+      )}
+      {/* authToken is held only for the Atoms element above; never displayed. */}
+      <span className="hidden">{authToken ? 'session-ready' : ''}</span>
+    </div>
+  );
+}
