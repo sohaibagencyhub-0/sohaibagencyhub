@@ -148,23 +148,26 @@ export async function getSafepayTrackerStatus(
   );
 }
 
-// Full tracker read (includes next_actions). The lightweight /status
-// endpoint only reports state; next_actions tells us whether Safepay is
-// waiting for AUTHORIZATION (frictionless 3DS: authorization must be
-// requested explicitly) or CAPTURE (authorized, funds reserved).
+// Full tracker read (includes next_actions). Verified against Safepay
+// docs (Fetch Tracker) and @sfpy/node-core 0.4.0 Reporter.Payments.fetch:
+//   GET /reporter/api/v1/payments/{tracker}
+// (GET /order/payments/v3/{tracker} is POST-only for actions -> 405.)
+// Auth: SDK sends x-sfpy-merchant-secret (authType "secret"); docs curl
+// shows no header. We send the merchant secret, falling back to the
+// passport TBT Bearer if rejected. Response: { ok, data: { token, state,
+// next_actions: { CYBERSOURCE: { kind } }, purchase_totals, ... } }.
 export async function getSafepayTracker(
   cfg: SafepayConfig,
   tracker: string,
   authToken: string
 ) {
-  // Server-side fetch: merchant secret first (fetchPayment is a merchant
-  // read); fall back to the passport TBT if the secret read is rejected.
-  const bySecret = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+  const path = `/reporter/api/v1/payments/${encodeURIComponent(tracker)}`;
+  const bySecret = await safepayFetch(cfg, path, {
     method: 'GET',
     headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
   });
   if (bySecret.status < 400) return bySecret;
-  const byToken = await safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
+  const byToken = await safepayFetch(cfg, path, {
     method: 'GET',
     headers: { Authorization: `Bearer ${authToken}` },
   });
@@ -174,6 +177,11 @@ export async function getSafepayTracker(
 // Request authorization with combined capture. Required after frictionless
 // payer authentication — without this the tracker sits in TRACKER_STARTED
 // forever and polling times out with no credit.
+// Verified (docs Authorization + @sfpy/node-core Order.Tracker.action):
+// POST /order/payments/v3/{tracker} with {"payload":{"authorization":
+// {"do_capture":true}}}; action inferred from next_actions, no root
+// "action" field. Auth: merchant secret header (capture docs) / Bearer
+// TBT — we try secret first, then TBT.
 export async function authorizeSafepayTracker(
   cfg: SafepayConfig,
   tracker: string,
@@ -197,8 +205,9 @@ export async function authorizeSafepayTracker(
   return byToken.status < 400 ? byToken : bySecret;
 }
 
-// Capture an already-authorized payment (empty body + merchant secret,
-// per Safepay capture docs). Success => state TRACKER_ENDED.
+// Capture an already-authorized payment. Verified (docs Capture):
+// POST /order/payments/v3/{tracker}, header X-SFPY-MERCHANT-SECRET,
+// empty JSON body {}. Success => next_actions NOOP, state TRACKER_ENDED.
 export async function captureSafepayTracker(cfg: SafepayConfig, tracker: string) {
   return safepayFetch(cfg, `/order/payments/v3/${encodeURIComponent(tracker)}`, {
     method: 'POST',
