@@ -3,6 +3,7 @@ import {
   getSafepayConfig,
   createSafepayPassportToken,
   initiateSafepayRaast,
+  safepayErrorSummary,
 } from '@/src/lib/safepayServer';
 
 // POST { tracker, kind: 'DYNAMIC_QR' | 'RTP', identifierKind?, identifier?, actionOverride? }
@@ -39,8 +40,10 @@ export async function POST(req: Request) {
     const passportRes = await createSafepayPassportToken(cfg);
     const authToken = passportRes.json?.data;
     if (!authToken || typeof authToken !== 'string') {
+      const diag = safepayErrorSummary('PASSPORT', passportRes);
+      console.error('[safepay] raast passport failed', diag);
       return NextResponse.json(
-        { success: false, error: 'Could not start Raast payment. Please try again.' },
+        { success: false, error: 'Could not start Raast payment. Please try again.', ...diag },
         { status: 502 }
       );
     }
@@ -53,10 +56,17 @@ export async function POST(req: Request) {
       payer,
       body.actionOverride === true
     );
-    const raastPayment = res.json?.data?.tracker?.raast_payment;
+    const raastPayment =
+      res.json?.data?.raast_payment || res.json?.data?.tracker?.raast_payment;
     if (!raastPayment) {
+      const diag = safepayErrorSummary('RAAST', res);
+      console.error('[safepay] raast initiation failed', diag);
       return NextResponse.json(
-        { success: false, error: 'Could not start Raast payment. Please check the details and try again.' },
+        {
+          success: false,
+          error: 'Could not start Raast payment. Please check the details and try again.',
+          ...diag,
+        },
         { status: 502 }
       );
     }
