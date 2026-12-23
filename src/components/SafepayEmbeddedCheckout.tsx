@@ -99,7 +99,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
     const d = await r.json();
     if (!d?.success)
       throw new Error(
-        `${d?.error || 'Could not start payment.'}${d?.code ? ` (${d.code}${d?.upstreamMessage ? `: ${d.upstreamMessage}` : ''})` : ''}`
+        `${d?.error || 'Could not start payment.'}${d?.code ? ` (${d.code}${d?.upstreamMessage ? `: ${d.upstreamMessage}` : ''})` : ''}${d?.upstreamBody ? ` ${String(d.upstreamBody).slice(0, 600)}` : ''}`
       );
     setTracker(d.tracker);
     setAuthToken(d.authToken);
@@ -173,7 +173,10 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         body: JSON.stringify({ tracker: session.tracker, kind: 'DYNAMIC_QR' }),
       });
       const d = await r.json();
-      if (!d?.success) throw new Error(d?.error || 'Could not start Raast payment.');
+      if (!d?.success)
+        throw new Error(
+          `${d?.error || 'Could not start Raast payment.'}${d?.code ? ` (${d.code})` : ''}${d?.upstreamBody ? ` ${String(d.upstreamBody).slice(0, 600)}` : ''}`
+        );
       setQrPayload(d.qrPayload || '');
       setPhase('raast');
       setMessage('Scan this Raast QR with your banking app, or pay using IBAN / Raast ID below.');
@@ -203,7 +206,10 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onPlayPop 
         }),
       });
       const d = await r.json();
-      if (!d?.success) throw new Error(d?.error || 'Could not send Raast request.');
+      if (!d?.success)
+        throw new Error(
+          `${d?.error || 'Could not send Raast request.'}${d?.code ? ` (${d.code})` : ''}${d?.upstreamBody ? ` ${String(d.upstreamBody).slice(0, 600)}` : ''}`
+        );
       setRtpLocked(true);
       setQrPayload('');
       setMessage('Request sent. Please approve it in your banking app.');
