@@ -122,39 +122,7 @@ export async function GET(req: Request) {
     }
 
     if (state !== 'TRACKER_ENDED') {
-      const { data: own } = await supabaseAdmin.from('payment_proofs')
-        .select('id, user_id, status, method').eq('id', `safepay-${tracker}`).maybeSingle();
-      if (own && own.user_id === userId && own.status === 'pending' && own.method === 'Safepay Card') {
-        const full = await getSafepayTracker(cfg, tracker, authToken);
-        const fullTracker = full.json?.data?.tracker || full.json?.data || {};
-        const na = fullTracker.next_actions ?? trackerObj.next_actions ?? null;
-        const naText = typeof na === 'string' ? na : JSON.stringify(na || {});
-        nextAction = /AUTHORIZATION/.test(naText) ? 'AUTHORIZATION'
-          : /CAPTURE/.test(naText) ? 'CAPTURE' : null;
-        if (!nextAction && state === 'TRACKER_AUTHORIZED') nextAction = 'CAPTURE';
-        if (!nextAction && (state === 'TRACKER_ENROLLED' || state === 'TRACKER_AUTHENTICATED')) nextAction = 'AUTHORIZATION';
-        if (nextAction) {
-          const adv = nextAction === 'AUTHORIZATION'
-            ? await authorizeSafepayTracker(cfg, tracker, authToken)
-            : await captureSafepayTracker(cfg, tracker);
-          if (adv.status >= 400) {
-            const diag = safepayErrorSummary(nextAction, adv);
-            advanceError = diag.code;
-            console.error('[safepay] advance failed', diag);
-          } else {
-            // Re-read authoritative state after advancing.
-            res = await getSafepayTrackerStatus(cfg, tracker, authToken);
-            data = res.json?.data || {};
-            trackerObj = data.tracker || data;
-            state = trackerObj.state || state;
-            raastStatus = data.raast_payment?.status || trackerObj.raast_payment?.status || raastStatus;
-          }
-        }
-      }
-    }
-
-    if (state !== 'TRACKER_ENDED') {
-      return NextResponse.json({ success: true, state, raastStatus, nextAction, nextKinds, fetchError, advanceError, credited: false });
+      return NextResponse.json({ success: true, state, raastStatus, nextAction, nextKinds, fetchError, advanceError, needsPayerAuth: Object.values(nextKinds).includes('PAYER_AUTH_ENROLLMENT'), credited: false });
     }
 
     // Final success: verify against the pending ledger row recorded at
