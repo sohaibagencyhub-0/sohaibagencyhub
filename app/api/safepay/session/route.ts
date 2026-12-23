@@ -3,6 +3,7 @@ import {
   getSafepayConfig,
   createSafepayTracker,
   createSafepayPassportToken,
+  createSafepayCustomer,
   safepayErrorSummary,
 } from '@/src/lib/safepayServer';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
@@ -44,7 +45,50 @@ export async function POST(req: Request) {
       );
     }
 
-    const trackerRes = await createSafepayTracker(cfg, intent, amount);
+    // Passport first: needed to create the Safepay customer that the
+    // tracker and payer-auth atom must carry (reference Atoms flow).
+    const passportRes = await createSafepayPassportToken(cfg);
+    const authToken = passportRes.json?.data;
+    if (!authToken || typeof authToken !== 'string') {
+      const diag = safepayErrorSummary('PASSPORT', passportRes);
+      console.error('[safepay] passport token failed', diag);
+      return NextResponse.json(
+        { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
+        { status: 502 }
+      );
+    }
+
+    let safepayUser = '';
+    if (intent === 'CYBERSOURCE') {
+      const { data: profile } = await supabaseAdmin
+        .from('profiles').select('full_name, email, phone').eq('id', userId).maybeSingle();
+      const email = String(profile?.email || (userId.includes('@') ? userId : '')).trim();
+      const fullName = String(profile?.full_name || userId.split('@')[0] || 'Customer').trim();
+      const [firstName, ...rest] = fullName.split(/\s+/);
+      if (!email) {
+        return NextResponse.json(
+          { success: false, error: 'Please add an email to your profile before paying by card.' },
+          { status: 400 }
+        );
+      }
+      const custRes = await createSafepayCustomer(cfg, authToken, {
+        first_name: firstName || 'Customer',
+        last_name: rest.join(' ') || 'Customer',
+        email,
+        ...(profile?.phone ? { phone_number: String(profile.phone) } : {}),
+      });
+      safepayUser = custRes.json?.data?.token || '';
+      if (!safepayUser) {
+        const diag = safepayErrorSummary('CUSTOMER', custRes);
+        console.error('[safepay] customer creation failed', diag);
+        return NextResponse.json(
+          { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
+          { status: 502 }
+        );
+      }
+    }
+
+    const trackerRes = await createSafepayTracker(cfg, intent, amount, safepayUser || undefined);
     const tracker = trackerRes.json?.data?.tracker?.token;
     if (!tracker) {
       const diag = safepayErrorSummary('TRACKER', trackerRes);
@@ -57,17 +101,6 @@ export async function POST(req: Request) {
     if (intent === 'RAAST' && trackerRes.json?.data?.capabilities?.RAAST !== true) {
       return NextResponse.json(
         { success: false, error: 'Raast is not available on this Safepay account yet.' },
-        { status: 502 }
-      );
-    }
-
-    const passportRes = await createSafepayPassportToken(cfg);
-    const authToken = passportRes.json?.data;
-    if (!authToken || typeof authToken !== 'string') {
-      const diag = safepayErrorSummary('PASSPORT', passportRes);
-      console.error('[safepay] passport token failed', diag);
-      return NextResponse.json(
-        { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
         { status: 502 }
       );
     }
@@ -120,6 +153,7 @@ export async function POST(req: Request) {
       environment: cfg.environment,
       tracker,
       authToken,
+      safepayUser,
       amount,
     });
   } catch (err) {
