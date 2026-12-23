@@ -3,6 +3,7 @@ import {
   getSafepayConfig,
   createSafepayTracker,
   createSafepayPassportToken,
+  safepayErrorSummary,
 } from '@/src/lib/safepayServer';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
 
@@ -45,8 +46,10 @@ export async function POST(req: Request) {
     const trackerRes = await createSafepayTracker(cfg, intent, amount, userId);
     const tracker = trackerRes.json?.data?.tracker?.token;
     if (!tracker) {
+      const diag = safepayErrorSummary('TRACKER', trackerRes);
+      console.error('[safepay] tracker creation failed', diag);
       return NextResponse.json(
-        { success: false, error: 'Could not start Safepay payment. Please try again.' },
+        { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
         { status: 502 }
       );
     }
@@ -60,8 +63,10 @@ export async function POST(req: Request) {
     const passportRes = await createSafepayPassportToken(cfg);
     const authToken = passportRes.json?.data;
     if (!authToken || typeof authToken !== 'string') {
+      const diag = safepayErrorSummary('PASSPORT', passportRes);
+      console.error('[safepay] passport token failed', diag);
       return NextResponse.json(
-        { success: false, error: 'Could not start Safepay payment. Please try again.' },
+        { success: false, error: 'Could not start Safepay payment. Please try again.', ...diag },
         { status: 502 }
       );
     }
@@ -74,9 +79,10 @@ export async function POST(req: Request) {
       authToken,
       amount,
     });
-  } catch {
+  } catch (err) {
+    console.error('[safepay] session exception', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json(
-      { success: false, error: 'Could not start Safepay payment. Please try again.' },
+      { success: false, error: 'Could not start Safepay payment. Please try again.', code: 'SAFEPAY_SESSION_EXCEPTION' },
       { status: 500 }
     );
   }
