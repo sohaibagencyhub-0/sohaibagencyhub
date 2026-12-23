@@ -268,6 +268,35 @@ export function safepayErrorSummary(
   };
 }
 
+// Normalize a phone number to the E.164 format Safepay expects for
+// customer creation (docs example: "+923331234567" — WITH the leading +,
+// no spaces/dashes). Sending a missing/invalid phone_number fails customer
+// creation with HTTP 400 ("phone_number not a number"), so callers must
+// require a non-null result before creating a customer.
+// Accepts Pakistani mobiles typed as 0300 1234567, 3001234567,
+// 923001234567, 00923001234567 or +92 300 1234567 (separators and
+// Arabic-Indic digits tolerated), plus other international +<digits>.
+// Returns null for anything else (empty, too short/long, letters, PK
+// landlines) so the checkout can ask the customer for a valid mobile.
+export function normalizeSafepayPhone(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null;
+  const ascii = String(raw).replace(/[٠-٩۰-۹]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+  const compact = ascii.replace(/[\s\-().]/g, '');
+  if (!compact) return null;
+  // Pakistani mobile: country 92 + 10 digits starting with 3.
+  const pk = compact.match(/^(?:\+92|0092|92|0)?(3\d{9})$/);
+  if (pk) return `+92${pk[1]}`;
+  // A +92/0092 number that is not a valid PK mobile is invalid, not a
+  // generic international number (e.g. missing a digit).
+  if (compact.startsWith('+92') || compact.startsWith('0092')) return null;
+  // Any other international number already in +<country><number> form.
+  if (/^\+[1-9]\d{6,14}$/.test(compact)) return compact;
+  return null;
+}
+
 // Create a (guest) Safepay customer. Verified against Safepay docs
 // (Merchant Shoppers / Express Checkout curl) and @sfpy/node-core 0.4.0
 // Customers.Object (basePath "/user" + path "/customers/v1/"):
@@ -285,11 +314,11 @@ export async function createSafepayCustomer(
   cfg: SafepayConfig,
   customer: { first_name: string; last_name: string; email: string; phone_number?: string }
 ) {
-  // Docs expect international format (+923331234567); normalize local PK
-  // numbers (03xx... / 92...) when a phone is present.
-  let phone = (customer.phone_number || '').replace(/[\s-]/g, '');
-  if (/^0\d{10}$/.test(phone)) phone = `+92${phone.slice(1)}`;
-  else if (/^92\d{10}$/.test(phone)) phone = `+${phone}`;
+  // Docs expect E.164 (+923331234567). Only send phone_number when it
+  // normalizes to a valid number — an invalid value makes Safepay reject
+  // the whole customer with 400 "phone_number not a number". (The session
+  // route requires a valid phone up front; this is defence in depth.)
+  const phone = normalizeSafepayPhone(customer.phone_number);
   const { phone_number: _ignored, ...rest } = customer;
   return safepayFetch(cfg, '/user/customers/v1/', {
     method: 'POST',
