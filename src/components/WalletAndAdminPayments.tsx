@@ -794,7 +794,7 @@ export const UserAddFundsExperience: React.FC<UserDepositProps> = ({
                 <i className="fa-solid fa-receipt text-pink-500 mr-1.5"></i>Your Payment Proofs &amp; Balance History ({paymentProofs.length})
               </h4>
               <p className="text-[10px] font-semibold text-slate-600">
-                Admin (`/saqibadmb`) se approve hote hi status &ldquo;Approved&rdquo; ho jata hai aur रकम aapke Wallet Balance mein jama ho jati hai.
+                Hamari team ke approve karte hi status &ldquo;Approved&rdquo; ho jata hai aur रकम aapke Wallet Balance mein jama ho jati hai.
               </p>
             </div>
           </div>

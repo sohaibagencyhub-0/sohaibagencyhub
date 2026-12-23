@@ -9088,8 +9088,8 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                   youtube: {
                     platform: 'youtube',
                     label: 'YouTube Channel',
-                    handle: '@saqibvisuals',
-                    url: 'https://youtube.com/@saqibvisuals',
+                    handle: '@sohaibagencyhub',
+                    url: 'https://www.youtube.com/@sohaibagencyhub',
                     enabled: true,
                     icon: 'fa-brands fa-youtube',
                     colorGrad: 'from-red-500 to-rose-600'
@@ -9106,9 +9106,9 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                   whatsapp_channel: {
                     platform: 'whatsapp_channel',
                     label: 'WhatsApp Channel',
-                    handle: 'Saqib Visuals VIP',
-                    url: 'https://whatsapp.com/channel/saqibvisuals',
-                    enabled: true,
+                    handle: 'SOHAIB AGENCY HUB',
+                    url: '',
+                    enabled: false,
                     icon: 'fa-brands fa-whatsapp',
                     colorGrad: 'from-emerald-500 to-teal-600'
                   },
@@ -9124,8 +9124,8 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                   twitter: {
                     platform: 'twitter',
                     label: 'X (Twitter)',
-                    handle: '@mrsaqib242',
-                    url: 'https://x.com/mrsaqib242',
+                    handle: '@sohaibagencyhub',
+                    url: 'https://x.com/sohaibagencyhub',
                     enabled: true,
                     icon: 'fa-brands fa-x-twitter',
                     colorGrad: 'from-zinc-800 to-black'

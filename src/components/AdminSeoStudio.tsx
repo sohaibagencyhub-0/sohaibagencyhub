@@ -152,7 +152,7 @@ export const AdminSeoStudio: React.FC<AdminSeoStudioProps> = ({
 <meta name="twitter:title" content="${seo.ogTitle || seo.metaTitle}" />
 <meta name="twitter:description" content="${seo.ogDescription || seo.metaDescription}" />
 <meta name="twitter:image" content="${seo.ogImageUrl || siteConfig.banner.portraitUrl}" />
-<meta name="twitter:creator" content="${seo.twitterCreator || '@mrsaqib242'}" />
+<meta name="twitter:creator" content="${seo.twitterCreator || '@sohaibagencyhub'}" />
 
 <!-- Schema.org JSON-LD Structured Data -->
 <script type="application/ld+json">
@@ -663,7 +663,7 @@ ${JSON.stringify(schemaJsonObj, null, 2)}
                     type="text"
                     value={seo.twitterCreator}
                     onChange={(e) => updateSeoField('twitterCreator', e.target.value)}
-                    placeholder="@mrsaqib242"
+                    placeholder="@sohaibagencyhub"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-slate-300 font-mono-code text-xs text-slate-900"
                   />
                 </div>
