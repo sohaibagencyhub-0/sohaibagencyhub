@@ -77,8 +77,8 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'instagram',
     platform: 'instagram',
     label: 'Instagram',
-    handle: '@mrsaqib242',
-    url: 'https://instagram.com/mrsaqib242',
+    handle: '@sohaibagencyhub1',
+    url: 'https://www.instagram.com/sohaibagencyhub1',
     enabled: true,
     icon: 'fa-brands fa-instagram',
     colorGrad: 'from-amber-300 via-pink-500 to-purple-600'
@@ -87,8 +87,8 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'tiktok',
     platform: 'tiktok',
     label: 'TikTok',
-    handle: '@mrsaqib242',
-    url: 'https://tiktok.com/@mrsaqib242',
+    handle: '@sohaibagencyhub1',
+    url: 'https://www.tiktok.com/@sohaibagencyhub1',
     enabled: true,
     icon: 'fa-brands fa-tiktok',
     colorGrad: 'from-slate-900 to-slate-800'
@@ -97,8 +97,8 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'facebook',
     platform: 'facebook',
     label: 'Facebook',
-    handle: 'Muhammad Saqib',
-    url: 'https://facebook.com/mrsaqib242',
+    handle: 'Sohaib Agency Hub',
+    url: 'https://www.facebook.com/sohaibagencyhub',
     enabled: true,
     icon: 'fa-brands fa-facebook-f',
     colorGrad: 'from-blue-600 to-indigo-600'
@@ -107,9 +107,9 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'snapchat',
     platform: 'snapchat',
     label: 'Snapchat',
-    handle: 'mrsaqib242',
-    url: 'https://snapchat.com/add/mrsaqib242',
-    enabled: true,
+    handle: '',
+    url: '',
+    enabled: false,
     icon: 'fa-brands fa-snapchat',
     colorGrad: 'from-amber-400 to-yellow-500'
   },
@@ -117,8 +117,8 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'youtube',
     platform: 'youtube',
     label: 'YouTube',
-    handle: '@saqibvisuals',
-    url: 'https://youtube.com/@saqibvisuals',
+    handle: '@sohaibagencyhub',
+    url: 'https://www.youtube.com/@sohaibagencyhub',
     enabled: true,
     icon: 'fa-brands fa-youtube',
     colorGrad: 'from-red-500 to-rose-600'
@@ -127,9 +127,9 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'telegram',
     platform: 'telegram',
     label: 'Telegram',
-    handle: '@saqibvisuals',
-    url: 'https://t.me/saqibvisuals',
-    enabled: true,
+    handle: '',
+    url: '',
+    enabled: false,
     icon: 'fa-brands fa-telegram',
     colorGrad: 'from-sky-400 to-blue-500'
   },
@@ -137,9 +137,9 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'whatsapp_channel',
     platform: 'whatsapp_channel',
     label: 'WhatsApp Channel',
-    handle: 'Saqib Visuals VIP',
-    url: 'https://whatsapp.com/channel/saqibvisuals',
-    enabled: true,
+    handle: '',
+    url: '',
+    enabled: false,
     icon: 'fa-brands fa-whatsapp',
     colorGrad: 'from-emerald-500 to-teal-600'
   },
@@ -147,8 +147,8 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'github',
     platform: 'github',
     label: 'GitHub',
-    handle: '@mrsaqib242',
-    url: 'https://github.com/mrsaqib242',
+    handle: '',
+    url: '',
     enabled: false,
     icon: 'fa-brands fa-github',
     colorGrad: 'from-slate-800 to-slate-950'
@@ -157,29 +157,69 @@ export const DEFAULT_SOCIAL_PLATFORMS: SocialPlatformItem[] = [
     id: 'twitter',
     platform: 'twitter',
     label: 'X (Twitter)',
-    handle: '@mrsaqib242',
-    url: 'https://x.com/mrsaqib242',
-    enabled: false,
+    handle: '@sohaibagencyhub',
+    url: 'https://x.com/sohaibagencyhub',
+    enabled: true,
     icon: 'fa-brands fa-x-twitter',
     colorGrad: 'from-zinc-800 to-black'
+  },
+  {
+    id: 'pinterest',
+    platform: 'pinterest',
+    label: 'Pinterest',
+    handle: '@sohaibagencyhub',
+    url: 'https://www.pinterest.com/sohaibagencyhub',
+    enabled: true,
+    icon: 'fa-brands fa-pinterest',
+    colorGrad: 'from-red-600 to-rose-700'
   },
   {
     id: 'discord',
     platform: 'discord',
     label: 'Discord Server',
-    handle: 'Saqib Community',
-    url: 'https://discord.gg/saqibvisuals',
+    handle: '',
+    url: '',
     enabled: false,
     icon: 'fa-brands fa-discord',
     colorGrad: 'from-indigo-500 to-purple-600'
   }
 ];
 
+// Correct agency profiles. Saved config from the previous owner still holds
+// legacy handles, so repair those at read time; admin edits to any other
+// value are left untouched.
+const CORRECT_SOCIAL_PROFILES: Record<string, { handle: string; url: string }> = {
+  instagram: { handle: '@sohaibagencyhub1', url: 'https://www.instagram.com/sohaibagencyhub1' },
+  tiktok: { handle: '@sohaibagencyhub1', url: 'https://www.tiktok.com/@sohaibagencyhub1' },
+  facebook: { handle: 'Sohaib Agency Hub', url: 'https://www.facebook.com/sohaibagencyhub' },
+  youtube: { handle: '@sohaibagencyhub', url: 'https://www.youtube.com/@sohaibagencyhub' },
+  twitter: { handle: '@sohaibagencyhub', url: 'https://x.com/sohaibagencyhub' },
+  pinterest: { handle: '@sohaibagencyhub', url: 'https://www.pinterest.com/sohaibagencyhub' },
+};
+const LEGACY_SOCIAL_MARKERS = ['mrsaqib242', 'saqibvisuals'];
+
 export function getActiveSocialPlatforms(socials?: SiteSocialsConfig): SocialPlatformItem[] {
-  if (socials?.platforms && Array.isArray(socials.platforms) && socials.platforms.length > 0) {
-    return socials.platforms;
+  const source =
+    socials?.platforms && Array.isArray(socials.platforms) && socials.platforms.length > 0
+      ? socials.platforms
+      : DEFAULT_SOCIAL_PLATFORMS;
+  const repaired = source.map((item) => {
+    const key = (item.platform || item.id || '').toLowerCase();
+    const isLegacy = LEGACY_SOCIAL_MARKERS.some(
+      (marker) => (item.url || '').toLowerCase().includes(marker) || (item.handle || '').toLowerCase().includes(marker)
+    );
+    if (!isLegacy) return item;
+    const correct = CORRECT_SOCIAL_PROFILES[key];
+    if (correct) return { ...item, handle: correct.handle, url: correct.url };
+    // No valid agency account for this platform yet (incl. WhatsApp Channel,
+    // which is still pending) — hide it instead of linking a wrong profile.
+    return { ...item, enabled: false };
+  });
+  if (!repaired.some((item) => (item.platform || item.id) === 'pinterest')) {
+    const pin = DEFAULT_SOCIAL_PLATFORMS.find((item) => item.id === 'pinterest');
+    if (pin) repaired.push(pin);
   }
-  return DEFAULT_SOCIAL_PLATFORMS;
+  return repaired;
 }
 
 export interface SiteFooterConfig {
@@ -314,7 +354,7 @@ export const DEFAULT_SITE_SEO: SiteSeoConfig = {
   ogDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Muhammad Saqib.',
   ogImageUrl: 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png',
   twitterCard: 'summary_large_image',
-  twitterCreator: '@mrsaqib242',
+  twitterCreator: '@sohaibagencyhub',
   schemaType: 'WebApplication'
 };
 
@@ -565,14 +605,14 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     whatsappWidgetStatus: 'Typically replies in ~2 minutes ⚡'
   },
   socials: {
-    instagramUrl: 'https://instagram.com/',
-    instagramHandle: '@mrsaqib242',
-    tiktokUrl: 'https://tiktok.com/',
-    tiktokHandle: '@mrsaqib242',
-    facebookUrl: 'https://facebook.com/',
-    facebookName: 'Muhammad Saqib',
+    instagramUrl: 'https://www.instagram.com/sohaibagencyhub1',
+    instagramHandle: '@sohaibagencyhub1',
+    tiktokUrl: 'https://www.tiktok.com/@sohaibagencyhub1',
+    tiktokHandle: '@sohaibagencyhub1',
+    facebookUrl: 'https://www.facebook.com/sohaibagencyhub',
+    facebookName: 'Sohaib Agency Hub',
     snapchatUrl: 'https://snapchat.com/',
-    snapchatHandle: 'mrsaqib242',
+    snapchatHandle: '',
     platforms: DEFAULT_SOCIAL_PLATFORMS
   },
   footer: {
