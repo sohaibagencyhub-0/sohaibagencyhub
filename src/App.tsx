@@ -36,6 +36,7 @@ import {
   DEFAULT_PAYMENT_PROOFS,
   UserAddFundsExperience
 } from './components/WalletAndAdminPayments';
+import SafepayEmbeddedCheckout from './components/SafepayEmbeddedCheckout';
 import {
   WebsiteUiThemeMode,
   WebsiteFontMode,
@@ -5938,6 +5939,14 @@ export default function App({
               </span>
             </>
           )}
+          <span>•</span>
+          <a href="/terms" className="text-purple-700 hover:underline font-extrabold">
+            Terms &amp; Conditions
+          </a>
+          <span>•</span>
+          <a href="/refund-policy" className="text-emerald-700 hover:underline font-extrabold">
+            Refund Policy
+          </a>
         </div>
 
         {/* Attribution — Made with S ❤️ A */}
@@ -6493,6 +6502,13 @@ export default function App({
                 depositMethods={siteConfig.paymentMethods}
                 currencyPrefix={siteConfig.storeBars?.currencyPrefix || 'Rs.'}
                 minDepositAmount={siteConfig.storeBars?.minDepositAmount ?? 50}
+              />
+              <SafepayEmbeddedCheckout
+                userId={vipUser?.identifier || ''}
+                onPlayPop={playPopSound}
+                onCredited={(_amount, newBalance) => {
+                  if (typeof newBalance === 'number') setWalletBalance(newBalance);
+                }}
               />
             </div>
           </div>
