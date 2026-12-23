@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
   description: 'Digital & AI Services, CapCut Pro, SMM Store & Web Tools by Sohaib Digital Store.',
   manifest: '/manifest.json',
-  verification: { google: '_ACpwCEbY4J2Cd5F0D6yqG5cK73f8KqemslNgIQsu8s' },
+  verification: { google: ['_ACpwCEbY4J2Cd5F0D6yqG5cK73f8KqemslNgIQsu8s', 'UTmJNkIISDAJwiRzSvnnfQ-Bfx_QxE9HRCRk7tGKQCg'] },
   icons: {
     icon: '/favicon-32x32.png',
     shortcut: '/favicon-16x16.png',
