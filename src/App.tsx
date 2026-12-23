@@ -6434,8 +6434,16 @@ export default function App({
               <SafepayEmbeddedCheckout
                 userId={vipUser?.identifier || ''}
                 onPlayPop={playPopSound}
+                onSessionStarted={() => {
+                  fetch('/api/payments').then((r) => r.json()).then((data) => {
+                    if (data.success && Array.isArray(data.proofs)) setPaymentProofs(data.proofs);
+                  }).catch(() => {});
+                }}
                 onCredited={(_amount, newBalance) => {
                   if (typeof newBalance === 'number') setWalletBalance(newBalance);
+                  fetch('/api/payments').then((r) => r.json()).then((data) => {
+                    if (data.success && Array.isArray(data.proofs)) setPaymentProofs(data.proofs);
+                  }).catch(() => {});
                 }}
               />
             </div>
