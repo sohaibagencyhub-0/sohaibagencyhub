@@ -67,9 +67,60 @@ export async function GET(req: Request) {
 
     // Advance a stuck card payment: after frictionless payer auth Safepay
     // waits for an explicit AUTHORIZATION request; after authorization it
-    // may wait for CAPTURE. Polling alone never moves either state, which
-    // caused the sandbox timeout with no credit. Only advance our own
-    // pending ledger row owned by the requesting user.
+    // may wait for CAPTURE. Polling alone never moves either state.
+    // next_actions shape (docs): { CYBERSOURCE: { kind: "AUTHORIZATION" } }
+    // Loop up to 3 steps per poll so AUTHORIZATION -> CAPTURE -> ENDED can
+    // complete in one poll. Only advance our own pending ledger row.
+    let nextKinds: Record<string, string> = {};
+    let fetchError: string | null = null;
+    if (state !== 'TRACKER_ENDED') {
+      const { data: own } = await supabaseAdmin.from('payment_proofs')
+        .select('id, user_id, status, method').eq('id', `safepay-${tracker}`).maybeSingle();
+      if (own && own.user_id === userId && own.status === 'pending' && own.method === 'Safepay Card') {
+        for (let step = 0; step < 3 && state !== 'TRACKER_ENDED'; step++) {
+          const full = await getSafepayTracker(cfg, tracker, authToken);
+          if (full.status >= 400) {
+            fetchError = safepayErrorSummary('FETCH', full).code;
+            console.error('[safepay] full tracker fetch failed', safepayErrorSummary('FETCH', full));
+            break;
+          }
+          const fullTracker = full.json?.data?.tracker || full.json?.data || {};
+          if (fullTracker.state) state = fullTracker.state;
+          const na = fullTracker.next_actions || {};
+          nextKinds = {};
+          for (const [intent, v] of Object.entries<any>(na)) {
+            if (v && typeof v === 'object' && typeof v.kind === 'string') nextKinds[intent] = v.kind;
+            else if (typeof v === 'string') nextKinds[intent] = v;
+          }
+          const kind = nextKinds.CYBERSOURCE || Object.values(nextKinds)[0] || null;
+          nextAction = kind === 'AUTHORIZATION' || kind === 'CAPTURE' ? kind
+            : state === 'TRACKER_AUTHORIZED' ? 'CAPTURE'
+            : (state === 'TRACKER_ENROLLED' || state === 'TRACKER_AUTHENTICATED') ? 'AUTHORIZATION'
+            : null;
+          if (!nextAction) break;
+          const adv = nextAction === 'AUTHORIZATION'
+            ? await authorizeSafepayTracker(cfg, tracker, authToken)
+            : await captureSafepayTracker(cfg, tracker);
+          if (adv.status >= 400) {
+            const diag = safepayErrorSummary(nextAction, adv);
+            advanceError = `${diag.code}${diag.upstreamMessage ? `: ${diag.upstreamMessage}` : ''}${diag.upstreamErrors?.length ? ` [${diag.upstreamErrors.join('; ')}]` : ''}`;
+            console.error('[safepay] advance failed', diag);
+            break;
+          }
+          advanceError = null;
+          const advTracker = adv.json?.data?.tracker || adv.json?.data || {};
+          if (advTracker.state) state = advTracker.state;
+          res = await getSafepayTrackerStatus(cfg, tracker, authToken);
+          data = res.json?.data || {};
+          trackerObj = data.tracker || data;
+          if (trackerObj.state) state = trackerObj.state;
+          raastStatus = data.raast_payment?.status || trackerObj.raast_payment?.status || raastStatus;
+        }
+      } else {
+        advanceError = 'LEDGER_NOT_PENDING_OR_NOT_OWNER';
+      }
+    }
+
     if (state !== 'TRACKER_ENDED') {
       const { data: own } = await supabaseAdmin.from('payment_proofs')
         .select('id, user_id, status, method').eq('id', `safepay-${tracker}`).maybeSingle();
@@ -103,7 +154,7 @@ export async function GET(req: Request) {
     }
 
     if (state !== 'TRACKER_ENDED') {
-      return NextResponse.json({ success: true, state, raastStatus, nextAction, advanceError, credited: false });
+      return NextResponse.json({ success: true, state, raastStatus, nextAction, nextKinds, fetchError, advanceError, credited: false });
     }
 
     // Final success: verify against the pending ledger row recorded at
