@@ -10,9 +10,16 @@ import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
 
 // GET: is Safepay embedded checkout enabled? (No keys are ever returned.)
-export async function GET() {
+export async function GET(req: Request) {
   const cfg = getSafepayConfig();
-  return NextResponse.json({ success: true, enabled: cfg.enabled, environment: cfg.environment });
+  const userId = sanitizeString(new URL(req.url).searchParams.get('userId') || '').slice(0, 120);
+  let profileEmail = '';
+  if (userId) {
+    const { data: profile } = await supabaseAdmin
+      .from('profiles').select('email').eq('id', userId).maybeSingle();
+    profileEmail = String(profile?.email || (userId.includes('@') ? userId : '')).trim();
+  }
+  return NextResponse.json({ success: true, enabled: cfg.enabled, environment: cfg.environment, profileEmail });
 }
 
 // POST { amount, userId, intent: 'card' | 'raast' }
@@ -31,6 +38,7 @@ export async function POST(req: Request) {
     const amount = Math.floor(Number(body.amount));
     const userId = sanitizeString(body.userId || '').slice(0, 120);
     const intent = body.intent === 'raast' ? 'RAAST' : 'CYBERSOURCE';
+    const providedEmail = sanitizeString(body.email || '').trim().toLowerCase().slice(0, 160);
 
     if (!userId) {
       return NextResponse.json(
@@ -62,14 +70,22 @@ export async function POST(req: Request) {
     if (intent === 'CYBERSOURCE') {
       const { data: profile } = await supabaseAdmin
         .from('profiles').select('full_name, email, phone').eq('id', userId).maybeSingle();
-      const email = String(profile?.email || (userId.includes('@') ? userId : '')).trim();
+      const email = String(providedEmail || profile?.email || (userId.includes('@') ? userId : '')).trim().toLowerCase();
       const fullName = String(profile?.full_name || userId.split('@')[0] || 'Customer').trim();
       const [firstName, ...rest] = fullName.split(/\s+/);
-      if (!email) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json(
-          { success: false, error: 'Please add an email to your profile before paying by card.' },
+          { success: false, error: 'Please enter a valid email address before paying by card.', code: 'EMAIL_REQUIRED' },
           { status: 400 }
         );
+      }
+      // Save the email the customer typed at checkout to their profile so
+      // they are never blocked again. Best effort: payment still proceeds
+      // with the provided email even if the profile row cannot update.
+      if (providedEmail && providedEmail !== String(profile?.email || '').trim().toLowerCase()) {
+        const { error: emailSaveError } = await supabaseAdmin
+          .from('profiles').update({ email: providedEmail, updated_at: new Date().toISOString() }).eq('id', userId);
+        if (emailSaveError) console.error('[safepay] profile email save failed', emailSaveError.message);
       }
       const custRes = await createSafepayCustomer(cfg, authToken, {
         first_name: firstName || 'Customer',
