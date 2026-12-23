@@ -137,7 +137,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
     onSessionStarted?.();
     setAuthToken(d.authToken);
     if (d.environment) setEnvironment(d.environment);
-    return d as { tracker: string; authToken: string; environment: string };
+    return d as { tracker: string; authToken: string; environment: string; safepayUser?: string };
   };
 
   const loadAtomsScript = () =>
@@ -207,7 +207,7 @@ export default function SafepayEmbeddedCheckout({ userId, onCredited, onSessionS
         const payer = document.createElement('safepay-payer-auth-atom') as any;
         const closeAuth = () => { payer.style.display = 'none'; };
         Object.assign(payer, {
-          environment: env, tracker: session.tracker, authToken: session.authToken, user: '',
+          environment: env, tracker: session.tracker, authToken: session.authToken, user: session.safepayUser || '',
           authorizationOptions: { do_capture: true, do_card_on_file: false },
           onPayerAuthenticationSuccess: () => { closeAuth(); setDiag('payer-auth=SUCCESS'); setMessage('Bank verification complete. Confirming payment…'); startPolling(session.tracker); },
           onPayerAuthenticationFrictionless: () => { closeAuth(); setDiag('payer-auth=FRICTIONLESS'); setMessage('Confirming payment…'); startPolling(session.tracker); },
