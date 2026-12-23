@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = 'https://sohaibagencyhub.site';
-  const paths = ['', '/about', '/contact', '/faqs', '/siminfo', '/login'];
+  const paths = ['', '/about', '/contact', '/faqs', '/siminfo', '/login', '/terms', '/refund-policy'];
   return paths.map((p) => ({
     url: base + (p || '/'),
     lastModified: new Date(),
