@@ -92,6 +92,16 @@ export async function POST(req: Request) {
         user_note: `Safepay embedded checkout (${cfg.environment}) - awaiting payment, do not approve manually`,
         created_at: new Date().toISOString(),
       });
+    if (!ledgerError && intent === 'CYBERSOURCE') {
+      // A new card attempt supersedes earlier unpaid card attempts by the
+      // same user, so stale pending rows do not pile up in history/admin.
+      // Raast rows are NOT superseded: an earlier QR may still be paid.
+      await supabaseAdmin.from('payment_proofs')
+        .update({ status: 'rejected', reviewed_at: new Date().toISOString(),
+          user_note: `Safepay embedded checkout (${cfg.environment}) - superseded by a new card attempt` })
+        .eq('user_id', userId).eq('method', 'Safepay Card').eq('status', 'pending')
+        .neq('id', `safepay-${tracker}`);
+    }
     if (ledgerError) {
       console.error('[safepay] pending ledger insert failed', ledgerError.message);
       return NextResponse.json(
