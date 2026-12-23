@@ -249,8 +249,16 @@ export function safepayErrorSummary(
   const errors = Array.isArray(statusObj?.errors)
     ? statusObj.errors.map((e: any) => redact(String(e?.message || e?.code || e))).slice(0, 5)
     : [];
+  // Never echo raw HTML (e.g. a dashboard/SPA page returned with 200 by a
+  // wrong path) to logs or the browser: collapse it to a short marker.
+  const rawText = res.text || '';
+  const isHtml = res.json == null && /<\s*(?:!doctype|html|head|body|div|script)\b/i.test(rawText);
   const rawBody =
-    res.json != null ? JSON.stringify(res.json) : (res.text || '');
+    res.json != null
+      ? JSON.stringify(res.json)
+      : isHtml
+        ? '[non-JSON HTML response omitted]'
+        : rawText;
   return {
     code: `SAFEPAY_${stage}_${res.status}`,
     upstreamStatus: res.status,
@@ -260,18 +268,37 @@ export function safepayErrorSummary(
   };
 }
 
-// Create a (guest) Safepay customer. Verified @sfpy/node-core
-// Customers.Object.create: POST /customers/v1/ with passport TBT Bearer.
-// Returns data.token (cus_...) used as tracker `user` and payer-auth
-// atom `user`.
+// Create a (guest) Safepay customer. Verified against Safepay docs
+// (Merchant Shoppers / Express Checkout curl) and @sfpy/node-core 0.4.0
+// Customers.Object (basePath "/user" + path "/customers/v1/"):
+//   POST {sandbox: https://sandbox.api.getsafepay.com |
+//         production: https://api.getsafepay.com}/user/customers/v1/
+//   Auth: X-SFPY-MERCHANT-SECRET header (authType "secret"), NOT the
+//   passport TBT Bearer. Body fields are sent directly (the SDK docs'
+//   { payload: {...} } wrapper is not part of the wire format; the curl
+//   example posts the fields at top level).
+//   Response: data.token (cus_...) used as tracker `user` and payer-auth
+//   atom `user`.
+// NOTE: POST /customers/v1/ (missing /user) returns the dashboard HTML
+// with HTTP 200 and no token — that was the SAFEPAY_CUSTOMER_200 failure.
 export async function createSafepayCustomer(
   cfg: SafepayConfig,
-  authToken: string,
   customer: { first_name: string; last_name: string; email: string; phone_number?: string }
 ) {
-  return safepayFetch(cfg, '/customers/v1/', {
+  // Docs expect international format (+923331234567); normalize local PK
+  // numbers (03xx... / 92...) when a phone is present.
+  let phone = (customer.phone_number || '').replace(/[\s-]/g, '');
+  if (/^0\d{10}$/.test(phone)) phone = `+92${phone.slice(1)}`;
+  else if (/^92\d{10}$/.test(phone)) phone = `+${phone}`;
+  const { phone_number: _ignored, ...rest } = customer;
+  return safepayFetch(cfg, '/user/customers/v1/', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${authToken}` },
-    body: { ...customer, country: 'PK', is_guest: true },
+    headers: { 'X-SFPY-MERCHANT-SECRET': cfg.secretKey },
+    body: {
+      ...rest,
+      ...(phone ? { phone_number: phone } : {}),
+      country: 'PK',
+      is_guest: true,
+    },
   });
 }
