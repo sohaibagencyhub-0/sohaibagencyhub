@@ -44,7 +44,7 @@ jobs:
                   versionCode 1
                   versionName '1.0.0'
               }
-              signingConfigs { release { storeFile file('../release.keystore'); storePassword 'sohaibshop'; keyAlias 'shop'; keyPassword 'sohaibshop' } }
+              signingConfigs { release { storeFile file('../release.keystore'); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias 'shop'; keyPassword System.getenv('KEYSTORE_PASSWORD') } }
               buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
               compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
@@ -113,7 +113,7 @@ jobs:
           PY
           mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
           cp public/icons/icon-512.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          keytool -genkeypair -v -keystore android-app/release.keystore -alias shop -keyalg RSA -keysize 2048 -validity 10000 -storepass sohaibshop -keypass sohaibshop -dname "CN=Sohaib Agency Hub, O=Sohaib Agency Hub, C=PK"
+          KS_PASS=$(openssl rand -hex 24); echo "::add-mask::$KS_PASS"; echo "KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"; keytool -genkeypair -v -keystore android-app/release.keystore -alias shop -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Sohaib Agency Hub, O=Sohaib Agency Hub, C=PK"
       - name: Commit install button fix
         run: |
           git config user.name "sohaibagencyhub-0"
