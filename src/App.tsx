@@ -1337,8 +1337,8 @@ export default function App({
         faqs: `FAQs & Help Desk — ${fullBrandTitle}`,
         login: `Login — ${fullBrandTitle}`,
         profile: `Profile — ${fullBrandTitle}`,
-        siminfo: `SIM Info & Telecommunication Records — ${fullBrandTitle}`,
-        sah-panel-7392: `${fullBrandTitle} — Admin Security Vault`
+        siminfo: `Web Tools & AI Launcher Hub — ${fullBrandTitle}`,
+        'sah-panel-7392': `${fullBrandTitle} — Admin Security Vault`
       };
       if (titles[tab]) document.title = titles[tab];
     } catch {}
