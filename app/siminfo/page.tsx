@@ -15,15 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const brand = siteConfig.footer?.brandName || fullBrand;
 
   return {
-    title: `SIM Info & Telecommunication Records Lookup | ${brand}`,
+    title: `Web Tools & AI Launcher Hub | ${brand}`,
     description:
-      `Franchise SIM ownership search, NADRA family tree verification, and telecommunication network lookup tools by ${brandOwner}.`,
+      `Instant online tools and AI studio launcher by ${fullBrand}: AI workspaces, design tools and creator utilities in one tap.`,
     alternates: {
       canonical,
     },
     openGraph: {
-      title: `SIM Info & Telecommunication Records — ${brand}`,
-      description: `Official SIM Database & franchise network lookup service.`,
+      title: `Web Tools & AI Launcher Hub — ${brand}`,
+      description: `Launch official AI workspaces, design tools and creator utilities directly with one tap.`,
       url: canonical,
       siteName: brand,
       images: [
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: portrait,
           width: 1200,
           height: 630,
-          alt: `SIM Info Records — ${brand}`,
+          alt: `Web Tools & AI Launcher Hub — ${brand}`,
         },
       ],
       type: 'website',

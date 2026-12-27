@@ -1527,7 +1527,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono-code font-extrabold">
                   <FaShieldHalved className="w-3 h-3 text-emerald-400" />
-                  <span>ADMIN SETTINGS STUDIO • /saqibadmb</span>
+                  <span>ADMIN SETTINGS STUDIO • /sah-panel-7392</span>
                 </div>
                 <h2 className="text-lg sm:text-2xl font-extrabold text-white mt-0.5 tracking-tight">
                   {siteConfig.banner.mainTitle} — Step-by-Step Settings

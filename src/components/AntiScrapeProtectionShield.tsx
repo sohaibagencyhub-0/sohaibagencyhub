@@ -7,13 +7,13 @@ export function AntiScrapeProtectionShield() {
   const pathname = usePathname();
   const [warningToast, setWarningToast] = useState<string | null>(null);
 
-  // Admin route bypass: Do not restrict inside /sohaibadmin or admin sessions
+  // Admin route bypass: Do not restrict inside /sah-panel-7392 or admin sessions
   const isAdminRoute =
-    pathname?.startsWith('/sohaibadmin') ||
+    pathname?.startsWith('/sah-panel-7392') ||
     (typeof window !== 'undefined' &&
       (window.location.hash.includes('admin') ||
-        window.location.hash.includes('saqibadmb') ||
-        window.location.pathname.includes('sohaibadmin')));
+        window.location.hash.includes('sah-panel-7392') ||
+        window.location.pathname.includes('sah-panel-7392')));
 
   useEffect(() => {
     if (isAdminRoute) return;

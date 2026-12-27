@@ -75,7 +75,7 @@ export interface StoreService {
   orbGrad: string;
   iconType: IconType;
   customIconUrl?: string;
-  /** Product card top image (actual logo). Admin-editable in /sohaibadmin. */
+  /** Product card top image (actual logo). Admin-editable in /sah-panel-7392. */
   imageUrl?: string;
   directToolUrl?: string;
   inputLabel: string;
@@ -175,7 +175,7 @@ export const NO_PRODUCT_IMAGE = '__none__';
 /**
  * Seeded actual-logo image for every current product (self-hosted in
  * public/product-logos). Admin can replace/remove each one from
- * /sohaibadmin → Store Products → Edit → Step 3 → Product Image.
+ * /sah-panel-7392 → Store Products → Edit → Step 3 → Product Image.
  */
 export const DEFAULT_PRODUCT_IMAGE_URLS: Record<string, string> = {
   'capcut-pro': '/product-logos/capcut-pro.svg',

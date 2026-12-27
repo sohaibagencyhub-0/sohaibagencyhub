@@ -24,7 +24,7 @@ import { SiWhatsapp } from 'react-icons/si';
 import { StoreCategoryMeta, CategoryId } from '../data/defaultCatalog';
 import { WebsiteUiThemeMode, STORE_THEMES_CATALOG } from './AstroNeumorphicDeck';
 
-export type DrawerTabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'saqibadmb';
+export type DrawerTabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'sah-panel-7392';
 
 interface MobileStepByStepDrawerProps {
   isOpen: boolean;

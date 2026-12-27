@@ -117,7 +117,7 @@ export async function POST(req: Request) {
       console.warn('Failed to insert order admin notification:', notifErr);
     }
 
-    try { await sendPushToRole('admin', 'Naya Order!', serviceTitle + ' - ' + packageTier + ' - Rs ' + price, '/sohaibadmin'); } catch {}
+    try { await sendPushToRole('admin', 'Naya Order!', serviceTitle + ' - ' + packageTier + ' - Rs ' + price, '/sah-panel-7392'); } catch {}
     return NextResponse.json({ success: true, order: data });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Internal Server Error';

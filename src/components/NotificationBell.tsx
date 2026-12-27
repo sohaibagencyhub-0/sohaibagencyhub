@@ -13,7 +13,7 @@ function urlBase64ToUint8Array(base64String: string) {
 
 export default function NotificationBell() {
   const pathname = usePathname();
-  const isAdmin = pathname?.includes('sohaibadmin');
+  const isAdmin = pathname?.includes('sah-panel-7392');
   const [state, setState] = useState<'idle' | 'on' | 'busy' | 'denied'>('idle');
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('Sohaib Agency Hub Shop');

@@ -80,7 +80,7 @@ import {
   FaEye
 } from './components/BrandIcons';
 
-type TabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'saqibadmb';
+type TabId = 'store' | 'siminfo' | 'about' | 'faqs' | 'contact' | 'login' | 'profile' | 'sah-panel-7392';
 type PaymentMethod = string;
 
 interface CartItem {
@@ -896,8 +896,8 @@ export default function App({
         const path = window.location.pathname.toLowerCase();
         const hash = window.location.hash.toLowerCase();
         const search = window.location.search.toLowerCase();
-        if (path.includes('saqibadmb') || hash.includes('saqibadmb') || search.includes('saqibadmb') || path.includes('sohaibadmin')) {
-          setActiveTab('saqibadmb');
+        if (path.includes('sah-panel-7392') || hash.includes('sah-panel-7392') || search.includes('sah-panel-7392') || path.includes('sah-panel-7392')) {
+          setActiveTab('sah-panel-7392');
         } else if (path.includes('contact')) {
           setActiveTab('contact');
         } else if (path.includes('login')) {
@@ -1263,11 +1263,11 @@ export default function App({
   const openSecretAdminPortal = () => {
     playPopSound(880);
     try {
-      window.history.pushState({}, '', '/saqibadmb');
+      window.history.pushState({}, '', '/sah-panel-7392');
     } catch {
       // Ignore history errors in restricted iframes
     }
-    setActiveTab('saqibadmb');
+    setActiveTab('sah-panel-7392');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast('🛡️ Admin Command Center Unlocked!');
   };
@@ -1288,8 +1288,8 @@ export default function App({
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
-      if (path.includes('saqibadmb') || hash.includes('saqibadmb') || path.includes('sohaibadmin')) {
-        setActiveTab('saqibadmb');
+      if (path.includes('sah-panel-7392') || hash.includes('sah-panel-7392') || path.includes('sah-panel-7392')) {
+        setActiveTab('sah-panel-7392');
       } else if (path.includes('contact')) {
         setActiveTab('contact');
       } else if (path.includes('profile')) {
@@ -1319,8 +1319,8 @@ export default function App({
     try {
       if (tab === 'store') {
         window.history.pushState({}, '', '/');
-      } else if (tab === 'saqibadmb') {
-        window.history.pushState({}, '', '/sohaibadmin');
+      } else if (tab === 'sah-panel-7392') {
+        window.history.pushState({}, '', '/sah-panel-7392');
       } else {
         window.history.pushState({}, '', '/' + tab);
       }
@@ -1338,7 +1338,7 @@ export default function App({
         login: `Login — ${fullBrandTitle}`,
         profile: `Profile — ${fullBrandTitle}`,
         siminfo: `SIM Info & Telecommunication Records — ${fullBrandTitle}`,
-        saqibadmb: `${fullBrandTitle} — Admin Security Vault`
+        sah-panel-7392: `${fullBrandTitle} — Admin Security Vault`
       };
       if (titles[tab]) document.title = titles[tab];
     } catch {}
@@ -2117,7 +2117,7 @@ export default function App({
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const id = authIdentifier.trim();
-    if (id.toLowerCase() === '/saqibadmb' || id.toLowerCase() === 'saqibadmb') {
+    if (id.toLowerCase() === '/sah-panel-7392' || id.toLowerCase() === 'sah-panel-7392') {
       const pass = authPassword.trim() || window.prompt('Enter Admin Password:') || '';
       if (!pass) return;
       try {
@@ -3144,7 +3144,7 @@ export default function App({
 
           {/* Right: Live Wallet Balance + Cart + Audio + Mobile 3-Line Menu Trigger */}
           <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-            {activeTab === 'saqibadmb' && (
+            {activeTab === 'sah-panel-7392' && (
               <button
                 onClick={exitSecretAdminPortal}
                 title="Exit Secret Admin Mode"
@@ -3219,7 +3219,7 @@ export default function App({
             </button>
 
             {/* SOFT LIGHT RGB BORDER ON/OFF TOGGLE (ADMIN MODE ONLY) */}
-            {activeTab === 'saqibadmb' && (
+            {activeTab === 'sah-panel-7392' && (
               <button
                 type="button"
                 onClick={toggleRgbBorderLight}
@@ -4375,7 +4375,7 @@ export default function App({
                 <span>24/7 LIVE CUSTOMER SUPPORT &amp; SOCIAL HUB</span>
               </div>
               <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
-                Get In Touch With {brandOwnerName}
+                Get In Touch With {fullBrandTitle}
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg mx-auto">
                 Send a support ticket, inquire about custom orders, or connect across our official social channels.
@@ -5672,8 +5672,8 @@ export default function App({
           </div>
         )}
 
-        {/* ==================== VIEW 7: SECRET ADMIN COMMAND CENTER (/saqibadmb ONLY) ==================== */}
-        {activeTab === 'saqibadmb' && (
+        {/* ==================== VIEW 7: SECRET ADMIN COMMAND CENTER (/sah-panel-7392 ONLY) ==================== */}
+        {activeTab === 'sah-panel-7392' && (
           <React.Suspense
             fallback={
               <div className="acrylic-frame rounded-3xl p-12 text-center text-slate-800 font-extrabold flex flex-col items-center justify-center gap-3">
@@ -5898,14 +5898,14 @@ export default function App({
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           title="Scroll Back to Top"
-          className={`fixed ${activeTab === 'saqibadmb' ? 'bottom-20 md:bottom-6' : 'bottom-34 md:bottom-22'} right-3 sm:right-5 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-pink-500 via-purple-600 to-indigo-600 text-white border-2 border-white shadow-xl flex items-center justify-center transition-all duration-300 cursor-pointer opacity-0 translate-y-6 scale-75 pointer-events-none`}
+          className={`fixed ${activeTab === 'sah-panel-7392' ? 'bottom-20 md:bottom-6' : 'bottom-34 md:bottom-22'} right-3 sm:right-5 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-pink-500 via-purple-600 to-indigo-600 text-white border-2 border-white shadow-xl flex items-center justify-center transition-all duration-300 cursor-pointer opacity-0 translate-y-6 scale-75 pointer-events-none`}
         >
           <FaRocket className="w-3.5 h-3.5 sm:w-4 sm:h-4 -rotate-45" />
         </button>
       )}
 
       {/* ==================== FLOATING INTERACTIVE WHATSAPP CHAT POPUP WIDGET ==================== */}
-      {siteVisibility.showFloatingWhatsApp && activeTab !== 'saqibadmb' && (
+      {siteVisibility.showFloatingWhatsApp && activeTab !== 'sah-panel-7392' && (
         <WhatsAppChatWidget
           siteConfig={siteConfig}
           siteLang={siteLang}
@@ -6536,7 +6536,7 @@ export default function App({
                 </div>
               )}
 
-              {activeTab === 'saqibadmb' && previewScreenshotProof.status !== 'approved' && (
+              {activeTab === 'sah-panel-7392' && previewScreenshotProof.status !== 'approved' && (
                 <button
                   type="button"
                   onClick={() => {

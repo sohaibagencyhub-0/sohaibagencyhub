@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
       follow: seo.robotsFollow !== false,
     },
     openGraph: {
-      title: `Contact ${brandOwner} — 24/7 WhatsApp & Live Support`,
+      title: `Contact ${fullBrand} — 24/7 WhatsApp & Live Support`,
       description: `Official direct customer support ticket dispatch and WhatsApp assistance for ${fullBrand}.`,
       url: effectiveCanonical,
       siteName: brand,
