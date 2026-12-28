@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { supabaseAdmin } from '@/src/lib/supabaseAdmin';
 import { DEFAULT_SITE_CONFIG, SiteSettingsConfig, deepMergeSiteConfig } from '@/src/types/siteConfig';
+import { scrubSensitiveText } from '@/src/lib/serverDataLoader';
 import { verifyAdminRequestAsync } from '@/src/lib/serverSecurity';
 
 export const dynamic = 'force-dynamic';
@@ -70,7 +71,7 @@ export async function GET() {
         return NextResponse.json({
           success: true,
           source: 'supabase',
-          config: deepMergeSiteConfig(data.config),
+          config: scrubSensitiveText(deepMergeSiteConfig(data.config)),
         });
       }
     } catch (dbErr) {
@@ -83,7 +84,7 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         source: 'local_disk',
-        config: diskConfig,
+        config: scrubSensitiveText(diskConfig),
       });
     }
 
@@ -91,12 +92,12 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       source: 'default',
-      config: DEFAULT_SITE_CONFIG,
+      config: scrubSensitiveText(DEFAULT_SITE_CONFIG),
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json(
-      { success: true, source: 'fallback', config: DEFAULT_SITE_CONFIG, warning: message },
+      { success: true, source: 'fallback', config: scrubSensitiveText(DEFAULT_SITE_CONFIG), warning: message },
       { status: 200 }
     );
   }
