@@ -114,11 +114,11 @@ export const DEFAULT_SHOWCASE_BANNERS: ShowcaseBannerItem[] = [
     badgeCategoryColor: 'bg-rose-100 text-rose-800',
     subtitleInfo: 'Monetization & Telecom Insights · 4 Min Read · Sohaib Agency VIP Desk',
     title:
-      'Unlock TikTok UK/USA Creator Rewards, Global Ad Agency Accounts & 2026 Franchise Verification',
+      'Unlock TikTok UK/USA Creator Rewards, Global Ad Agency Accounts & 2026 Digital Verification',
     paragraph1:
       'Want to earn in Dollars/Pounds from Pakistan on TikTok? Our Fresh TikTok UK & USA Monetizable Accounts work smoothly without any VPN so you can qualify for the Creator Rewards Program and TikTok Shop. Pair it with our Verified TikTok & Facebook Ad Agency Accounts to run high-converting ads with zero ban risk.',
     paragraph2:
-      'Need urgent telecom or official verification? Alongside our free public SIM tool, our 24/7 VIP Franchise & NADRA Desk provides 100% confidential 2026 Fresh SIM Owner Details, Call History (CDR), Live Location Pinpoint, Family Tree (FRC), and Passport Travel History directly to your WhatsApp within 15–30 minutes.',
+      'Need urgent telecom or official verification? Alongside our free public SIM tool, our 24/7 VIP Digital & AI Tools Desk provides 100% confidential 2026 Fresh SIM Owner Details, Call History (AI), Live Location Pinpoint, Family Tree (FRC), and Passport Travel History directly to your WhatsApp within 15–30 minutes.',
     buttons: [
       {
         label: 'Get TikTok UK/USA Account',
@@ -128,7 +128,7 @@ export const DEFAULT_SHOWCASE_BANNERS: ShowcaseBannerItem[] = [
         variant: 'primary'
       },
       {
-        label: 'Order Fresh SIM / CDR Info',
+        label: 'Order Fresh SIM / AI Info',
         icon: 'fa-solid fa-satellite-dish',
         actionType: 'service',
         targetValue: 'sim-owner-details',
@@ -152,8 +152,8 @@ export const DEFAULT_SHOWCASE_BANNERS: ShowcaseBannerItem[] = [
       {
         id: 'p2',
         icon: 'fa-solid fa-satellite-dish',
-        title: '2026 Franchise & NADRA',
-        sub: 'Live SIM • CDR • FRC • Passport',
+        title: '2026 Digital & AI Tools',
+        sub: 'Live SIM • AI • FRC • Passport',
         tag: '15 MIN PDF',
         grad: 'from-emerald-500 to-teal-600'
       }
@@ -278,7 +278,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
                   1. Select Your Package
                 </h3>
                 <p className="text-xs font-medium text-slate-700 leading-relaxed">
-                  Browse our 31+ services (ChatGPT Plus, Gemini 18M, CapCut Pro, TikTok Likes, or SIM/NADRA Info), pick your package tier, and click <strong>Buy Now</strong>.
+                  Browse our 31+ services (ChatGPT Plus, Gemini 18M, CapCut Pro, TikTok Likes, or AI Tools), pick your package tier, and click <strong>Buy Now</strong>.
                 </p>
               </div>
               <div className="pt-2 border-t border-rose-900/10 flex items-center gap-1.5 text-[11px] font-extrabold text-rose-700">
@@ -308,7 +308,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
                   2. Pay via EasyPaisa / JazzCash
                 </h3>
                 <p className="text-xs font-medium text-slate-700 leading-relaxed">
-                  Your order opens directly in <strong>{brandOwner}&apos;s WhatsApp ({primaryWaNumber || '+92 306 9120355'})</strong>. Send payment via EasyPaisa, JazzCash, SadaPay, Bank, or USDT.
+                  Your order opens directly in <strong>{brandOwner}&apos;s WhatsApp ({primaryWaNumber || '+92 306 9120355'})</strong>. Send payment via EasyPaisa, JazzCash, SadaPay, Bank, or Editing.
                 </p>
               </div>
               <div className="pt-2 border-t border-blue-900/10 flex items-center gap-1.5 text-[11px] font-extrabold text-blue-700">
@@ -415,7 +415,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({
             <div className="bg-white/80 p-3 rounded-2xl border border-white text-center space-y-1 shadow-sm">
               <i className="fa-solid fa-user-shield text-blue-600 text-lg"></i>
               <div className="text-xs font-extrabold text-slate-900">100% Privacy</div>
-              <div className="text-[10px] font-semibold text-slate-600">Confidential SIM &amp; CDR reports</div>
+              <div className="text-[10px] font-semibold text-slate-600">Confidential orders</div>
             </div>
             <div className="bg-white/80 p-3 rounded-2xl border border-white text-center space-y-1 shadow-sm">
               <i className="fa-brands fa-whatsapp text-teal-600 text-lg"></i>
