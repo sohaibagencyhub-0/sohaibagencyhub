@@ -1,91 +1,347 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sohaib Squad — SOHAIB AGENCY HUB</title><meta name="description" content="Meet Sohaib Squad, the 11-member premium team of SOHAIB AGENCY HUB.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Sohaib Squad — Live Office · SOHAIB AGENCY HUB</title>
+<meta name="description" content="Sohaib Squad live pixel office — 11-member team of SOHAIB AGENCY HUB working live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#101d38;background:#f6f4ee}
-.wrap{max-width:1180px;margin:auto;padding:0 20px}
-nav{position:absolute;top:0;left:0;right:0;z-index:5;padding:22px 0}
-.navin{display:flex;justify-content:space-between;align-items:center;color:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#eaf0ff;background:#070d1f;background-image:radial-gradient(900px 500px at 85% -10%,rgba(217,180,91,.25),transparent 60%),radial-gradient(700px 500px at 0% 20%,rgba(46,90,180,.35),transparent 60%)}
+.wrap{max-width:1080px;margin:auto;padding:0 16px}
+nav{padding:20px 0}.navin{display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:800;letter-spacing:.18em;font-size:13px}.logo b{color:#d9b45b}
 .navlink{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600}
-header{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 85% -10%,rgba(217,180,91,.35),transparent 60%),radial-gradient(700px 500px at 0% 110%,rgba(46,90,180,.45),transparent 60%),linear-gradient(140deg,#050d22,#0b1e45 55%,#122c63);color:#fff;padding:130px 0 110px;text-align:center}
-.eyebrow{letter-spacing:.4em;font-size:12px;color:#d9b45b;font-weight:700;text-transform:uppercase}
-h1{font-family:"Playfair Display",serif;font-size:clamp(46px,8vw,88px);margin:18px 0 14px;line-height:1.02}
-h1 em{color:#d9b45b;font-style:italic}
-.sub{opacity:.88;font-size:clamp(16px,2.4vw,20px);max-width:760px;margin:auto;line-height:1.65}
-.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:42px}
-.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:18px;padding:18px 26px;min-width:170px}
-.stat b{display:block;font-size:26px;color:#d9b45b}.stat span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-section{padding:72px 0 10px}
-.sec-head{text-align:center;max-width:720px;margin:0 auto 38px}
-.sec-head .eyebrow{color:#a8832f}
-h2{font-family:"Playfair Display",serif;font-size:clamp(32px,5vw,48px);margin:12px 0 10px}
-.lead{color:#5b6884;line-height:1.7;margin:0}
-.teamcard{background:linear-gradient(180deg,#ffffff,#fdfaf2);border:1px solid #e9dfc4;border-radius:32px;padding:38px;box-shadow:0 30px 70px rgba(11,30,69,.14);position:relative;overflow:hidden}
-.teamcard:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#0b1e45,#d9b45b,#0b1e45)}
-.teamhead{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:end;border-bottom:1px solid #efe6cf;padding-bottom:22px;margin-bottom:28px}
-.teamhead h2{margin:0;font-size:36px}
-.total{text-align:right}.total span{color:#7a869e;font-size:12px;letter-spacing:.14em;text-transform:uppercase}.total b{display:block;font-size:32px;color:#0b1e45}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
-.member{position:relative;background:#fff;border:1px solid #ece5d2;border-radius:24px;padding:28px 20px 22px;text-align:center;box-shadow:0 10px 28px rgba(11,30,69,.07);transition:.25s}
-.member:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(11,30,69,.14);border-color:#d9b45b}
-.rank{position:absolute;top:14px;left:16px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#b08d3e}
-.avatar{width:72px;height:72px;margin:4px auto 0;display:grid;place-items:center;font-weight:800;font-size:22px;box-shadow:0 12px 24px rgba(11,30,69,.22)}
-.avatar.boy{border-radius:20px;background:linear-gradient(140deg,#0b1e45,#2c529e);color:#e9cf8a}
-.avatar.girl{border-radius:50%;background:linear-gradient(140deg,#a8832f,#e3c476);color:#fff}
-.member h3{margin:16px 0 4px;font-size:20px}
-.role{color:#a8832f;font-weight:700;margin:0;font-size:14px}
-.tag{color:#8592ab;font-size:12.5px;margin:6px 0 18px}
-.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#f8f5ec;border-radius:14px;padding:12px 6px;font-size:10px;color:#7a869e;text-transform:uppercase;letter-spacing:.05em}
-.nums b{display:block;color:#101d38;font-size:14px;margin-top:4px}.nums b.cut,.cut{color:#178a4c;font-weight:700}
+header{text-align:center;padding:26px 0 8px}
+.eyebrow{letter-spacing:.4em;font-size:11px;color:#d9b45b;font-weight:700;text-transform:uppercase}
+h1{font-family:"Press Start 2P",monospace;font-size:clamp(22px,5vw,44px);line-height:1.35;margin:16px 0 10px;color:#fff;text-shadow:4px 4px 0 #122c63}
+h1 em{color:#d9b45b;font-style:normal}
+.sub{opacity:.88;max-width:720px;margin:auto;line-height:1.65;font-size:16px}
+.livebar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0 14px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#3d0a12;border:1px solid #ff4d5e;color:#ffb3ba;font-weight:800;font-size:12px;letter-spacing:.15em;padding:8px 16px;border-radius:999px}
+.live i{width:10px;height:10px;border-radius:50%;background:#ff2e44;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+.legend{display:inline-flex;gap:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.office{background:#0b1e45;border:4px solid #d9b45b;border-radius:18px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 3px #050d22}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:8px;background:#1a2c52}
+.ticker{margin:14px 0 0;background:#050d22;border:1px solid rgba(217,180,91,.5);border-radius:12px;padding:13px 18px;text-align:center;font-weight:700;color:#e9cf8a;min-height:48px}
+section{padding:56px 0 8px}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 30px}
+h2{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.4vw,26px);line-height:1.5;margin:12px 0 10px;color:#fff}
+.lead{color:#aebadd;line-height:1.7;margin:0}
+.board{background:linear-gradient(180deg,#0e2350,#0a1a3e);border:2px solid #d9b45b;border-radius:22px;padding:30px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.boardhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;border-bottom:1px solid rgba(217,180,91,.35);padding-bottom:18px;margin-bottom:8px}
+.boardhead h2{margin:0}.total{text-align:right}.total span{color:#93a5cc;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.total b{display:block;font-size:28px;color:#d9b45b}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+th{color:#d9b45b;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+td{color:#dbe5ff}.cut{color:#3ddc84;font-weight:700}
 .chain{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center}
-.chain span{background:#0b1e45;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 18px rgba(11,30,69,.18)}
-.chain span.gold{background:linear-gradient(140deg,#a8832f,#d9b45b)}
-.chain i{color:#b08d3e;font-style:normal;font-weight:800}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
-.box{background:#fff;border:1px solid #ece5d2;border-radius:26px;padding:30px;box-shadow:0 14px 34px rgba(11,30,69,.08)}
-.box .ico{width:52px;height:52px;border-radius:16px;background:linear-gradient(140deg,#0b1e45,#2c529e);color:#e9cf8a;display:grid;place-items:center;font-size:22px;margin-bottom:16px}
-.box h3{margin:0 0 12px;font-size:20px}.box ul{margin:0;padding-left:18px}.box li{margin:10px 0;color:#44536f;line-height:1.55}
-.tablewrap{overflow-x:auto;background:#fff;border:1px solid #ece5d2;border-radius:26px;box-shadow:0 18px 44px rgba(11,30,69,.10)}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{padding:16px 18px;text-align:left;border-bottom:1px solid #f0ead8}
-th{background:#0b1e45;color:#e9cf8a;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
-tr:last-child td{border-bottom:0}tbody tr:hover{background:#fdfaf2}
-.cta{margin:72px 0;background:linear-gradient(140deg,#050d22,#122c63);border-radius:32px;color:#fff;text-align:center;padding:56px 24px;box-shadow:0 30px 70px rgba(11,30,69,.25)}
-.cta h2{color:#fff}.cta p{opacity:.88}
-.btn{display:inline-block;margin:10px 6px 0;background:linear-gradient(140deg,#a8832f,#d9b45b);color:#101d38;font-weight:800;text-decoration:none;padding:15px 30px;border-radius:999px}
+.chain span{background:#122c63;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid rgba(217,180,91,.4)}
+.chain span.gold{background:linear-gradient(140deg,#a8832f,#d9b45b);color:#101d38}
+.chain i{color:#d9b45b;font-style:normal;font-weight:800}
+.cta{margin:56px 0;background:linear-gradient(140deg,#0b1e45,#122c63);border:2px solid #d9b45b;border-radius:26px;text-align:center;padding:44px 22px}
+.cta p{color:#c6d2ea}.btn{display:inline-block;margin:10px 6px 0;background:linear-gradient(140deg,#a8832f,#d9b45b);color:#101d38;font-weight:800;text-decoration:none;padding:15px 30px;border-radius:999px}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
-footer{background:#050d22;color:#c6d2ea;padding:44px 0;text-align:center}
+footer{background:#04091a;color:#93a5cc;padding:36px 0;text-align:center}
 footer a{color:#d9b45b;text-decoration:none;font-weight:700}
-@media(max-width:560px){header{padding:110px 0 80px}.teamcard{padding:22px 16px}.total{text-align:left}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.member{min-width:0;overflow:hidden}.tag{white-space:normal}.nums{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1fr)}.member{padding:22px 10px 16px}.member h3{font-size:17px}.nums b{font-size:12px}section{padding:52px 0 6px}}
+@media(max-width:560px){.board{padding:20px 14px}.total{text-align:left}.office{padding:5px;border-width:3px}}
 </style></head><body>
-<nav><div class="wrap navin"><div class="logo">SOHAIB <b>AGENCY HUB</b></div><a class="navlink" href="#team">Meet the Team</a></div></nav>
-<header><div class="wrap"><div class="eyebrow">Official Team · Est. 2026</div><h1>Meet <em>Sohaib Squad</em></h1>
-<p class="sub">Eleven specialists. One mission — build a premium brand, serve every client with excellence, and grow SOHAIB AGENCY HUB across Pakistan.</p>
-<div class="stats"><div class="stat"><b>11</b><span>Team Members</span></div><div class="stat"><b>Rs. 1,125,000</b><span>Monthly Salary</span></div><div class="stat"><b>7 Days</b><span>Trial · No Cuts</span></div></div></div></header>
+<nav><div class="wrap navin"><div class="logo">SOHAIB <b>AGENCY HUB</b></div><a class="navlink" href="#salary">Salary Board</a></div></nav>
+<header><div class="wrap">
+<div class="eyebrow">Official Team · Live Office</div>
+<h1>SOHAIB <em>SQUAD</em><br>LIVE OFFICE</h1>
+<p class="sub">Our 11-member team at work — live. Manager Muhammad calls an agent, hands over the work, and the agent walks back to their desk and gets it done.</p>
+<div class="livebar">
+<span class="live"><i></i>LIVE</span>
+<span class="legend"><span><span class="dot" style="background:#3ddc84"></span>Free</span><span><span class="dot" style="background:#ff9f2e"></span>Busy / Working</span><span><span class="dot" style="background:#3ea6ff"></span>Called by Manager</span></span>
+</div>
+</div></header>
 
-<section><div class="wrap"><div class="sec-head"><div class="eyebrow">The Squad</div><h2>People Behind the Brand</h2><p class="lead">Every member owns one craft. Monthly salary in rupees — missed work means a cut, great work means a bonus.</p></div>
-<div class="teamcard" id="team"><div class="teamhead"><div><h2>Sohaib Squad</h2><p class="lead">Official team of SOHAIB AGENCY HUB · Trial 27 Dec 2026 – 2 Jan 2027</p></div>
-<div class="total"><span>Total Monthly Salary</span><b>Rs. 1,125,000 / month</b></div></div>
-<div class="grid"><article class="member"><div class="rank">#01</div><div class="avatar boy">M</div><h3>Muhammad</h3><p class="role">Manager</p><p class="tag">Team Captain</p><div class="nums"><span>Salary<b>Rs. 200,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 200,000 / month</b></span></div></article><article class="member"><div class="rank">#02</div><div class="avatar girl">A</div><h3>Amara</h3><p class="role">Strategy</p><p class="tag">Growth Planner</p><div class="nums"><span>Salary<b>Rs. 150,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 150,000 / month</b></span></div></article><article class="member"><div class="rank">#03</div><div class="avatar girl">A</div><h3>Ayesha</h3><p class="role">Writing & Scripts</p><p class="tag">Words That Sell</p><div class="nums"><span>Salary<b>Rs. 150,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 150,000 / month</b></span></div></article><article class="member"><div class="rank">#04</div><div class="avatar girl">JF</div><h3>Jannat Fatima</h3><p class="role">Posting & Captions</p><p class="tag">Daily Presence</p><div class="nums"><span>Salary<b>Rs. 120,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 120,000 / month</b></span></div></article><article class="member"><div class="rank">#05</div><div class="avatar girl">M</div><h3>Maryam</h3><p class="role">Quality Check</p><p class="tag">Zero Mistakes</p><div class="nums"><span>Salary<b>Rs. 100,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 100,000 / month</b></span></div></article><article class="member"><div class="rank">#06</div><div class="avatar girl">H</div><h3>Haniya</h3><p class="role">Finance</p><p class="tag">Money Guardian</p><div class="nums"><span>Salary<b>Rs. 100,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 100,000 / month</b></span></div></article><article class="member"><div class="rank">#07</div><div class="avatar girl">H</div><h3>Hafsa</h3><p class="role">Design</p><p class="tag">Visual Artist</p><div class="nums"><span>Salary<b>Rs. 80,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 80,000 / month</b></span></div></article><article class="member"><div class="rank">#08</div><div class="avatar girl">UH</div><h3>Umm Habiba</h3><p class="role">Digital Tools Sales</p><p class="tag">Client Care</p><div class="nums"><span>Salary<b>Rs. 75,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 75,000 / month</b></span></div></article><article class="member"><div class="rank">#09</div><div class="avatar boy">A</div><h3>Ahmed</h3><p class="role">Research</p><p class="tag">Trend Hunter</p><div class="nums"><span>Salary<b>Rs. 60,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 60,000 / month</b></span></div></article><article class="member"><div class="rank">#10</div><div class="avatar boy">AB</div><h3>Abu Bakr</h3><p class="role">Analytics</p><p class="tag">Numbers Expert</p><div class="nums"><span>Salary<b>Rs. 50,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 50,000 / month</b></span></div></article><article class="member"><div class="rank">#11</div><div class="avatar boy">U</div><h3>Umar</h3><p class="role">Chief Experiment Officer</p><p class="tag">New Ideas</p><div class="nums"><span>Salary<b>Rs. 40,000 / month</b></span><span>Cut<b class="cut">Rs. 0</b></span><span>Left<b>Rs. 40,000 / month</b></span></div></article></div></div></div></section>
+<div class="wrap">
+<div class="office"><canvas id="office" width="980" height="880" aria-label="Live pixel office of Sohaib Squad"></canvas></div>
+<div class="ticker" id="ticker">Muhammad is starting the day…</div>
+</div>
 
-<section><div class="wrap"><div class="sec-head"><div class="eyebrow">How We Work</div><h2>One Chain, Every Day</h2><p class="lead">Research feeds strategy, strategy feeds writing — every member pushes the next until the client wins.</p></div>
-<div class="chain"><span>Research</span><i>→</i><span>Strategy</span><i>→</i><span>Writing</span><i>→</i><span class="gold">Sohaib</span><i>→</i><span>Quality</span><i>→</i><span>Design</span><i>→</i><span>Posting</span><i>→</i><span>Analytics</span><i>→</i><span>Sales</span><i>→</i><span>Finance</span></div></div></section>
-
-<section><div class="wrap"><div class="cols">
-<div class="box"><div class="ico">◎</div><h3>Our Targets</h3><ul><li>Daily reel &amp; posting on all accounts</li><li>Digital &amp; AI tools sales growth</li><li>New clients every week</li><li>Website launch — only when the payment gateway is installed</li></ul></div>
-<div class="box"><div class="ico">⚖</div><h3>Our Rules</h3><ul><li>Missed work means salary cut (after trial)</li><li>Real numbers only — no guesses</li><li>Basic work is rejected</li><li>Nothing posts or sends without Sohaib's approval</li></ul></div>
-<div class="box"><div class="ico">★</div><h3>Our Goals</h3><ul><li>Build a big professional brand</li><li>Best service for every client</li><li>Grow Sohaib Agency Hub across Pakistan</li></ul></div>
-</div></div></section>
-
-<section><div class="wrap"><div class="sec-head"><div class="eyebrow">Transparency</div><h2>Salary Board</h2><p class="lead">Trial period — every member keeps full salary. Cuts begin after 2 January 2027.</p></div>
-<div class="tablewrap"><table><thead><tr><th>#</th><th>Name</th><th>Role</th><th>Monthly Salary</th><th>Cut</th><th>Remaining</th></tr></thead><tbody><tr><td>1</td><td><b>Muhammad</b></td><td>Manager</td><td>Rs. 200,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 200,000 / month</b></td></tr><tr><td>2</td><td><b>Amara</b></td><td>Strategy</td><td>Rs. 150,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 150,000 / month</b></td></tr><tr><td>3</td><td><b>Ayesha</b></td><td>Writing & Scripts</td><td>Rs. 150,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 150,000 / month</b></td></tr><tr><td>4</td><td><b>Jannat Fatima</b></td><td>Posting & Captions</td><td>Rs. 120,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 120,000 / month</b></td></tr><tr><td>5</td><td><b>Maryam</b></td><td>Quality Check</td><td>Rs. 100,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 100,000 / month</b></td></tr><tr><td>6</td><td><b>Haniya</b></td><td>Finance</td><td>Rs. 100,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 100,000 / month</b></td></tr><tr><td>7</td><td><b>Hafsa</b></td><td>Design</td><td>Rs. 80,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 80,000 / month</b></td></tr><tr><td>8</td><td><b>Umm Habiba</b></td><td>Digital Tools Sales</td><td>Rs. 75,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 75,000 / month</b></td></tr><tr><td>9</td><td><b>Ahmed</b></td><td>Research</td><td>Rs. 60,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 60,000 / month</b></td></tr><tr><td>10</td><td><b>Abu Bakr</b></td><td>Analytics</td><td>Rs. 50,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 50,000 / month</b></td></tr><tr><td>11</td><td><b>Umar</b></td><td>Chief Experiment Officer</td><td>Rs. 40,000 / month</td><td class="cut">Rs. 0</td><td><b>Rs. 40,000 / month</b></td></tr></tbody></table></div>
-
-<div class="cta"><div class="eyebrow">Work With Us</div><h2>Your Brand Deserves This Team</h2><p>Websites · Digital Marketing · Design · Video Editing · AI Tools</p>
-<a class="btn" href="https://wa.me/923069120355">WhatsApp +92 306 9120355</a><a class="btn ghost" href="mailto:sohaibagencyhubofficial@gmail.com">sohaibagencyhubofficial@gmail.com</a></div>
+<section><div class="wrap"><div class="sec-head"><div class="eyebrow">How We Work</div><h2>ONE CHAIN, EVERY DAY</h2>
+<p class="lead">Research feeds strategy, strategy feeds writing — every member pushes the next until the client wins.</p></div>
+<div class="chain"><span>Research</span><i>→</i><span>Strategy</span><i>→</i><span>Writing</span><i>→</i><span class="gold">Sohaib</span><i>→</i><span>Quality</span><i>→</i><span>Design</span><i>→</i><span>Posting</span><i>→</i><span>Analytics</span><i>→</i><span>Sales</span><i>→</i><span>Finance</span></div>
 </div></section>
 
-<footer><div class="wrap"><div class="logo">SOHAIB <b>AGENCY HUB</b></div>
-<p>WhatsApp: <a href="https://wa.me/923069120355">+92 306 9120355</a> · Email: <a href="mailto:sohaibagencyhubofficial@gmail.com">sohaibagencyhubofficial@gmail.com</a></p>
-<p style="opacity:.65;font-size:13px">© 2026 SOHAIB AGENCY HUB · Sohaib Squad</p></div></footer>
-</body></html>
+<section id="salary"><div class="wrap"><div class="board">
+<div class="boardhead"><div><h2>SALARY BOARD</h2><p class="lead">Official team of SOHAIB AGENCY HUB · Trial 27 Dec 2026 – 2 Jan 2027 · no cuts in trial</p></div>
+<div class="total"><span>Total Monthly Salary</span><b>Rs. 1,125,000 / month</b></div></div>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Name</th><th>Role</th><th>Monthly Salary</th><th>Cut</th><th>Remaining</th></tr></thead>
+<tbody id="salaryRows"></tbody></table></div>
+</div></div></section>
+
+<div class="wrap"><div class="cta"><h2>WORK WITH SOHAIB SQUAD</h2>
+<p>Websites, design, video, social media ads and digital tools — one team, full growth.</p>
+<a class="btn" href="https://wa.me/923069120355">WhatsApp Us</a><a class="btn ghost" href="https://sohaibagencyhub.site">Visit Our Store</a></div></div>
+<footer>© 2026 <a href="https://sohaibagencyhub.site">SOHAIB AGENCY HUB</a> · Sohaib Squad Live Office</footer>
+
+<script>
+const MEMBERS=[
+ {name:"Muhammad",role:"Manager",salary:200000,girl:false,skin:"#c68863",hair:"#1c1c22",shirt:"#122c63",room:[24,24,300,240],floor:"#2a3f6e",door:"bottom"},
+ {name:"Amara",role:"Strategy",salary:150000,girl:true,skin:"#e0ac8a",hair:"#3a2415",shirt:"#b03a5b",room:[334,24,200,240],floor:"#4a2c44",door:"bottom"},
+ {name:"Ayesha",role:"Writing & Scripts",salary:150000,girl:true,skin:"#d99e73",hair:"#14100c",shirt:"#1f7a6d",room:[544,24,200,240],floor:"#234a44",door:"bottom"},
+ {name:"Jannat Fatima",role:"Posting & Captions",salary:120000,girl:true,skin:"#e8b48f",hair:"#241408",shirt:"#7a3fa0",room:[754,24,166,240],floor:"#3c2a55",door:"bottom"},
+ {name:"Maryam",role:"Quality Check",salary:100000,girl:true,skin:"#d99e73",hair:"#0f0f12",shirt:"#c2571b",room:[24,328,200,240],floor:"#4d3421",door:"top"},
+ {name:"Haniya",role:"Finance",salary:100000,girl:true,skin:"#e0ac8a",hair:"#2c1a0e",shirt:"#205c9e",room:[234,328,200,240],floor:"#223d5e",door:"top"},
+ {name:"Hafsa",role:"Design",salary:80000,girl:true,skin:"#e8b48f",hair:"#3a2415",shirt:"#c2185b",room:[444,328,200,240],floor:"#4d2440",door:"top"},
+ {name:"Umm Habiba",role:"Digital Tools Sales",salary:75000,girl:true,skin:"#c68863",hair:"#14100c",shirt:"#2e7d32",room:[654,328,266,240],floor:"#24452a",door:"top"},
+ {name:"Ahmed",role:"Research",salary:60000,girl:false,skin:"#b87a52",hair:"#1c1c22",shirt:"#00695c",room:[24,632,220,224],floor:"#1f4038",door:"top"},
+ {name:"Abu Bakr",role:"Analytics",salary:50000,girl:false,skin:"#c68863",hair:"#0f0f12",shirt:"#283593",room:[254,632,220,224],floor:"#262e5e",door:"top"},
+ {name:"Umar",role:"Chief Experiment Officer",salary:40000,girl:false,skin:"#d99e73",hair:"#241408",shirt:"#ad1457",room:[484,632,220,224],floor:"#47233a",door:"top"}
+];
+const LOUNGE=[714,632,206,224];
+document.getElementById("salaryRows").innerHTML=MEMBERS.map((m,i)=>
+ `<tr><td>${i+1}</td><td><b>${m.name}</b></td><td>${m.role}</td><td>Rs. ${m.salary.toLocaleString()} / month</td><td class="cut">Rs. 0</td><td><b>Rs. ${m.salary.toLocaleString()} / month</b></td></tr>`).join("");
+
+const cv=document.getElementById("office"),ctx=cv.getContext("2d");
+const ticker=document.getElementById("ticker");
+const CORR1=296,CORR2=600,RIGHTX=940;
+function doorOf(m){const[x,y,w,h]=m.room;return m.door==="bottom"?{x:x+w/2,y:y+h,cy:CORR1}:{x:x+w/2,y:y,cy:(y>600?CORR2:CORR1)};}
+MEMBERS.forEach(m=>{
+ const[x,y,w,h]=m.room;
+ m.desk={x:x+w/2,y:y+64};
+ m.home={x:x+w/2,y:y+118};
+ m.x=m.home.x;m.y=m.home.y;m.path=[];m.state="work";m.status="busy";
+ m.phase=Math.random()*6.28;m.face=1;m.bubble=null;m.paper=false;
+});
+const mgr=MEMBERS[0];
+const mgrFront={x:mgr.room[0]+mgr.room[2]/2,y:mgr.room[1]+176};
+
+function pathToManager(m){
+ const d=doorOf(m),md=doorOf(mgr),pts=[];
+ pts.push({x:d.x,y:m.y});
+ pts.push({x:d.x,y:d.y+(m.door==="bottom"?26:-26)});
+ if(d.cy!==CORR1){pts.push({x:RIGHTX,y:d.cy});pts.push({x:RIGHTX,y:CORR1});}
+ pts.push({x:md.x,y:CORR1});
+ pts.push({x:md.x,y:md.y+0});
+ pts.push({x:mgrFront.x,y:mgrFront.y});
+ return pts;
+}
+function pathHome(m){
+ const d=doorOf(m),md=doorOf(mgr),pts=[];
+ pts.push({x:md.x,y:md.y+26});
+ if(d.cy!==CORR1){pts.push({x:RIGHTX,y:CORR1});pts.push({x:RIGHTX,y:d.cy});}
+ pts.push({x:d.x,y:d.cy});
+ pts.push({x:d.x,y:d.y+(m.door==="bottom"?-30:34)});
+ pts.push({x:m.home.x,y:m.home.y});
+ return pts;
+}
+function walk(m,pts,done){m.path=pts.slice();m.onArrive=done;m.state="walk";}
+
+// ---- workflow loop ----
+let order=[],oi=0,stage="wait",stageT=0,current=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+order=shuffle(MEMBERS.slice(1).slice());
+function say(t){ticker.textContent=t;}
+function nextCycle(now){
+ if(oi>=order.length){order=shuffle(MEMBERS.slice(1).slice());oi=0;}
+ current=order[oi++];
+ if(current.state!=="work"){stage="wait";stageT=now+600;return;}
+ current.status="called";current.bubble="📞";mgr.bubble="📞 "+current.name+"!";
+ say("📞 Muhammad is calling "+current.name+" ("+current.role+")…");
+ stage="ring";stageT=now+1600;
+}
+function stepWorkflow(now){
+ if(stage==="wait"&&now>=stageT)nextCycle(now);
+ else if(stage==="ring"&&now>=stageT){
+   mgr.bubble=null;current.bubble="✔ Coming!";
+   say(current.name+" picked up the call and is going to Muhammad's room…");
+   stage="go";stageT=now+900;
+ }
+ else if(stage==="go"&&now>=stageT){
+   current.bubble=null;
+   walk(current,pathToManager(current),()=>{
+     current.bubble="📄";mgr.bubble="📄 Your work";
+     say("Muhammad hands the work to "+current.name+".");
+     stage="handover";stageT=performance.now()+1700;
+   });
+   stage="walking";
+ }
+ else if(stage==="handover"&&now>=stageT){
+   mgr.bubble=null;current.bubble=null;current.paper=true;
+   say(current.name+" takes the work back to the desk…");
+   walk(current,pathHome(current),()=>{
+     current.paper=false;current.status="busy";current.state="work";
+     say(current.name+" is now working on it at the computer. 💻");
+     stage="wait";stageT=performance.now()+2600;
+   });
+   stage="walking";
+ }
+}
+// ---- free wander to lounge ----
+let wanderT=performance.now()+6000;
+function stepWander(now){
+ if(now<wanderT)return;
+ wanderT=now+8000+Math.random()*6000;
+ const idle=MEMBERS.slice(1).filter(m=>m.state==="work"&&m!==current);
+ if(!idle.length)return;
+ const m=idle[Math.floor(Math.random()*idle.length)];
+ const d=doorOf(m);
+ const lx=LOUNGE[0]+60+Math.random()*80,ly=LOUNGE[1]+120+Math.random()*50;
+ const pts=[{x:d.x,y:m.y},{x:d.x,y:d.cy}];
+ if(d.cy!==CORR2){pts.push({x:RIGHTX,y:d.cy},{x:RIGHTX,y:CORR2});}
+ pts.push({x:LOUNGE[0]+LOUNGE[2]/2,y:CORR2},{x:LOUNGE[0]+LOUNGE[2]/2,y:LOUNGE[1]+40},{x:lx,y:ly});
+ m.status="free";m.bubble="☕";
+ walk(m,pts,()=>{m.state="lounge";m.loungeUntil=performance.now()+3500;m.bubble="☕ Free";});
+}
+function stepLounge(now){
+ MEMBERS.forEach(m=>{
+  if(m.state==="lounge"&&now>=m.loungeUntil){
+    m.bubble=null;
+    const d=doorOf(m),pts=[{x:LOUNGE[0]+LOUNGE[2]/2,y:LOUNGE[1]+40},{x:LOUNGE[0]+LOUNGE[2]/2,y:CORR2}];
+    if(d.cy!==CORR2)pts.push({x:RIGHTX,y:CORR2},{x:RIGHTX,y:d.cy});
+    pts.push({x:d.x,y:d.cy},{x:d.x,y:d.y+(m.door==="bottom"?-30:34)},{x:m.home.x,y:m.home.y});
+    walk(m,pts,()=>{m.state="work";m.status="busy";});
+  }
+ });
+}
+// ---- movement ----
+let last=performance.now();
+function stepMove(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ MEMBERS.forEach(m=>{
+  if(m.state!=="walk"||!m.path.length)return;
+  const t=m.path[0],dx=t.x-m.x,dy=t.y-m.y,dist=Math.hypot(dx,dy),sp=165*dt;
+  if(dist<sp){m.x=t.x;m.y=t.y;m.path.shift();
+    if(!m.path.length&&m.onArrive){const f=m.onArrive;m.onArrive=null;f();}}
+  else{m.x+=dx/dist*sp;m.y+=dy/dist*sp;if(Math.abs(dx)>2)m.face=dx>0?1:-1;}
+  m.phase+=dt*11;
+ });
+}
+// ---- drawing ----
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function drawRoom(x,y,w,h,floor,label,doorSide){
+ // floor tiles
+ for(let ty=y;ty<y+h;ty+=26)for(let tx=x;tx<x+w;tx+=26){
+   rect(tx,ty,Math.min(26,x+w-tx),Math.min(26,y+h-ty),((tx+ty)/26)%2<1?floor:shade(floor,14));
+ }
+ // rug
+ rect(x+w/2-52,y+h-78,104,52,"rgba(217,180,91,.20)");
+ ctx.strokeStyle="rgba(217,180,91,.55)";ctx.lineWidth=2;ctx.strokeRect(x+w/2-52,y+h-78,104,52);
+ // walls
+ ctx.strokeStyle="#0a1730";ctx.lineWidth=10;ctx.strokeRect(x,y,w,h);
+ ctx.strokeStyle="#d9b45b";ctx.lineWidth=2;ctx.strokeRect(x-5,y-5,w+10,h+10);
+ // door gap + door
+ const dx=x+w/2-17,dy=doorSide==="bottom"?y+h-5:y-5;
+ rect(dx,dy,34,10,"#8a5a2b");rect(dx+3,dy+2,28,6,"#a9743a");
+ rect(dx+26,dy+3,4,4,"#d9b45b");
+ // room label plate
+ ctx.font="700 11px Inter";const tw=ctx.measureText(label).width+16;
+ rect(x+8,y+8,tw,20,"rgba(5,13,34,.82)");
+ ctx.fillStyle="#e9cf8a";ctx.textAlign="left";ctx.fillText(label,x+16,y+22);
+ // plant
+ const px=x+w-30,py=y+h-34;
+ rect(px+6,py+16,14,12,"#8a5a2b");rect(px,py,26,18,"#2e7d32");rect(px+5,py-8,16,12,"#3da34a");
+}
+function shade(hex,amt){
+ const n=parseInt(hex.slice(1),16);
+ let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+ r=Math.min(255,r);g=Math.min(255,g);b=Math.min(255,b);
+ return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+function drawDesk(m,now){
+ const{x,y}=m.desk;
+ rect(x-46,y-16,92,34,"#6d4520");rect(x-46,y-16,92,6,"#8a5a2b");
+ // monitor
+ rect(x-24,y-44,48,32,"#10131c");rect(x-20,y-40,40,24,"#0e2a4a");
+ for(let i=0;i<4;i++){const wlen=10+((Math.floor(now/300)+i*7)%22);rect(x-17,y-37+i*6,wlen,3,i%2?"#3ddc84":"#3ea6ff");}
+ rect(x-3,y-12,6,6,"#10131c");
+ // keyboard + papers + mug
+ rect(x-20,y+6,40,8,"#22293c");
+ rect(x+28,y-8,14,18,"#f4f1e6");rect(x+30,y-4,10,2,"#9aa7c4");rect(x+30,y+1,10,2,"#9aa7c4");
+ rect(x-40,y-6,9,11,"#d9b45b");
+ // chair
+ rect(m.home.x-15,m.home.y+8,30,10,"#1b2745");rect(m.home.x-15,m.home.y+16,6,12,"#1b2745");rect(m.home.x+9,m.home.y+16,6,12,"#1b2745");
+}
+function drawAgent(m,now){
+ const walking=m.state==="walk";
+ const bob=walking?Math.abs(Math.sin(m.phase))*3:(m.state==="work"?Math.sin(now/280+m.phase)*1.2:0);
+ const x=m.x,y=m.y-bob,f=m.face;
+ // shadow
+ ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(m.x,m.y+26,16,5,0,0,7);ctx.fill();
+ const legSwing=walking?Math.sin(m.phase)*7:0;
+ // legs / dress
+ if(m.girl){
+   rect(x-11,y+2,22,20,m.shirt); // dress
+   rect(x-9+legSwing*.5,y+20,6,9,m.skin);rect(x+3-legSwing*.5,y+20,6,9,m.skin);
+   rect(x-10+legSwing*.5,y+27,8,4,"#222");rect(x+2-legSwing*.5,y+27,8,4,"#222");
+ }else{
+   rect(x-10+legSwing,y+8,8,17,"#232a3d");rect(x+2-legSwing,y+8,8,17,"#232a3d");
+   rect(x-11+legSwing,y+23,9,4,"#111");rect(x+2-legSwing,y+23,9,4,"#111");
+   rect(x-12,y-12,24,22,m.shirt);
+ }
+ // arms
+ const armSwing=walking?Math.sin(m.phase)*5:(m.state==="work"?Math.sin(now/140+m.phase)*2:0);
+ rect(x-16,y-10+armSwing,6,17,m.shirt);rect(x+10,y-10-armSwing,6,17,m.shirt);
+ rect(x-16,y+5+armSwing,6,6,m.skin);rect(x+10,y+5-armSwing,6,6,m.skin);
+ if(m.girl)rect(x-12,y-12,24,16,m.shirt);
+ // head + hair
+ rect(x-10,y-32,20,21,m.skin);
+ rect(x-11,y-36,22,9,m.hair);
+ if(m.girl){rect(x-13,y-34,6,30,m.hair);rect(x+7,y-34,6,30,m.hair);rect(x-11,y-38,22,6,m.hair);}
+ else rect(x-11,y-34,4,12,m.hair),rect(x+7,y-34,4,12,m.hair);
+ // eyes
+ rect(x-6+f*2,y-22,3,4,"#14100c");rect(x+3+f*2,y-22,3,4,"#14100c");
+ rect(x-3+f*2,y-15,6,2,"#8a4b3a");
+ // paper in hand
+ if(m.paper){rect(x+13,y-2,15,19,"#f4f1e6");rect(x+15,y+2,11,2,"#9aa7c4");rect(x+15,y+6,11,2,"#9aa7c4");rect(x+15,y+10,8,2,"#9aa7c4");}
+ // name label + status
+ ctx.font="700 11px Inter";const label=m.name,tw=ctx.measureText(label).width;
+ const lx=x-tw/2-9,ly=y-58;
+ rect(lx,ly,tw+18,17,"rgba(5,13,34,.88)");
+ ctx.strokeStyle="rgba(217,180,91,.7)";ctx.lineWidth=1;ctx.strokeRect(lx,ly,tw+18,17);
+ const sc=m.status==="free"?"#3ddc84":m.status==="called"?"#3ea6ff":"#ff9f2e";
+ ctx.fillStyle=sc;ctx.beginPath();ctx.arc(lx+9,ly+8.5,4,0,7);ctx.fill();
+ ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(label,lx+16,ly+12.5);
+ // speech bubble
+ if(m.bubble){
+   ctx.font="700 12px Inter";const bw=ctx.measureText(m.bubble).width+18;
+   const bx=Math.min(980-bw-6,Math.max(6,x-bw/2)),by=ly-30;
+   rect(bx,by,bw,22,"#ffffff");ctx.strokeStyle="#d9b45b";ctx.strokeRect(bx,by,bw,22);
+   rect(x-4,by+22,8,6,"#ffffff");
+   ctx.fillStyle="#101d38";ctx.fillText(m.bubble,bx+9,by+15);
+ }
+}
+function draw(now){
+ // ground / corridors
+ rect(0,0,980,880,"#16264a");
+ for(let ty=0;ty<880;ty+=26)for(let tx=0;tx<980;tx+=26)
+   if(((tx+ty)/26)%2<1)rect(tx,ty,26,26,"#1a2c52");
+ // corridor carpets
+ rect(16,CORR1-20,928,40,"#5e1f2e");rect(16,CORR2-20,928,40,"#5e1f2e");
+ rect(RIGHTX-14,CORR1,28,CORR2-CORR1,"#5e1f2e");
+ ctx.strokeStyle="rgba(217,180,91,.6)";ctx.lineWidth=2;
+ ctx.strokeRect(16,CORR1-20,928,40);ctx.strokeRect(16,CORR2-20,928,40);
+ // outer walls
+ ctx.strokeStyle="#0a1730";ctx.lineWidth=14;ctx.strokeRect(7,7,966,866);
+ ctx.strokeStyle="#d9b45b";ctx.lineWidth=3;ctx.strokeRect(14,14,952,852);
+ // rooms
+ MEMBERS.forEach(m=>drawRoom(m.room[0],m.room[1],m.room[2],m.room[3],m.floor,m.name+" · "+m.role,m.door));
+ // manager extras: whiteboard + big plant + sofa
+ rect(mgr.room[0]+18,mgr.room[1]+44,64,44,"#eef2fa");ctx.strokeStyle="#8a5a2b";ctx.lineWidth=4;ctx.strokeRect(mgr.room[0]+18,mgr.room[1]+44,64,44);
+ rect(mgr.room[0]+26,mgr.room[1]+54,44,4,"#122c63");rect(mgr.room[0]+26,mgr.room[1]+64,34,4,"#b03a5b");rect(mgr.room[0]+26,mgr.room[1]+74,40,4,"#1f7a6d");
+ // lounge
+ drawRoom(LOUNGE[0],LOUNGE[1],LOUNGE[2],LOUNGE[3],"#3d3550","Lounge ☕","top");
+ rect(LOUNGE[0]+24,LOUNGE[1]+70,110,36,"#7a3fa0");rect(LOUNGE[0]+24,LOUNGE[1]+58,110,16,"#8e4fb5");
+ rect(LOUNGE[0]+150,LOUNGE[1]+64,26,44,"#cfd8ea");rect(LOUNGE[0]+154,LOUNGE[1]+52,18,16,"#3ea6ff");
+ rect(LOUNGE[0]+40,LOUNGE[1]+130,80,26,"#6d4520");
+ // clock on corridor
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(490,CORR1,15,0,7);ctx.fill();
+ ctx.strokeStyle="#d9b45b";ctx.lineWidth=3;ctx.stroke();
+ const a=now/1000;ctx.strokeStyle="#101d38";ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(490,CORR1);ctx.lineTo(490+Math.cos(a)*9,CORR1+Math.sin(a)*9);ctx.stroke();
+ // desks then agents sorted by y
+ MEMBERS.forEach(m=>drawDesk(m,now));
+ MEMBERS.slice().sort((a,b)=>a.y-b.y).forEach(m=>drawAgent(m,now));
+}
+function frame(now){
+ stepWorkflow(now);stepWander(now);stepLounge(now);stepMove(now);draw(now);
+ requestAnimationFrame(frame);
+}
+stageT=performance.now()+1200;
+requestAnimationFrame(frame);
+</script></body></html>
