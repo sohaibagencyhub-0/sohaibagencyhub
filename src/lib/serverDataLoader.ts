@@ -65,6 +65,9 @@ const SENSITIVE_TEXT_REPLACEMENTS: Array<[RegExp,string]> = [
   [/, CDR, NADRA/gi,''],
   [/, Hostinger, USDT/gi,', Hostinger'],
   [/or Nadra[^<]*/gi,'or other services'],
+  [/or SIM\/NADRA Info/gi,'or AI Tools'],
+  [/Confidential SIM & CDR reports/gi,'Confidential orders'],
+  [/SIM\/NADRA/gi,'AI Tools'],
 ];
 function scrubSensitiveText<T>(value:T):T{
   if(typeof value==='string'){let s=value as string; for(const [re,rep] of SENSITIVE_TEXT_REPLACEMENTS) s=s.replace(re,rep); return s as T;}
