@@ -68,11 +68,17 @@ const SENSITIVE_TEXT_REPLACEMENTS: Array<[RegExp,string]> = [
   [/or SIM\/NADRA Info/gi,'or AI Tools'],
   [/Confidential SIM & CDR reports/gi,'Confidential orders'],
   [/SIM\/NADRA/gi,'AI Tools'],
+  [/نادرا سروسز/g,'دیگر سروسز'],
+  [/Local & Crypto Verification/gi,'Local Verification'],
+  [/SIM info, /gi,''],
 ];
 export function scrubSensitiveText<T>(value:T):T{
   if(typeof value==='string'){let s=value as string; for(const [re,rep] of SENSITIVE_TEXT_REPLACEMENTS) s=s.replace(re,rep); return s as T;}
   if(Array.isArray(value)) return value.map(scrubSensitiveText) as T;
-  if(value && typeof value==='object'){const o:any={}; for(const [k,v] of Object.entries(value as any)) o[k]=scrubSensitiveText(v); return o;}
+  if(value && typeof value==='object'){const o:any={}; for(const [k,v] of Object.entries(value as any)) o[k]=scrubSensitiveText(v);
+    if(Array.isArray(o.categories)) o.categories=o.categories.filter((c:any)=>!['franchise_sim','nadra_records'].includes(c.id)).map((c:any)=>c.id==='creative_crypto'?{...c,label:'Editing & Design',shortLabel:'Creative'}:c);
+    if(o.visibility) o.visibility={...o.visibility,showSimDatabaseTracker:false};
+    return o;}
   return value;
 }
 
