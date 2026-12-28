@@ -53,7 +53,7 @@ export function WhatsAppChatWidget({
       ? (siteConfig?.contact?.whatsappWidgetGreetingUr ||
         'السلام علیکم! 👋 ثاقب ویژولز ہب میں خوش آمدید۔<br/>آج میں کیپ کٹ پرو، اے آئی ٹولز، ٹک ٹاک ایڈز یا نادرا سروسز میں آپ کی کیا مدد کر سکتا ہوں؟')
       : (siteConfig?.contact?.whatsappWidgetGreeting ||
-        'Assalam-o-Alaikum! 👋 Welcome to <b>Sohaib Agency Hub</b>.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or Franchise/NADRA records?');
+        'Assalam-o-Alaikum! 👋 Welcome to <b>Sohaib Agency Hub</b>.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or Franchise/AI Tools records?');
 
   const defaultGreeting = rawGreeting
     .replace(/Saqib Visuals Hub/gi, fullBrand)
@@ -94,7 +94,7 @@ export function WhatsAppChatWidget({
     { label: '⚡ CapCut Pro', text: `Assalam-o-Alaikum ${brandOwner}! Mujhe CapCut Pro subscription chahiye, kya price hai?` },
     { label: '🤖 AI Tools', text: `Assalam-o-Alaikum ${brandOwner}! Mujhe ChatGPT / Claude / Gemini AI suite lena hai.` },
     { label: '📱 TikTok Ads', text: 'Assalam-o-Alaikum! Mujhe TikTok UK Agency Account & Verification chahiye.' },
-    { label: '🪪 NADRA & SIM', text: 'Assalam-o-Alaikum! Mujhe SIM owner / CDR / NADRA record check karwana hai.' },
+    { label: '🪪 AI Tools & SIM', text: 'Assalam-o-Alaikum! Mujhe SIM owner / AI / AI Tools record check karwana hai.' },
     { label: '💳 Add Balance', text: 'Assalam-o-Alaikum! Mujhe apne VIP wallet mein balance top-up karwana hai.' }
   ];
 

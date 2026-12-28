@@ -119,7 +119,7 @@ export const MobileStepByStepDrawer: React.FC<MobileStepByStepDrawerProps> = ({
       step: '02',
       id: 'siminfo' as DrawerTabId,
       title: siteLang === 'ur' ? 'لائیو ویب ٹولز حب' : 'Live Web Tools Hub',
-      sub: siteLang === 'ur' ? `${toolsCount} ٹولز • سم ٹریکر، نادرا، آئی ایم ای آئی` : `${toolsCount} Tools • SIM Tracker, NADRA, IMEI`,
+      sub: siteLang === 'ur' ? `${toolsCount} ٹولز • سم ٹریکر، نادرا، آئی ایم ای آئی` : `${toolsCount} Tools • SIM Tracker, AI Tools, Mobile`,
       icon: FaScrewdriverWrench,
       color: 'from-emerald-500 to-teal-600',
       badge: `${toolsCount} Tools`,

@@ -111,7 +111,7 @@ const MARQUEE_ROW_2: MarqueeItem[] = [
   },
   {
     id: 'm-sim-cdr',
-    label: '2026 SIM Owner & CDR Call History',
+    label: '2026 AI Tools & AI Call History',
     sub: 'Rs. 250 • 15 Min PDF Report',
     icon: 'fa-solid fa-satellite-dish',
     color: 'from-emerald-600 to-teal-700',
@@ -120,7 +120,7 @@ const MARQUEE_ROW_2: MarqueeItem[] = [
   },
   {
     id: 'm-nadra-frc',
-    label: 'NADRA Family Tree (FRC) & CNIC',
+    label: 'AI Tools Family Tree (FRC) & CNIC',
     sub: 'Rs. 500 • Verified Record',
     icon: 'fa-solid fa-id-card',
     color: 'from-indigo-600 to-blue-700',
@@ -138,7 +138,7 @@ const MARQUEE_ROW_2: MarqueeItem[] = [
   },
   {
     id: 'm-usdt',
-    label: 'USDT / BTC P2P & Video Editing',
+    label: 'Editing / BTC P2P & Video Editing',
     sub: 'Instant JazzCash / EasyPaisa',
     icon: 'fa-brands fa-bitcoin',
     color: 'from-amber-500 to-yellow-600',
@@ -249,7 +249,7 @@ const CALCULATOR_PRESETS: CalcPreset[] = [
   },
   {
     id: 'calc-sim-cdr',
-    name: 'Fresh 2026 SIM Owner / Call CDR Report',
+    name: 'Fresh 2026 AI Tools / Call AI Report',
     unitLabel: 'Verified Reports',
     minUnits: 1,
     maxUnits: 20,
@@ -335,7 +335,7 @@ export const MarqueeAndPulseBanner: React.FC<{
               {bars?.chip3Enabled !== false && (
                 <span className="inline-flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-full border border-white shadow-sm">
                   <FaSatelliteDish className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{siteLang === 'ur' ? 'سم اور نادرا ڈیسک:' : (bars?.chip3Label ?? '2026 SIM/NADRA Desk:')}</span>
+                  <span>{siteLang === 'ur' ? 'سم اور نادرا ڈیسک:' : (bars?.chip3Label ?? '2026 AI Tools Desk:')}</span>
                   <strong className="text-emerald-700">{siteLang === 'ur' ? '15 منٹ میں' : (bars?.chip3Value ?? '15 Min PDF')}</strong>
                 </span>
               )}
