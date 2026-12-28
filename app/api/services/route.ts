@@ -5,6 +5,7 @@ import {
   StoreService,
   NO_PRODUCT_IMAGE,
   resolveProductImageUrl,
+  isSensitiveService,
 } from '@/src/data/defaultCatalog';
 import { verifyAdminRequestAsync } from '@/src/lib/serverSecurity';
 
@@ -48,7 +49,7 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         source: 'default',
-        services: DEFAULT_STORE_SERVICES,
+        services: DEFAULT_STORE_SERVICES.filter((s)=>!isSensitiveService(s)),
       });
     }
 
@@ -78,12 +79,12 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       source: 'supabase',
-      services,
+      services: services.filter((s)=>!isSensitiveService(s)),
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json(
-      { success: true, source: 'fallback', services: DEFAULT_STORE_SERVICES, warning: message },
+      { success: true, source: 'fallback', services: DEFAULT_STORE_SERVICES.filter((s)=>!isSensitiveService(s)), warning: message },
       { status: 200 }
     );
   }

@@ -6,7 +6,8 @@ import {
   DEFAULT_WEB_TOOLS,
   StoreService,
   WebToolItem,
-  resolveProductImageUrl
+  resolveProductImageUrl,
+  isSensitiveService
 } from '../data/defaultCatalog';
 import { DEFAULT_SITE_CONFIG, SiteSettingsConfig, deepMergeSiteConfig } from '../types/siteConfig';
 import { DEFAULT_REVIEWS } from '../data/defaultReviews';
@@ -47,6 +48,31 @@ function normalizeTiers(rawTiers: unknown): string[] {
     .filter(Boolean);
 }
 
+
+const SENSITIVE_TEXT_REPLACEMENTS: Array<[RegExp,string]> = [
+  [/Franchise SIM\/CDR\/IMEI Tracking,?\s*/gi,''],
+  [/NADRA FRC\/Passport Records & USDT\//gi,''],
+  [/ALL DIGITAL, AI, SMM & NADRA SERVICES/gi,'ALL DIGITAL, AI & SMM SERVICES'],
+  [/ALL DIGITAL, AI, SMM, FRANCHISE & NADRA SERVICES AVAILABLE/gi,'ALL DIGITAL, AI & SMM SERVICES AVAILABLE'],
+  [/Franchise SIM Records & /gi,''],
+  [/SIM Database Live, NADRA Verification, /gi,''],
+  [/NADRA\/CDR Info, or USDT/gi,'Custom Services'],
+  [/SIM & NADRA/gi,'AI Tools'],
+  [/CDR \u2022 FRC \u2022 LIVE/gi,'PRO \u2022 LIVE'],
+  [/2026 SIM\/NADRA Desk:/gi,'2026 AI Tools Desk:'],
+  [/Call CDR, NADRA FRC, /gi,''],
+  [/BTC \/ USDT,? ?/gi,''],
+  [/, CDR, NADRA/gi,''],
+  [/, Hostinger, USDT/gi,', Hostinger'],
+  [/or Nadra[^<]*/gi,'or other services'],
+];
+function scrubSensitiveText<T>(value:T):T{
+  if(typeof value==='string'){let s=value as string; for(const [re,rep] of SENSITIVE_TEXT_REPLACEMENTS) s=s.replace(re,rep); return s as T;}
+  if(Array.isArray(value)) return value.map(scrubSensitiveText) as T;
+  if(value && typeof value==='object'){const o:any={}; for(const [k,v] of Object.entries(value as any)) o[k]=scrubSensitiveText(v); return o;}
+  return value;
+}
+
 export async function getServerStoreData(): Promise<ServerStoreData> {
   // 1. Fetch Services
   let services = DEFAULT_STORE_SERVICES;
@@ -82,6 +108,8 @@ export async function getServerStoreData(): Promise<ServerStoreData> {
   } catch {
     // Graceful fallback to default
   }
+
+  services = services.filter((s) => !isSensitiveService(s));
 
   // 2. Fetch Web Tools
   let webTools = DEFAULT_WEB_TOOLS;
@@ -168,7 +196,7 @@ export async function getServerStoreData(): Promise<ServerStoreData> {
   return {
     services,
     webTools,
-    siteConfig,
-    reviews,
+    siteConfig: scrubSensitiveText(siteConfig),
+    reviews: scrubSensitiveText(reviews).filter((r:any)=>!/SIM Owner|CDR Report/i.test(r.service||'')),
   };
 }

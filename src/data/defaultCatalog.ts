@@ -145,6 +145,7 @@ export const CATEGORY_META: StoreCategoryMeta[] = [
   },
   {
     id: 'franchise_sim',
+    hidden: true,
     label: 'Franchise & SIM Services',
     shortLabel: 'Franchise & SIM',
     iconClass: 'fa-solid fa-satellite-dish',
@@ -153,6 +154,7 @@ export const CATEGORY_META: StoreCategoryMeta[] = [
   },
   {
     id: 'nadra_records',
+    hidden: true,
     label: 'NADRA & Official Records',
     shortLabel: 'NADRA & Records',
     iconClass: 'fa-solid fa-id-card',
@@ -161,8 +163,8 @@ export const CATEGORY_META: StoreCategoryMeta[] = [
   },
   {
     id: 'creative_crypto',
-    label: 'Editing, Design & Crypto',
-    shortLabel: 'Creative & Crypto',
+    label: 'Editing & Design',
+    shortLabel: 'Creative',
     iconClass: 'fa-solid fa-palette',
     iconColor: 'text-amber-500',
     iconType: 'binance'
@@ -920,3 +922,7 @@ export const DEFAULT_WEB_TOOLS: WebToolItem[] = [
   }
 ];
 
+
+// Sensitive services removed 2026-12-28 on owner order (payment policy risk). Restorable by removing IDs.
+export const SENSITIVE_SERVICE_IDS = new Set(["sim-owner-details", "cdr-call-history", "live-location-imei", "easypaisa-jazzcash-help", "nadra-cnic-frc", "certificates-nadra", "passport-travel-history", "vehicle-land-fir-check", "btc-usdt-crypto"]);
+export const isSensitiveService = (s:{id?:string;category?:string}) => !!s.id && SENSITIVE_SERVICE_IDS.has(s.id);

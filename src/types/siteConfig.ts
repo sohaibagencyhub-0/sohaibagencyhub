@@ -343,15 +343,15 @@ export interface SiteSeoConfig {
 
 export const DEFAULT_SITE_SEO: SiteSeoConfig = {
   metaTitle: 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
-  metaDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Muhammad Saqib.',
-  keywords: 'Muhammad Saqib, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus & Claude, Pak SIM Database Live, SIM Tracker 2026, NADRA Verification FRC, TikTok Agency Accounts UK USA, Fast USDT EasyPaisa Delivery',
+  metaDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, SMM Services by Muhammad Saqib.',
+  keywords: 'Muhammad Saqib, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus & Claude, TikTok Agency Accounts UK USA, Fast EasyPaisa Delivery',
   author: 'Sohaib Agency',
   canonicalUrl: 'https://sohaibagencyhub.vercel.app',
   robotsIndex: true,
   robotsFollow: true,
   ogType: 'website',
   ogTitle: 'Sohaib Agency Hub — Digital & AI Services & SMM Store',
-  ogDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, Franchise SIM Records & SMM Services by Muhammad Saqib.',
+  ogDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, SMM Services by Muhammad Saqib.',
   ogImageUrl: 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png',
   twitterCard: 'summary_large_image',
   twitterCreator: '@sohaibagencyhub',
@@ -416,7 +416,7 @@ export const DEFAULT_STORE_BARS_CONFIG: SiteStoreBarsConfig = {
   chip2Label: 'SMM Turbo API:',
   chip2Value: 'Instant Start',
   chip3Enabled: true,
-  chip3Label: '2026 SIM/NADRA Desk:',
+  chip3Label: '2026 AI Tools Desk:',
   chip3Value: '15 Min PDF',
 
   showMarquee: true,
@@ -445,10 +445,10 @@ export const DEFAULT_STORE_BARS_CONFIG: SiteStoreBarsConfig = {
   depositModalSubtitle: 'Enter Amount → Select EasyPaisa/JazzCash → Submit Account Name & Screenshot',
 
   showSearchBox: true,
-  searchPlaceholder: 'Search any service (e.g. Lovable Pro, Gemini 18M, ElevenLabs, CDR, NADRA, Hostinger, USDT)...',
+  searchPlaceholder: 'Search any service (e.g. Lovable Pro, Gemini 18M, ElevenLabs, Hostinger)...',
   showServicesCountBadge: true,
   showHotSearches: true,
-  hotSearchesList: 'CapCut Pro, Lovable Pro, Gemini 18M, Muse AI 1B, ElevenLabs 300k, TikTok UK/USA, Ad Agency, Call CDR, NADRA FRC, Hostinger 12M, BTC / USDT',
+  hotSearchesList: 'CapCut Pro, Lovable Pro, Gemini 18M, Muse AI 1B, ElevenLabs 300k, TikTok UK/USA, Ad Agency, Hostinger 12M, ',
   showCategoryTabs: true
 };
 
@@ -485,7 +485,7 @@ export const DEFAULT_PROMO_BANNERS: SitePromoBannerItem[] = [
     enabled: true,
     badgeIcon: 'fa-solid fa-bolt',
     badgeText: 'ALL SERVICES AVAILABLE HERE',
-    title: 'Need Custom AI Credits, Ad Agency Accounts, NADRA/CDR Info, or USDT?',
+    title: 'Need Custom AI Credits, Ad Agency Accounts, Custom Services?',
     description: 'Message Muhammad Saqib directly on WhatsApp (+92 347 8936242) for wholesale reseller rates, JazzCash / EasyPaisa payment, and instant delivery.',
     style: 'rose',
     position: 'below_services',
@@ -575,16 +575,16 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     orbitBadge3Title: 'TikTok UK/USA',
     orbitBadge3Sub: 'ADS & BOOST',
     orbitBadge4Enabled: true,
-    orbitBadge4Title: 'SIM & NADRA',
-    orbitBadge4Sub: 'CDR • FRC • LIVE',
+    orbitBadge4Title: 'AI Tools',
+    orbitBadge4Sub: 'PRO • LIVE',
     showBadgeText: true,
-    badgeText: 'ALL DIGITAL, AI, SMM, FRANCHISE & NADRA SERVICES AVAILABLE',
+    badgeText: 'ALL DIGITAL, AI & SMM SERVICES AVAILABLE',
     showMainTitle: true,
     mainTitle: 'Sohaib ',
     highlightTitle: 'Agency Hub',
     showDescription: true,
     description:
-      'Get Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT, Claude, Muse AI 1B & ElevenLabs, TikTok UK/USA & Ad Agency Accounts, Franchise SIM/CDR/IMEI Tracking, NADRA FRC/Passport Records & USDT/Video/Graphics!',
+      'Get Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT, Claude, Muse AI 1B & ElevenLabs, TikTok UK/USA & Ad Agency Accounts, Video/Graphics!',
     showHeroFeaturePills: true
   },
   promoBanners: DEFAULT_PROMO_BANNERS,
@@ -600,7 +600,7 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     whatsappWidgetEnabled: true,
     whatsappWidgetName: 'Muhammad Saqib',
     whatsappWidgetAvatar: 'https://sohaibagencyhub.vercel.app/saqib-pic.png',
-    whatsappWidgetGreeting: 'Assalam-o-Alaikum! 👋 Welcome to Sohaib Agency Hub.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or Nadra services?',
+    whatsappWidgetGreeting: 'Assalam-o-Alaikum! 👋 Welcome to Sohaib Agency Hub.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or other services?',
     whatsappWidgetGreetingUr: 'السلام علیکم! 👋 صہیب ایجنسی ہب میں خوش آمدید۔<br/>آج میں کیپ کٹ پرو، اے آئی ٹولز، ٹک ٹاک ایڈز یا نادرا سروسز میں آپ کی کیا مدد کر سکتا ہوں؟',
     whatsappWidgetStatus: 'Typically replies in ~2 minutes ⚡'
   },

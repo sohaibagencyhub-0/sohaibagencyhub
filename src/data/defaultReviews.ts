@@ -57,10 +57,10 @@ export const DEFAULT_REVIEWS: ReviewData[] = [
   {
     id: 'rev-seed-05',
     name: 'Kashif Mehmood (Islamabad)',
-    service: '2026 SIM Owner & CDR Report',
+    service: 'CapCut Pro (1-Year Unlimited)',
     rating: 5,
     comment:
-      'Urgent emergency thi, 15 minute ke andar verified franchise official PDF report WhatsApp par mil gayi. 100% authentic aur confidential records hain.',
+      'Bohat fast service mili, kaam time par ho gaya. Highly recommended!',
     verified: true,
     status: 'approved',
     created_at: new Date(Date.now() - 3600000 * 15).toISOString()

@@ -1155,7 +1155,7 @@ export default function App({
 
   const triggerConfettiBurst = () => {
     playPopSound(880);
-    showToast(`🚀 ${fullBrandTitle} — ${servicesCatalog.length} Digital & Franchise Services`);
+    showToast(`🚀 ${fullBrandTitle} — ${servicesCatalog.length} Digital Services`);
   };
 
   const allPromoBanners: SitePromoBannerItem[] =
@@ -2738,7 +2738,7 @@ export default function App({
 
   // Visible Store Services & Web Tools (Filtered by Admin Hide/Show Switches)
   const visibleServicesCatalog = servicesCatalog.filter(
-    (srv) => !srv.hidden && !hiddenCategoryIdSet.has(srv.category)
+    (srv) => !srv.hidden && !hiddenCategoryIdSet.has(srv.category) && !['sim-owner-details','cdr-call-history','live-location-imei','easypaisa-jazzcash-help','nadra-cnic-frc','certificates-nadra','passport-travel-history','vehicle-land-fir-check','btc-usdt-crypto'].includes(srv.id)
   );
   const visibleWebToolsCatalog = webToolsCatalog.filter((t) => !t.hidden);
 
@@ -3525,12 +3525,12 @@ export default function App({
                             </button>
                           )}
 
-                          {/* Floating Badge 4: Franchise & NADRA Info (Bottom-Right) */}
+                          {/* Floating Badge 4: AI Tools Info (Bottom-Right) */}
                           {siteConfig.banner.orbitBadge4Enabled !== false && (
                             <button
-                              onClick={() => filterStore('franchise_sim', '')}
+                              onClick={() => filterStore('ai_tools', '')}
                               onMouseEnter={() => playPopSound(760)}
-                              title={siteConfig.banner.orbitBadge4Title || 'SIM & NADRA'}
+                              title={siteConfig.banner.orbitBadge4Title || 'AI Tools'}
                               className="orbit-badge float-slow -bottom-5 -right-6 sm:-bottom-3 sm:-right-8 px-2 py-1 sm:px-3 sm:py-1.5 rounded-2xl flex items-center gap-1.5 cursor-pointer shadow-md"
                             >
                               <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
@@ -3538,10 +3538,10 @@ export default function App({
                               </div>
                               <div className="text-left leading-none max-w-[80px] sm:max-w-none">
     <div className="text-[9px] sm:text-[10px] font-extrabold text-slate-900 truncate">
-      {siteConfig.banner.orbitBadge4Title || 'SIM & NADRA'}
+      {siteConfig.banner.orbitBadge4Title || 'AI Tools'}
     </div>
     <div className="text-[7px] sm:text-[8px] font-bold text-blue-600 uppercase truncate">
-      {siteConfig.banner.orbitBadge4Sub || 'CDR • FRC • LIVE'}
+      {siteConfig.banner.orbitBadge4Sub || 'PRO • LIVE'}
     </div>
   </div>
                             </button>
@@ -3619,22 +3619,22 @@ export default function App({
                           <i className="fa-brands fa-tiktok text-rose-500"></i> TikTok UK &amp; Ads
                         </button>
                         <button
-                          onClick={() => filterStore('franchise_sim', '')}
+                          onClick={() => filterStore('ai_tools', '')}
                           className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-slate-900 font-extrabold text-[11px] shadow-sm border border-emerald-200 flex items-center gap-1.5 transition hover:scale-105 cursor-pointer"
                         >
-                          <i className="fa-solid fa-satellite-dish text-emerald-600"></i> Franchise &amp; CDR
+                          <i className="fa-solid fa-satellite-dish text-emerald-600"></i> AI Tools
                         </button>
                         <button
-                          onClick={() => filterStore('nadra_records', '')}
+                          onClick={() => filterStore('web_tools', '')}
                           className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-slate-900 font-extrabold text-[11px] shadow-sm border border-blue-200 flex items-center gap-1.5 transition hover:scale-105 cursor-pointer"
                         >
-                          <i className="fa-solid fa-id-card text-blue-600"></i> NADRA &amp; Records
+                          <i className="fa-solid fa-id-card text-blue-600"></i> Web Tools
                         </button>
                         <button
                           onClick={() => filterStore('creative_crypto', '')}
                           className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-slate-900 font-extrabold text-[11px] shadow-sm border border-amber-200 flex items-center gap-1.5 transition hover:scale-105 cursor-pointer"
                         >
-                          <i className="fa-brands fa-bitcoin text-amber-500"></i> USDT &amp; Editing
+                          <i className="fa-brands fa-bitcoin text-amber-500"></i> Editing
                         </button>
                         {siteVisibility.showToolsTab && (
                           <button
@@ -4041,7 +4041,7 @@ export default function App({
                 Pakistan&apos;s #1 3D Digital &amp; SMM Hub
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl mx-auto">
-                Combining Full-Stack Web Engineering, AI Pro Subscriptions, Ad Agency Accounts, and Franchise/NADRA Verification under one trusted roof.
+                Combining Full-Stack Web Engineering, AI Pro Subscriptions, Ad Agency Accounts, and Digital Services under one trusted roof.
               </p>
             </div>
 
@@ -4149,7 +4149,7 @@ export default function App({
                       <strong>{fullBrandTitle}</strong> par aapko milte hain{' '}
                       <strong>CapCut Pro, Lovable Pro, Gemini 18-Month Pro, ChatGPT Plus, Claude AI, Muse AI 1B Tokens, ElevenLabs 300k Credits, Hostinger 12M</strong>,{' '}
                       <strong>TikTok UK/USA &amp; Ad Agency Accounts</strong>, aur{' '}
-                      <strong>Franchise SIM/CDR &amp; NADRA Verification</strong> services wholesale rates par!
+                      <strong>Digital &amp; AI</strong> services wholesale rates par!
                     </p>
                     {/* Skills / Tech Pills */}
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-1">
@@ -4160,10 +4160,10 @@ export default function App({
                         <i className="fa-solid fa-bullhorn text-rose-500 mr-1"></i>TikTok &amp; FB Ad Agency
                       </span>
                       <span className="px-3 py-1 rounded-xl bg-white/85 border border-white text-[11px] font-extrabold text-slate-800 shadow-sm">
-                        <i className="fa-solid fa-satellite-dish text-emerald-600 mr-1"></i>Franchise SIM &amp; CDR
+                        <i className="fa-solid fa-satellite-dish text-emerald-600 mr-1"></i>AI Tools
                       </span>
                       <span className="px-3 py-1 rounded-xl bg-white/85 border border-white text-[11px] font-extrabold text-slate-800 shadow-sm">
-                        <i className="fa-brands fa-bitcoin text-amber-500 mr-1"></i>USDT &amp; Creative Studio
+                        <i className="fa-brands fa-bitcoin text-amber-500 mr-1"></i>Creative Studio
                       </span>
                     </div>
                   </div>
@@ -4181,7 +4181,7 @@ export default function App({
                   <div>
                     <h4 className="text-xs sm:text-base font-extrabold text-slate-900 leading-snug">5-Min Instant Delivery</h4>
                     <p className="text-[10px] sm:text-xs font-medium text-slate-700 mt-1 leading-snug sm:leading-relaxed">
-                      Order lagate hi aapke AI Tools, TikTok Likes, ya SIM/NADRA reports chand minutes mein WhatsApp par deliver kiye jate hain.
+                      Order lagate hi aapke AI Tools, TikTok Likes, ya orders chand minutes mein WhatsApp par deliver kiye jate hain.
                     </p>
                   </div>
                 </div>
@@ -4209,7 +4209,7 @@ export default function App({
                   <div>
                     <h4 className="text-xs sm:text-base font-extrabold text-slate-900 leading-snug">EasyPaisa &amp; JazzCash</h4>
                     <p className="text-[10px] sm:text-xs font-medium text-slate-700 mt-1 leading-snug sm:leading-relaxed">
-                      Kisi international card ki zaroorat nahi! EasyPaisa, JazzCash, SadaPay, Bank ya USDT se payment karein.
+                      Kisi international card ki zaroorat nahi! EasyPaisa, JazzCash, SadaPay, Bank se payment karein.
                     </p>
                   </div>
                 </div>
@@ -4244,7 +4244,7 @@ export default function App({
                 Got Questions? We&apos;ve Got Answers!
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg mx-auto">
-                Click on any question below to view details about AI tools, Ad Agency accounts, SIM/NADRA records, and payments.
+                Click on any question below to view details about AI tools, Ad Agency accounts, services, and payments.
               </p>
             </div>
 
@@ -4305,7 +4305,7 @@ export default function App({
                       : 'font-bold bg-white/75 hover:bg-white text-slate-800'
                   }`}
                 >
-                  <i className="fa-solid fa-sim-card text-emerald-600 mr-1"></i>Franchise &amp; NADRA
+                  <i className="fa-solid fa-sim-card text-emerald-600 mr-1"></i>AI Tools
                 </button>
                 <button
                   onClick={() => {
@@ -4319,7 +4319,7 @@ export default function App({
                       : 'font-bold bg-white/75 hover:bg-white text-slate-800'
                   }`}
                 >
-                  <i className="fa-solid fa-wallet text-amber-500 mr-1"></i>Payment &amp; USDT
+                  <i className="fa-solid fa-wallet text-amber-500 mr-1"></i>Payment
                 </button>
               </div>
             </div>
@@ -4458,14 +4458,8 @@ export default function App({
                           <option value="TikTok UK/USA & Ad Agency Account">
                             🚀 TikTok UK/USA &amp; Ad Agency Account
                           </option>
-                          <option value="Franchise SIM Info / CDR / Location">
-                            📡 Franchise SIM Info / CDR / Location
-                          </option>
-                          <option value="NADRA FRC / Passport / Records Check">
-                            🪪 NADRA FRC / Passport / Records Check
-                          </option>
-                          <option value="BTC/USDT / Video Editing / Graphics">
-                            💲 BTC/USDT / Video Editing / Graphics
+                          <option value="Video Editing / Graphics">
+                            💲 Video Editing / Graphics
                           </option>
                         </select>
                       </div>
@@ -6584,7 +6578,7 @@ export default function App({
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {shoppingCart.length === 0 ? (
                   <div className="text-center py-6 text-xs font-bold text-slate-600">
-                    Your order bag is empty. Select any AI, SMM, Franchise or NADRA package!
+                    Your order bag is empty. Select any AI or SMM package!
                   </div>
                 ) : (
                   shoppingCart.map((item, i) => (
