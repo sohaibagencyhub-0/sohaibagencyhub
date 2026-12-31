@@ -82,6 +82,23 @@ export function scrubSensitiveText<T>(value:T):T{
   return value;
 }
 
+
+// Shop renamed 2026-12-31: saved review text may still carry the old brand.
+export function renameBrandInReviews<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value
+      .replace(/𝙎𝙊𝙃𝘼𝙄𝘽\s+𝘼𝙂𝙀𝙉𝘾𝙔(?:\s+𝙃𝙐𝘽)?/g, '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽')
+      .replace(/sohaib\s+agency(?:\s+hub)?/gi, '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽') as T;
+  }
+  if (Array.isArray(value)) return value.map(renameBrandInReviews) as T;
+  if (value && typeof value === 'object') {
+    const o: any = {};
+    for (const [k, v] of Object.entries(value as any)) o[k] = renameBrandInReviews(v);
+    return o;
+  }
+  return value;
+}
+
 export async function getServerStoreData(): Promise<ServerStoreData> {
   // 1. Fetch Services
   let services = DEFAULT_STORE_SERVICES;
@@ -206,6 +223,6 @@ export async function getServerStoreData(): Promise<ServerStoreData> {
     services,
     webTools,
     siteConfig: scrubSensitiveText(siteConfig),
-    reviews: scrubSensitiveText(reviews).filter((r:any)=>!/SIM Owner|CDR Report/i.test(r.service||'')),
+    reviews: renameBrandInReviews(scrubSensitiveText(reviews)).filter((r:any)=>!/SIM Owner|CDR Report/i.test(r.service||'')),
   };
 }

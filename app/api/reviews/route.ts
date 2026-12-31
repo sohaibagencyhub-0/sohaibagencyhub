@@ -4,6 +4,7 @@ import { verifyAdminRequest } from '@/src/lib/serverSecurity';
 import { sanitizeString } from '@/src/lib/securitySanitizer';
 
 import { DEFAULT_REVIEWS } from '@/src/data/defaultReviews';
+import { renameBrandInReviews } from '@/src/lib/serverDataLoader';
 export { DEFAULT_REVIEWS };
 
 function cleanReviewEncoding(text: string): string {
@@ -35,7 +36,7 @@ export async function GET(req: Request) {
     const { data, error } = await query;
 
     if (error || !data || data.length === 0) {
-      return NextResponse.json({ success: true, source: 'default_seed', reviews: DEFAULT_REVIEWS });
+      return NextResponse.json({ success: true, source: 'default_seed', reviews: renameBrandInReviews(DEFAULT_REVIEWS) });
     }
 
     const sanitizedReviews = data.map((r) => ({
@@ -46,7 +47,7 @@ export async function GET(req: Request) {
       comment: cleanReviewEncoding(r.comment || ''),
     }));
 
-    return NextResponse.json({ success: true, source: 'supabase', reviews: sanitizedReviews });
+    return NextResponse.json({ success: true, source: 'supabase', reviews: renameBrandInReviews(sanitizedReviews) });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ success: true, source: 'fallback', reviews: [], warning: message });
