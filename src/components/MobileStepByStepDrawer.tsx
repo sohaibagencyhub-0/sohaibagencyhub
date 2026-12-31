@@ -187,7 +187,7 @@ export const MobileStepByStepDrawer: React.FC<MobileStepByStepDrawerProps> = ({
               <div className="relative">
                 <img
                   src={portraitUrl}
-                  alt="Sohaib Agency Hub"
+                  alt="𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽"
                   className="w-12 h-12 rounded-full object-cover border-2 border-white/80 shadow-md"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src =
@@ -203,7 +203,7 @@ export const MobileStepByStepDrawer: React.FC<MobileStepByStepDrawerProps> = ({
                     ONLINE
                   </span>
                 </div>
-                <p className="text-[10px] text-pink-300 font-medium truncate max-w-[150px]">{brandAccentName ? `${brandAccentName} Hub Official` : 'Sohaib Agency Hub Official'}</p>
+                <p className="text-[10px] text-pink-300 font-medium truncate max-w-[150px]">{brandAccentName ? `${brandAccentName} Official` : '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽'}</p>
               </div>
             </div>
 

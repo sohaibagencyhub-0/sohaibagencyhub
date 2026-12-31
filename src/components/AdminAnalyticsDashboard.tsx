@@ -306,10 +306,10 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
       },
       {
         id: 'tab_about',
-        title: 'About Sohaib Agency Page (/about)',
+        title: 'About 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 Page (/about)',
         category: 'navigation',
         categoryLabel: 'Navigation & Routes',
-        description: 'Official biography, badges, and background of Sohaib Agency Hub.',
+        description: 'Official biography, badges, and background of 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽.',
         isEnabled: siteConfig.visibility?.showAboutTab !== false,
         targetScreen: 'visibility',
         onToggle: () => {

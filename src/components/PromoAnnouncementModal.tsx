@@ -104,7 +104,7 @@ export const PromoAnnouncementModal: React.FC<PromoAnnouncementModalProps> = ({
 
     if (action === 'whatsapp') {
       const phone = contactConfig?.whatsappNumberClean || '923069120355';
-      const defaultMsg = `Assalam-o-Alaikum Sohaib Agency Hub! I saw your offer: "${config?.title || 'Special Discount'}". Please give me the special discount code: ${config?.couponCode || 'PROMO20'}.`;
+      const defaultMsg = `Assalam-o-Alaikum 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽! I saw your offer: "${config?.title || 'Special Discount'}". Please give me the special discount code: ${config?.couponCode || 'PROMO20'}.`;
       const url = `https://wa.me/${phone}?text=${encodeURIComponent(defaultMsg)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
       handleDismiss();

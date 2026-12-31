@@ -13,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = process.env.APP_URL || 'https://sohaibagencyhub.vercel.app';
   const effectiveCanonical = `${origin}/contact`;
   const portrait = siteConfig.banner?.portraitUrl || 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png';
-  const brandOwner = siteConfig.banner?.mainTitle?.trim() || 'Sohaib';
-  const fullBrand = `${brandOwner} ${siteConfig.banner?.highlightTitle?.trim() || 'Agency Hub'}`.trim();
+  const brandOwner = siteConfig.banner?.mainTitle?.trim() || '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽';
+  const fullBrand = `${brandOwner} ${siteConfig.banner?.highlightTitle?.trim() || ''}`.trim();
   const brand = siteConfig.footer?.brandName || fullBrand;
   const waDisplay = siteConfig.contact?.whatsappNumberDisplay || '+92 347 8936242';
 

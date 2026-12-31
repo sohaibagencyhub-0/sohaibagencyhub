@@ -388,10 +388,10 @@ export default function App({
 
   // Dynamic White-Label Brand & Owner Names (Synced automatically from Hero Title)
   const brandOwnerName = siteConfig.banner?.mainTitle?.trim() || 'Sohaib';
-  const brandAccentName = siteConfig.banner?.highlightTitle?.trim().replace(/^[—\-\s]+/, '') || 'Saqib Visuals';
+  const brandAccentName = siteConfig.banner?.highlightTitle?.trim().replace(/^[—\-\s]+/, '') || '';
   const fullBrandTitle = `${brandOwnerName} ${siteConfig.banner?.highlightTitle?.trim() || ''}`.trim();
 
-  // Check if owner name or accent was customized from default "Sohaib Agency Hub"
+  // Check if owner name or accent was customized from default "𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽"
   const isCustomOwner = React.useMemo(() => {
     return Boolean(brandOwnerName && !/^(Muhammad\s+Saqib|Saqib)$/i.test(brandOwnerName));
   }, [brandOwnerName]);
@@ -407,13 +407,13 @@ export default function App({
 
     if ((isCustomOwner || isCustomAccent) && isDefaultSaqib) {
       if (brandOwnerName && brandAccentName) {
-        return `${brandOwnerName.toUpperCase()} • ${brandAccentName.toUpperCase()}`;
+        return brandAccentName ? `${brandOwnerName} • ${brandAccentName}` : brandOwnerName;
       }
-      return brandOwnerName.toUpperCase();
+      return brandOwnerName;
     }
 
     if (!raw) {
-      return `${brandOwnerName.toUpperCase()} • ${brandAccentName.toUpperCase()}`;
+      return brandAccentName ? `${brandOwnerName} • ${brandAccentName}` : brandOwnerName;
     }
 
     return raw;
@@ -465,7 +465,7 @@ export default function App({
 
     setMetaTag('description', seo.metaDescription || '');
     setMetaTag('keywords', seo.keywords || '');
-    setMetaTag('author', seo.author || 'Sohaib Agency Hub');
+    setMetaTag('author', seo.author || 'Sohaib Digital Store');
     setMetaTag(
       'robots',
       `${seo.robotsIndex !== false ? 'index' : 'noindex'}, ${seo.robotsFollow !== false ? 'follow' : 'nofollow'}`
@@ -511,14 +511,14 @@ export default function App({
     const schemaJson = {
       '@context': 'https://schema.org',
       '@type': seo.schemaType || 'WebApplication',
-      name: seo.metaTitle || 'Sohaib Agency Hub',
+      name: seo.metaTitle || 'Sohaib Digital Store',
       description: seo.metaDescription || '',
       url: effectiveCanonical,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'All',
       author: {
         '@type': 'Person',
-        name: seo.author || 'Sohaib Agency'
+        name: seo.author || 'Sohaib Digital Store'
       }
     };
     scriptTag.text = JSON.stringify(schemaJson);
@@ -1676,7 +1676,7 @@ export default function App({
       text += `📡 Network: ${item.network || item.Network || 'N/A'}\n`;
       text += `📍 Address: ${item.address || item.Address || 'N/A'}\n`;
     });
-    text += `\n=================================\nEngineered by Sohaib Agency Hub (+92 306 9120355)`;
+    text += `\n=================================\nEngineered by 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 (+92 306 9120355)`;
     copyText(text, 'All SIM records copied!');
   };
 
@@ -3029,7 +3029,7 @@ export default function App({
               <span className="hidden min-[420px]:inline text-base sm:text-2xl flex-shrink-0">🚀</span>
               <div className="flex flex-col leading-tight">
                 <span className="font-extrabold text-slate-900 tracking-normal text-[10px] min-[420px]:text-[11px] sm:text-sm whitespace-nowrap">
-                  {(siteConfig.footer?.brandName || fullBrandTitle).replace(/^[^A-Za-z]+/, '').toUpperCase()}
+                  {(siteConfig.footer?.brandName || fullBrandTitle).replace(/^[^\p{L}\p{N}]+/u, '')}
                 </span>
                 <span className="text-[7.5px] sm:text-[10px] font-semibold text-pink-600 whitespace-nowrap hidden min-[420px]:block">
                   {visibleServicesCatalog.length} SERVICES • OFFICIAL STORE
@@ -3370,7 +3370,7 @@ export default function App({
                     ✨
                   </span>
                   <h1 className="title-3d-blue text-[11px] min-[420px]:text-xs sm:text-3xl font-bold tracking-wide uppercase leading-snug">
-                    {siteLang === 'ur' ? 'صہیب ایجنسی • آفیشل ہب' : effectiveTopStripTitle}
+                    {siteLang === 'ur' ? '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽' : effectiveTopStripTitle}
                   </h1>
                 </div>
                 {siteConfig.banner.showTopStripWhatsapp !== false && (
@@ -4035,7 +4035,7 @@ export default function App({
             <div data-scroll="up" className="text-center space-y-1">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/75 border border-white text-xs font-extrabold text-purple-700 shadow-sm">
                 <i className="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-                <span>ABOUT {brandOwnerName.toUpperCase()} &amp; {brandAccentName.toUpperCase()}</span>
+                <span>ABOUT {brandOwnerName}{brandAccentName ? ` & ${brandAccentName}` : ''}</span>
               </div>
               <h2 className="title-3d-rose text-2xl sm:text-4xl font-extrabold tracking-normal leading-snug px-2">
                 Pakistan&apos;s #1 3D Digital &amp; SMM Hub
@@ -5672,7 +5672,7 @@ export default function App({
             fallback={
               <div className="acrylic-frame rounded-3xl p-12 text-center text-slate-800 font-extrabold flex flex-col items-center justify-center gap-3">
                 <i className="fa-solid fa-circle-notch fa-spin text-3xl text-pink-500"></i>
-                <span className="text-sm">Loading SOHAIB AGENCY HUB Admin Command Center...</span>
+                <span className="text-sm">Loading 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 Admin Command Center...</span>
               </div>
             }
           >

@@ -1,7 +1,7 @@
 {
-  "name": "Muhammad Saqib — Saqib Visuals Hub",
-  "short_name": "Sohaib Agency",
-  "description": "Instant CapCut Pro, Lovable Pro, AI Accounts, SMM Services & SIM Info Hub by Muhammad Saqib.",
+  "name": "𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽",
+  "short_name": "𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽",
+  "description": "Digital & AI Services, SMM Store & Web Tools by 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -51,7 +51,7 @@
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Contact Muhammad Saqib",
+      "name": "Contact 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽",
       "short_name": "Contact",
       "description": "Instant WhatsApp support 24/7",
       "url": "/contact",

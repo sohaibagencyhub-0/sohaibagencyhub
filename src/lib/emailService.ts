@@ -1,5 +1,5 @@
 /**
- * EmailJS Notification Service — Sohaib Agency Hub
+ * EmailJS Notification Service — 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽
  * Sends instant email alerts for Contact inquiries, New Orders, Payment Proofs, and VIP OTP Security.
  * Supports both Client-Side (@emailjs/browser) and Server-Side (REST API) execution.
  */
@@ -144,7 +144,7 @@ async function sendEmailViaRest(templateParams: Record<string, any>, templateIdO
 export async function sendContactInquiryEmail(data: EmailContactParams) {
   const { adminEmail } = getEmailCredentials();
   return sendEmailViaRest({
-    to_name: 'Sohaib Agency Hub Admin',
+    to_name: 'Mr SOHAIB Admin',
     to_email: adminEmail,
     from_name: data.name || 'Client Inquiry',
     from_email: data.email || 'noreply@sohaibagencyhub.com',
@@ -163,7 +163,7 @@ export async function sendContactInquiryEmail(data: EmailContactParams) {
 export async function sendOrderNotificationEmail(data: EmailOrderParams) {
   const { adminEmail } = getEmailCredentials();
   return sendEmailViaRest({
-    to_name: 'Sohaib Agency Hub Admin',
+    to_name: 'Mr SOHAIB Admin',
     to_email: adminEmail,
     from_name: data.userId,
     from_email: data.customerEmail || 'orders@sohaibagencyhub.com',
@@ -185,7 +185,7 @@ export async function sendOrderNotificationEmail(data: EmailOrderParams) {
 export async function sendPaymentProofEmail(data: EmailPaymentParams) {
   const { adminEmail } = getEmailCredentials();
   return sendEmailViaRest({
-    to_name: 'Sohaib Agency Hub Admin',
+    to_name: 'Mr SOHAIB Admin',
     to_email: adminEmail,
     from_name: data.senderName,
     subject: `💰 New Deposit Proof [${data.proofId}]: Rs. ${data.amount} via ${data.method}`,
@@ -218,16 +218,16 @@ export function buildOtpEmail(data: EmailOtpParams) {
     ? 'Your login code'
     : 'Verify your email';
   const intro = isForgot
-    ? 'Use this code to reset your Sohaib Agency Hub password.'
+    ? 'Use this code to reset your 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 password.'
     : isLogin
-    ? 'Use this code to sign in to your Sohaib Agency Hub account.'
-    : 'Welcome to Sohaib Agency Hub. Use this code to verify your email and create your account.';
-  const subject = `Your verification code — Sohaib Agency Hub`;
+    ? 'Use this code to sign in to your 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 account.'
+    : 'Welcome to 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽. Use this code to verify your email and create your account.';
+  const subject = `Your verification code — 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽`;
   const validity = data.time || '10 minutes';
   const name = (data.name || '').trim();
 
   const text = [
-    `Sohaib Agency Hub`,
+    `𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽`,
     ``,
     heading,
     ``,
@@ -250,8 +250,8 @@ export function buildOtpEmail(data: EmailOtpParams) {
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #eadff5;">
 <tr><td style="background:linear-gradient(90deg,#ec4899,#a855f7);padding:22px 24px;text-align:center;">
-<img src="https://sohaibagencyhub.site/icons/icon-192.png" width="56" height="56" alt="Sohaib Agency Hub" style="border-radius:14px;background:#ffffff;">
-<div style="color:#ffffff;font-size:20px;font-weight:800;margin-top:10px;">Sohaib Agency Hub</div>
+<img src="https://sohaibagencyhub.site/icons/icon-192.png" width="56" height="56" alt="𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽" style="border-radius:14px;background:#ffffff;">
+<div style="color:#ffffff;font-size:20px;font-weight:800;margin-top:10px;">𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽</div>
 <div style="color:#ffe4f1;font-size:12px;margin-top:2px;">sohaibagencyhub.site</div>
 </td></tr>
 <tr><td style="padding:26px 24px 8px;text-align:center;">
@@ -274,7 +274,7 @@ If you did not request this code, ignore this email — your account stays safe.
 </td></tr>
 <tr><td style="background:#faf7ff;border-top:1px solid #eadff5;padding:16px 24px;text-align:center;">
 <a href="https://sohaibagencyhub.site" style="color:#a855f7;font-size:13px;font-weight:700;text-decoration:none;">sohaibagencyhub.site</a>
-<div style="font-size:11px;color:#8a84a3;margin-top:4px;">Sohaib Agency Hub — Digital services, delivered fast.</div>
+<div style="font-size:11px;color:#8a84a3;margin-top:4px;">𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 — Digital services, delivered fast.</div>
 </td></tr>
 </table>
 </td></tr></table>
@@ -299,7 +299,7 @@ async function sendOtpViaResend(
   if (!apiKey) return null;
   const from =
     process.env.OTP_FROM_EMAIL ||
-    'Sohaib Agency Hub <info@sohaibagencyhub-official.com>';
+    'Mr SOHAIB <info@sohaibagencyhub-official.com>';
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -355,7 +355,7 @@ export async function sendOtpEmail(data: EmailOtpParams) {
       reply_to: 'info@sohaibagencyhub-official.com',
       to: data.toEmail,
       send_to: data.toEmail,
-      from_name: 'Sohaib Agency Hub',
+      from_name: 'Mr SOHAIB',
       from_email: 'info@sohaibagencyhub-official.com',
       sender_email: 'info@sohaibagencyhub-official.com',
       passcode: data.passcode,

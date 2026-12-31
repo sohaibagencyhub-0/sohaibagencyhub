@@ -3,7 +3,7 @@ import { getServerStoreData } from '@/src/lib/serverDataLoader';
 import AdminPortalClient from './AdminPortalClient';
 
 export const metadata: Metadata = {
-  title: 'Sohaib Agency — Admin Security Vault',
+  title: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 — Admin Security Vault',
   description: 'Cryptographically protected admin management portal.',
   robots: {
     index: false,

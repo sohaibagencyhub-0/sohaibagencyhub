@@ -32,7 +32,7 @@ export function WhatsAppChatWidget({
   const widgetName =
     siteConfig?.contact?.whatsappWidgetName ||
     siteConfig?.banner?.mainTitle ||
-    'Sohaib Agency Hub';
+    '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽';
 
   const widgetAvatar =
     siteConfig?.contact?.whatsappWidgetAvatar ||
@@ -45,7 +45,7 @@ export function WhatsAppChatWidget({
       ? 'آن لائن • فوری جواب ~2 منٹ ⚡'
       : 'Online • Typically replies in ~2 mins ⚡');
 
-  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || 'Sohaib Agency Hub';
+  const brandOwner = siteConfig?.banner?.mainTitle?.trim() || '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽';
   const fullBrand = `${brandOwner} ${siteConfig?.banner?.highlightTitle?.trim() || ''}`.trim();
 
   const rawGreeting =
@@ -53,7 +53,7 @@ export function WhatsAppChatWidget({
       ? (siteConfig?.contact?.whatsappWidgetGreetingUr ||
         'السلام علیکم! 👋 ثاقب ویژولز ہب میں خوش آمدید۔<br/>آج میں کیپ کٹ پرو، اے آئی ٹولز، ٹک ٹاک ایڈز یا نادرا سروسز میں آپ کی کیا مدد کر سکتا ہوں؟')
       : (siteConfig?.contact?.whatsappWidgetGreeting ||
-        'Assalam-o-Alaikum! 👋 Welcome to <b>Sohaib Agency Hub</b>.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or Franchise/AI Tools records?');
+        'Assalam-o-Alaikum! 👋 Welcome to <b>𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽</b>.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or Franchise/AI Tools records?');
 
   const defaultGreeting = rawGreeting
     .replace(/Saqib Visuals Hub/gi, fullBrand)
@@ -177,7 +177,7 @@ export function WhatsAppChatWidget({
                 </span>
               </div>
 
-              {/* Verified Sohaib Agency Incoming Bubble */}
+              {/* Verified 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 Incoming Bubble */}
               <div className="flex items-start gap-1.5">
                 <div className="bg-white p-3 rounded-2xl rounded-tl-xs shadow-sm max-w-[90%] text-xs sm:text-[13px] text-slate-800 leading-relaxed border border-slate-200/50">
                   <div

@@ -239,7 +239,7 @@ export interface SitePoliciesConfig {
 export const DEFAULT_SITE_POLICIES: SitePoliciesConfig = {
   termsTitle: 'Terms & Conditions',
   termsBody: [
-    'Welcome to SOHAIB AGENCY HUB (sohaibagencyhub.site), operated from Lahore, Pakistan. By using this website and placing an order, you agree to these Terms & Conditions.',
+    'Welcome to 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 (sohaibagencyhub.site), operated from Lahore, Pakistan. By using this website and placing an order, you agree to these Terms & Conditions.',
     '## Services',
     'We sell digital services and digital products listed on this website. Product details, package options and prices in Pakistani Rupees (PKR) are shown on each product card before you order. Please check the package details carefully before paying.',
     '## Orders and delivery',
@@ -255,11 +255,11 @@ export const DEFAULT_SITE_POLICIES: SitePoliciesConfig = {
     '## Changes',
     'We may update these Terms & Conditions from time to time. The version published on this page at the time of your order applies to that order.',
     '## Contact',
-    'SOHAIB AGENCY HUB, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
+    '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
   ].join('\n\n'),
   refundTitle: 'Refund Policy',
   refundBody: [
-    'This Refund Policy applies to orders placed on sohaibagencyhub.site (SOHAIB AGENCY HUB, Lahore, Pakistan).',
+    'This Refund Policy applies to orders placed on sohaibagencyhub.site (𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽, Lahore, Pakistan).',
     '## When you can get a refund',
     'You can request a full refund if: (1) you paid but your order was not delivered; (2) we cannot deliver the service you ordered; (3) the delivered service is faulty or materially different from what was described on the product card and we cannot fix or replace it; or (4) you were charged twice for the same order.',
     '## Digital products',
@@ -271,7 +271,7 @@ export const DEFAULT_SITE_POLICIES: SitePoliciesConfig = {
     '## Refund timing and method',
     'We review refund requests within 3 business days. Approved refunds are sent back to the original payment method where possible, or to your wallet balance if you prefer. Bank or wallet processing time after we send the refund is outside our control.',
     '## Contact',
-    'SOHAIB AGENCY HUB, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
+    '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽, Lahore, Pakistan. WhatsApp: +92 306 9120355. Email: sohaibagencyhubofficial@gmail.com.'
   ].join('\n\n'),
   lastUpdated: '23 December 2026'
 };
@@ -342,15 +342,15 @@ export interface SiteSeoConfig {
 }
 
 export const DEFAULT_SITE_SEO: SiteSeoConfig = {
-  metaTitle: 'Sohaib Agency Hub — Digital & AI Services, SMM Store & Web Tools',
+  metaTitle: 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
   metaDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, SMM Services by Muhammad Saqib.',
   keywords: 'Muhammad Saqib, Saqib Visuals, CapCut Pro Pakistan, SMM Panel Pakistan, Lovable Pro Account, Gemini 18M Pro, ChatGPT Plus & Claude, TikTok Agency Accounts UK USA, Fast EasyPaisa Delivery',
-  author: 'Sohaib Agency',
+  author: 'Sohaib Digital Store',
   canonicalUrl: 'https://sohaibagencyhub.vercel.app',
   robotsIndex: true,
   robotsFollow: true,
   ogType: 'website',
-  ogTitle: 'Sohaib Agency Hub — Digital & AI Services & SMM Store',
+  ogTitle: 'Sohaib Digital Store — Digital & AI Services, SMM Store & Web Tools',
   ogDescription: 'Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT Plus, TikTok UK/USA Agency Accounts, SMM Services by Muhammad Saqib.',
   ogImageUrl: 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png',
   twitterCard: 'summary_large_image',
@@ -407,7 +407,7 @@ export interface SiteStoreBarsConfig {
 
 export const DEFAULT_STORE_BARS_CONFIG: SiteStoreBarsConfig = {
   showStatusPulseBar: true,
-  statusPanelTitle: 'SOHAIB AGENCY LIVE PANEL STATUS:',
+  statusPanelTitle: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 LIVE PANEL STATUS:',
   statusPanelBadge: 'ALL 3 SERVERS 99.9% ONLINE',
   chip1Enabled: true,
   chip1Label: 'AI Pro Server:',
@@ -561,7 +561,7 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     showTopStrip: true,
     showTopStripWhatsapp: true,
     rgbBorderEnabled: true,
-    topStripTitle: 'SOHAIB AGENCY • OFFICIAL HUB',
+    topStripTitle: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
     showPortraitPhoto: true,
     portraitUrl: 'https://ik.imagekit.io/mrsaqib/mrsaqib242-img25_7oG52NZUY.png',
     showPortraitOrbitBadges: true,
@@ -580,8 +580,8 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     showBadgeText: true,
     badgeText: 'ALL DIGITAL, AI & SMM SERVICES AVAILABLE',
     showMainTitle: true,
-    mainTitle: 'Sohaib ',
-    highlightTitle: 'Agency Hub',
+    mainTitle: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
+    highlightTitle: '',
     showDescription: true,
     description:
       'Get Instant CapCut Pro, Lovable Pro, Gemini 18M, ChatGPT, Claude, Muse AI 1B & ElevenLabs, TikTok UK/USA & Ad Agency Accounts, Video/Graphics!',
@@ -593,15 +593,15 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
   contact: {
     whatsappNumberClean: '923478936242',
     whatsappNumberDisplay: '+92 347 8936242',
-    whatsappDefaultMessage: 'Assalam-o-Alaikum Muhammad Saqib! Mujhe apki services chahiye.',
+    whatsappDefaultMessage: 'Assalam-o-Alaikum 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽! Mujhe apki services chahiye.',
     supportEmail: 'support@saqibvisuals.com',
     officialWebsiteUrl: 'https://sohaibagencyhub.vercel.app',
     officialWebsiteLabel: 'sohaibagencyhub.vercel.app',
     whatsappWidgetEnabled: true,
-    whatsappWidgetName: 'Muhammad Saqib',
+    whatsappWidgetName: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
     whatsappWidgetAvatar: 'https://sohaibagencyhub.vercel.app/saqib-pic.png',
-    whatsappWidgetGreeting: 'Assalam-o-Alaikum! 👋 Welcome to Sohaib Agency Hub.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or other services?',
-    whatsappWidgetGreetingUr: 'السلام علیکم! 👋 صہیب ایجنسی ہب میں خوش آمدید۔<br/>آج میں کیپ کٹ پرو، اے آئی ٹولز، ٹک ٹاک ایڈز یا نادرا سروسز میں آپ کی کیا مدد کر سکتا ہوں؟',
+    whatsappWidgetGreeting: 'Assalam-o-Alaikum! 👋 Welcome to 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽.<br/>How can I help you today with CapCut Pro, AI Tools, TikTok Ads or other services?',
+    whatsappWidgetGreetingUr: 'السلام علیکم! 👋 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 میں خوش آمدید۔<br/>آج میں کیپ کٹ پرو، اے آئی ٹولز، ٹک ٹاک ایڈز یا دیگر سروسز میں آپ کی کیا مدد کر سکتا ہوں؟',
     whatsappWidgetStatus: 'Typically replies in ~2 minutes ⚡'
   },
   socials: {
@@ -616,7 +616,7 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
     platforms: DEFAULT_SOCIAL_PLATFORMS
   },
   footer: {
-    brandName: '🚀 Sohaib Agency Hub',
+    brandName: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
     copyrightTagline: '24/7 Instant Delivery • 100% Full Replacement Warranty',
     showQuickLinks: true
   },
@@ -628,13 +628,39 @@ export const DEFAULT_SITE_CONFIG: SiteSettingsConfig = {
 };
 
 
+
+export const SITE_BRAND_NAME = '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽';
+
+// The shop was renamed to SITE_BRAND_NAME (2026-12-31). Saved admin/Supabase
+// config may still hold the old brand in headings, footer, policies and
+// WhatsApp templates, so repair those strings at read time; the next admin
+// save then persists the new name. SEO, social profiles and payment methods
+// are deliberately left untouched.
+function renameLegacyBrand(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value
+      .replace(/صہیب ایجنسی(?:\s+ہب)?/g, SITE_BRAND_NAME)
+      .replace(/𝙎𝙊𝙃𝘼𝙄𝘽\s+𝘼𝙂𝙀𝙉𝘾𝙔(?:\s+𝙃𝙐𝘽)?/g, SITE_BRAND_NAME)
+      .replace(/sohaib\s+agency(?:\s+hub)?/gi, SITE_BRAND_NAME)
+      .replace(new RegExp(`🚀\\s*${SITE_BRAND_NAME}`, 'g'), SITE_BRAND_NAME)
+      .replace(`${SITE_BRAND_NAME} • OFFICIAL HUB`, SITE_BRAND_NAME);
+  }
+  if (Array.isArray(value)) return value.map(renameLegacyBrand);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, renameLegacyBrand(v)])
+    );
+  }
+  return value;
+}
+
 export function deepMergeSiteConfig(raw: unknown): SiteSettingsConfig {
   if (!raw || typeof raw !== 'object') {
     return DEFAULT_SITE_CONFIG;
   }
   const obj = raw as Partial<SiteSettingsConfig>;
 
-  return {
+  const merged: SiteSettingsConfig = {
     banner: {
       ...DEFAULT_SITE_CONFIG.banner,
       ...(obj.banner || {}),
@@ -687,4 +713,27 @@ export function deepMergeSiteConfig(raw: unknown): SiteSettingsConfig {
       ? obj.authorizedDomains
       : ['localhost', '127.0.0.1', 'sohaibagencyhub.site', 'www.sohaibagencyhub.site', 'sohaibagencyhub.vercel.app', 'mrsaqib242.vercel.app'],
   };
+
+  const renamed = {
+    ...merged,
+    banner: renameLegacyBrand(merged.banner) as SiteSettingsConfig['banner'],
+    promoPopup: renameLegacyBrand(merged.promoPopup) as SiteSettingsConfig['promoPopup'],
+    promoBanners: renameLegacyBrand(merged.promoBanners) as SiteSettingsConfig['promoBanners'],
+    storeBars: renameLegacyBrand(merged.storeBars) as SiteSettingsConfig['storeBars'],
+    contact: renameLegacyBrand(merged.contact) as SiteSettingsConfig['contact'],
+    footer: renameLegacyBrand(merged.footer) as SiteSettingsConfig['footer'],
+    policies: renameLegacyBrand(merged.policies) as SiteSettingsConfig['policies'],
+  };
+  // Old config split the brand across mainTitle + highlightTitle
+  // (e.g. main "…AGENCY", highlight "HUB"); collapse to the single new name.
+  if (/agency|ایجنسی/i.test(merged.banner?.mainTitle || '') || /^(hub|agency hub)$/i.test((merged.banner?.highlightTitle || '').trim()) || renamed.banner.mainTitle === SITE_BRAND_NAME) {
+    renamed.banner = { ...renamed.banner, mainTitle: SITE_BRAND_NAME, highlightTitle: '' };
+  }
+  if ((merged.footer?.brandName || '').includes('Agency') || renamed.footer.brandName === SITE_BRAND_NAME) {
+    renamed.footer = { ...renamed.footer, brandName: SITE_BRAND_NAME };
+  }
+  if ((merged.contact?.whatsappWidgetName || '').includes('Agency')) {
+    renamed.contact = { ...renamed.contact, whatsappWidgetName: SITE_BRAND_NAME };
+  }
+  return renamed;
 }

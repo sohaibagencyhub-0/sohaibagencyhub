@@ -16,7 +16,7 @@ export default function NotificationBell() {
   const isAdmin = pathname?.includes('sah-panel-7392');
   const [state, setState] = useState<'idle' | 'on' | 'busy' | 'denied'>('idle');
   const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState('Sohaib Agency Hub Shop');
+  const [title, setTitle] = useState('𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽');
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
 

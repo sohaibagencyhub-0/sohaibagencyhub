@@ -112,7 +112,7 @@ export const AdminPromoPopupStudio: React.FC<Props> = ({
         couponCode: '',
         showCoupon: false,
         showCountdown: false,
-        primaryBtnText: 'Contact Sohaib Agency',
+        primaryBtnText: 'Contact 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
         primaryBtnAction: 'whatsapp',
         secondaryBtnText: 'Close Notice',
         showOncePerSession: true,

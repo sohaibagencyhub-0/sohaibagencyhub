@@ -13,7 +13,7 @@ export default function PolicyPage({ title, body, lastUpdated, brandName }: Poli
     <main className="min-h-screen px-3 sm:px-4 py-8">
       <div className="max-w-3xl mx-auto bg-white/80 backdrop-blur-md border border-white/85 rounded-3xl shadow-sm px-5 sm:px-8 py-7">
         <a href="/" className="text-xs font-extrabold text-pink-600 hover:underline">
-          ← {brandName || 'SOHAIB AGENCY HUB'}
+          ← {brandName || '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽'}
         </a>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">{title}</h1>
         {lastUpdated && (

@@ -115,10 +115,10 @@ export function GamingHudLoader() {
         <div className="space-y-1 mb-5">
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-400/40 text-[9.5px] font-mono tracking-widest text-cyan-300 uppercase shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            SOHAIB AGENCY GAMING ENGINE
+            𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 GAMING ENGINE
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-pink-300 drop-shadow-[0_2px_8px_rgba(255,255,255,0.4)]">
-            SOHAIB AGENCY
+            𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽
           </h1>
           <p className="text-[11px] font-mono tracking-wider text-slate-400 uppercase">
             SMM STORE • CAPCUT • AI TOOLS

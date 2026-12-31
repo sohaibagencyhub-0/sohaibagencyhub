@@ -1,5 +1,5 @@
 // ============================================================================
-// SOHAIB AGENCY HUB
+// 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽
 // PWA SERVICE WORKER (OFFLINE CACHING + INSTANT APP ACCELERATION)
 // Version: 2.0.0
 // ============================================================================
@@ -114,7 +114,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Sohaib Agency Hub Shop', body: '', url: '/' };
+  let data = { title: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽', body: '', url: '/' };
   try { data = { ...data, ...event.data.json() }; } catch (e) {}
   event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: data.url || '/' } }));
 });

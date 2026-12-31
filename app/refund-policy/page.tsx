@@ -8,7 +8,7 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'Refund Policy — Sohaib Digital Store',
-  description: 'Refund Policy for orders on sohaibagencyhub.site by SOHAIB AGENCY HUB, Lahore, Pakistan.',
+  description: 'Refund Policy for orders on sohaibagencyhub.site by 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽, Lahore, Pakistan.',
   alternates: { canonical: 'https://sohaibagencyhub.site/refund-policy' },
 };
 
@@ -20,7 +20,7 @@ export default async function RefundPolicyPage() {
       title={policies.refundTitle}
       body={policies.refundBody}
       lastUpdated={policies.lastUpdated}
-      brandName={siteConfig.footer?.brandName || 'SOHAIB AGENCY HUB'}
+      brandName={siteConfig.footer?.brandName || '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽'}
     />
   );
 }

@@ -5089,7 +5089,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                         }))
                       }
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-pink-300 font-bold text-xs sm:text-sm text-slate-900 shadow-inner"
-                      placeholder="e.g. SOHAIB AGENCY • OFFICIAL HUB"
+                      placeholder="e.g. 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽"
                     />
                   </div>
                 )}
@@ -5239,7 +5239,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                                   }
                                 }}
                                 className="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-pink-300 font-bold text-xs sm:text-sm text-slate-900 shadow-inner"
-                              placeholder="e.g. Agency Hub"
+                              placeholder="e.g. (leave empty)"
                             />
                           </div>
                         </div>
@@ -7196,7 +7196,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                       </label>
                       <input
                         type="text"
-                        value={siteConfig.storeBars?.statusPanelTitle ?? 'SOHAIB AGENCY LIVE PANEL STATUS:'}
+                        value={siteConfig.storeBars?.statusPanelTitle ?? '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 LIVE PANEL STATUS:'}
                         onChange={(e) =>
                           onUpdateSiteConfig((prev) => ({
                             ...prev,
@@ -7207,7 +7207,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                           }))
                         }
                         className="w-full px-3 py-2 rounded-xl bg-white border-2 border-indigo-300 font-bold text-xs text-slate-900 shadow-inner"
-                        placeholder="e.g. SOHAIB AGENCY LIVE PANEL STATUS:"
+                        placeholder="e.g. 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 LIVE PANEL STATUS:"
                       />
                     </div>
                     <div>
@@ -7397,7 +7397,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 server-pulse-dot"></span>
                       <span className="font-display font-bold text-slate-900 uppercase tracking-wider text-[11px]">
-                        {siteConfig.storeBars?.statusPanelTitle ?? 'SOHAIB AGENCY LIVE PANEL STATUS:'}
+                        {siteConfig.storeBars?.statusPanelTitle ?? '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽 LIVE PANEL STATUS:'}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] border border-emerald-300">
                         {siteConfig.storeBars?.statusPanelBadge ?? 'ALL 3 SERVERS 99.9% ONLINE'}
@@ -8573,7 +8573,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                       <span className="w-7 h-7 rounded-lg bg-pink-600 text-white flex items-center justify-center text-xs font-bold">
                         MS
                       </span>
-                      <span className="text-xs font-extrabold text-white">Sohaib Agency</span>
+                      <span className="text-xs font-extrabold text-white">𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽</span>
                     </div>
 
                     {(siteConfig.storeBars?.showHeaderWalletPill ?? activeVisibility.showHeaderWalletPill) ? (
@@ -8999,7 +8999,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                             contact: { ...prev.contact, whatsappWidgetGreeting: e.target.value }
                           }))
                         }
-                        placeholder="Assalam-o-Alaikum! Welcome to Sohaib Agency Hub..."
+                        placeholder="Assalam-o-Alaikum! Welcome to 𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽..."
                         className="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 font-medium text-xs text-slate-900"
                       />
                     </div>
@@ -9106,7 +9106,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                   whatsapp_channel: {
                     platform: 'whatsapp_channel',
                     label: 'WhatsApp Channel',
-                    handle: 'SOHAIB AGENCY HUB',
+                    handle: '𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽',
                     url: '',
                     enabled: false,
                     icon: 'fa-brands fa-whatsapp',
@@ -9407,7 +9407,7 @@ export const AdminStepByStepSettingsHub: React.FC<AdminStepByStepSettingsHubProp
                           footer: { ...prev.footer, brandName: e.target.value }
                         }))
                       }
-                      placeholder="🚀 Sohaib Agency Hub"
+                      placeholder="𝙈𝙧 𝙎𝙊𝙃𝘼𝙄𝘽"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-indigo-300 font-bold text-xs sm:text-sm text-slate-900"
                     />
                   </div>
